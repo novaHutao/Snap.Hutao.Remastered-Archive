@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.3.261225
+name: Build Portable Release 0.1.0
 
 on:
   push:
-    branches: [release/0.1.3.261225]
+    branches: [release/0.1.0]
   workflow_dispatch:
 
 permissions:
@@ -10,14 +10,14 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.repository == 'QGhappyChenCheng/Snap.Hutao.Remastered-Archive'
+    if: github.repository == 'novaHutao/Snap.Hutao.AGY'
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.3.261225'
-      RELEASE_TAG: 'v0.1.3.261225'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.0.1226'
+      RELEASE_TAG: 'v0.1.0'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.3.261225.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.0.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -175,10 +175,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path $updaterSmoke | Out-Null
           try {
             Copy-Item -LiteralPath (Join-Path $stageRoot 'Update-Portable.cmd') -Destination (Join-Path $updaterSmoke 'Update-Portable.cmd') -Force
-            [IO.File]::WriteAllText((Join-Path $updaterSmoke 'portable-version.txt'), '0.1.0.261224', (New-Object System.Text.UTF8Encoding($false)))
+            [IO.File]::WriteAllText((Join-Path $updaterSmoke 'portable-version.txt'), '0.0.9.0', (New-Object System.Text.UTF8Encoding($false)))
             Push-Location $updaterSmoke
             try {
-              Write-Host 'Smoke-testing Update-Portable.cmd (simulated older version 0.1.0.261224)...'
+              Write-Host 'Smoke-testing Update-Portable.cmd (simulated older version 0.0.9.0)...'
               & cmd.exe /c Update-Portable.cmd -CheckOnly -NonInteractive
               if ($LASTEXITCODE -ne 0) { throw "Update-Portable.cmd upgrade-path check failed ($LASTEXITCODE)" }
             } finally {
@@ -197,7 +197,7 @@ jobs:
           Write-Host "Update ZIP (-mx=5) size: $([math]::Round($updateLen/1MB,2)) MB ($updateLen bytes)"
           "UPDATE_MB=$([math]::Round($updateLen/1MB,2))" | Out-File -LiteralPath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Reuse archived metadata and static image bundles from Release v0.1.0.261224
+      - name: Reuse archived metadata and static image bundles from repository Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -206,18 +206,31 @@ jobs:
           $stageRoot = Join-Path $env:RUNNER_TEMP 'portable-stage'
           $seedDir = Join-Path $env:RUNNER_TEMP 'seed-010'
           $seedExtract = Join-Path $env:RUNNER_TEMP 'seed-010-extract'
-          $seedZipName = 'Snap.Hutao.Remastered-0.1.0.261224-Portable-Full-win-x64.zip'
-          $seedZip = Join-Path $seedDir $seedZipName
-
           foreach ($d in @($seedDir, $seedExtract)) {
             if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }
           }
           New-Item -ItemType Directory -Force -Path $seedDir, $seedExtract | Out-Null
 
-          Write-Host "Downloading archived resource snapshot $seedZipName from Release v0.1.0.261224 ..."
-          gh release download v0.1.0.261224 -R $env:GITHUB_REPOSITORY --pattern $seedZipName --dir $seedDir --clobber
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $seedZip)) {
-            throw "Failed to download $seedZipName from Release v0.1.0.261224"
+          $seedCandidates = @(
+            @{ Tag = 'v0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' },
+            @{ Tag = 'v0.1.3.261225'; Zip = 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Full-win-x64.zip' }
+          )
+          $seedZip = $null
+          $seedZipName = $null
+          $seedTag = $null
+          foreach ($cand in $seedCandidates) {
+            $tryPath = Join-Path $seedDir $cand.Zip
+            Write-Host "Trying resource snapshot $($cand.Zip) from Release $($cand.Tag) on $env:GITHUB_REPOSITORY ..."
+            gh release download $cand.Tag -R $env:GITHUB_REPOSITORY --pattern $cand.Zip --dir $seedDir --clobber
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tryPath)) {
+              $seedZip = $tryPath
+              $seedZipName = $cand.Zip
+              $seedTag = $cand.Tag
+              break
+            }
+          }
+          if (-not $seedZip) {
+            throw 'Failed to download archived resource snapshot from v0.1.0 or v0.1.3.261225 on repository.'
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -231,7 +244,7 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path $seedExtract 'App\BundledMetadata')) -or -not (Test-Path -LiteralPath (Join-Path $seedExtract 'App\BundledImages'))) {
             Write-Host 'Archive top-level listing:'
             & 7z l $seedZip | Select-Object -First 40 | Out-Host
-            throw 'Failed to extract App\BundledMetadata and App\BundledImages from v0.1.0.261224 archive.'
+            throw 'Failed to extract App\BundledMetadata and App\BundledImages from $seedTag archive.'
           }
 
           Remove-Item -LiteralPath $seedDir -Recurse -Force
@@ -252,7 +265,7 @@ jobs:
           $metaBytes = ($metaFiles | Measure-Object Length -Sum).Sum
           $metaCount = $metaFiles.Count
           $metaMb = [math]::Round($metaBytes / 1MB, 2)
-          Write-Host "Bundled $metaCount metadata locales ($metaMb MB) reused from v0.1.0.261224"
+          Write-Host "Bundled $metaCount metadata locales ($metaMb MB) reused from $seedTag"
 
           $manifestPath = Join-Path $targetImages 'manifest.json'
           if (-not (Test-Path -LiteralPath $manifestPath)) {
@@ -277,7 +290,7 @@ jobs:
           }
           $skippedCats = @($allCategories | Where-Object { $presentCats -notcontains $_ } | ForEach-Object { "$_ (empty)" })
           $skippedStr = $skippedCats -join ', '
-          Write-Host "Prepared BundledImages: $imgCount files in $catCount categories, $imgMb MB (reused from v0.1.0.261224)"
+          Write-Host "Prepared BundledImages: $imgCount files in $catCount categories, $imgMb MB (reused from $seedTag)"
           if ($skippedCats.Count -gt 0) {
             Write-Host "Skipped categories: $skippedStr"
           }
@@ -410,72 +423,71 @@ jobs:
             "$hash  $name"
           } | Set-Content -LiteralPath $sumsPath -Encoding ascii
 
-          $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { '无' }
+          $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'なし' }
           $notes = @'
-          基于归档仓库 **`release/0.1.3.261225` 分支** 构建（源自归档 `dev` 分支 `610bd9fa31`），显示版本号 **`0.1.3.261225`**（Windows x64 Native AOT 免安装便携版）。
+          リポジトリの **`release/0.1.0` ブランチ** をベースにビルド（リリースバージョン **`0.1.0`**、プログラム内部・表示バージョン **`0.1.0.1226`**、Windows x64 Native AOT・インストール不要のポータブル版）。
 
-          ### 下载选择
+          ### ダウンロード選択
 
-          | 文件 | 大小 | 说明 |
+          | ファイル | サイズ | 説明 |
           | :--- | :--- | :--- |
-          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完整便携版**（首次下载推荐）：含主程序 + 便携启动器 + **`Update-Portable.cmd` 一键更新脚本** + **`genshin-fps-unlock` v3.6.1 独立帧率解锁器** + **__META_COUNT__ 种语言 Proto 元数据包**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ 类静态图标资源包**（共 **__IMG_FILE_COUNT__** 个文件，__IMG_MB__ MB） |
-          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **增量更新包**（已有离线资源的用户推荐）：不含随包元数据与静态图标资源，供 `Update-Portable.cmd` 自动下载并保留本地 `BundledMetadata` / `BundledImages` |
-          | **`Update-Portable.cmd`** | - | 独立一键更新脚本：放入任意旧版便携版根目录双击运行，即可直连本仓库 Releases 自动更新到最新版并完整保留 `Snap.Hutao.Data` |
-          | **`SHA256SUMS.txt`** | - | 以上三个文件的 SHA-256 校验值 |
+          | **`__FULL_ZIP_NAME__`** | **__FULL_MB__ MB** | **完全ポータブル版**（初回ダウンロード推奨）：本体プログラム + ポータブルランチャー + **`Update-Portable.cmd` ワンクリック更新スクリプト** + **`genshin-fps-unlock` v3.6.1 独立フレームレート上限解除ツール** + **__META_COUNT__ 言語の Proto メタデータパック**（__META_MB__ MB）+ **__IMG_CAT_COUNT__ カテゴリの静的アイコンリソースパック**（計 **__IMG_FILE_COUNT__** ファイル、__IMG_MB__ MB）を同梱 |
+          | **`__UPDATE_ZIP_NAME__`** | **__UPDATE_MB__ MB** | **差分更新パック**（オフラインリソース導入済みユーザー推奨）：同梱メタデータおよび静的アイコンリソースを含まない軽量版。`Update-Portable.cmd` による自動ダウンロード時に使用され、ローカルの `BundledMetadata` / `BundledImages` を保持します |
+          | **`Update-Portable.cmd`** | - | 単体ワンクリック更新スクリプト：任意の旧ポータブル版ルートフォルダに配置してダブルクリックするだけで、本リポジトリ（`novaHutao/Snap.Hutao.AGY`）の Releases から最新版へ自動更新し、`Snap.Hutao.Data` をそのまま保持します |
+          | **`SHA256SUMS.txt`** | - | 上記 3 ファイルの SHA-256 チェックサム値 |
 
-          > 跳过的静态资源分类：__SKIPPED_NOTE__
+          > スキップされた静的リソースカテゴリ：__SKIPPED_NOTE__
           >
-          > 离线资源说明：原上游在线资源服务已下线（HTTP 404），本版完整包随附的 __META_COUNT__ 种语言元数据与 __IMG_CAT_COUNT__ 类静态图标资源直接复用自本仓库 `v0.1.0.261224` 归档快照，解压即可离线使用。
+          > オフラインリソースについて：元のアップストリームのオンラインリソースサービスはすでに終了（HTTP 404）しているため、本完全版に同梱されている __META_COUNT__ 言語のメタデータおよび __IMG_CAT_COUNT__ カテゴリの静的アイコンリソースはアーカイブ済みオフラインリソーススナップショットを再利用しています。展開後すぐにオフラインで利用可能です。
 
-          ### 本版核心更新（0.1.3.261225）
+          ### 本バージョンの主な内容（0.1.0 / 0.1.0.1226）
 
-          - **本机旧版注入组件自动检测与合入（`Snap.ContentDelivery`）**：
-            - 当开启除“帧率限制解除”外的旧版 Island 注入功能时，启动游戏前会**自动扫描本机常见胡桃目录**（当前与历史 `DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*` 及便携版同级兄弟目录），对发现的 `Snap.Hutao.Remastered.FullTrust.exe` 与 `Snap.Hutao.Remastered.UnlockerIsland_<ver>.dll` 执行 **x64 PE 架构校验 + SHA-256 校验**，原子合入 `App\OfflineContentDelivery` 并生成 `SHA256SUMS.txt`。
-            - **`OfflineContentDelivery.IsEnabled` 改为动态判定**：运行中合入后立即生效，无需重启；若未找到有效组件，绝不创建空目录。
-            - **`Update-Portable.cmd` 同步集成自动检测合入**：升级替换 `App` 后自动扫描并合入本机旧版组件（异常跳过，不阻断更新）。
-          - **全面替换为中文功能引导报错**：
-            - 启动游戏遇到旧版注入组件缺失、快照校验失败、游戏版本冲突/不支持（含 7.4 及以上提示）或独立帧率解锁器缺失时，不再弹出英文 `GitRepositoryException` / `LibGit2SharpException` 堆栈，而是**精确列出已开启的旧版注入开关中文名称**、本地已检测到的版本与清晰解决步骤。
-            - 便携版默认不再联网拉取已转私有/下线的 `Snap.ContentDelivery` 仓库（如需显式尝试远端同步，可设置环境变量 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1`）。
-
-          ### 延续 0.1.2 / 0.1.1 / 0.1.0 的改进
-
-          - **修复打开“设置”页崩溃（`0x80070057`）**：`SettingPage.xaml` 下拉框统一使用 `ItemsSourceHelper.Create(...)` 与 `LiquidGlassComboBox`，CI 集成 `Test-ViewModelBindingDeclarations.ps1` 与 `Test-XamlCollectionBoundaries.ps1`。
-          - **内置一键更新机制**：`Update-Portable.cmd` + 启动器 2.5 秒超时快速更新提醒，保留 `Snap.Hutao.Data` 与 `App\OfflineContentDelivery`，已有离线资源时自动选用轻量增量更新包。
-          - **独立帧率限制解除**：替换为开源 [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1，MIT 许可证），仅开启帧率解锁时完全不加载 `FullTrust.exe`、`Snap.ContentDelivery` 或 `UnlockerIsland_*.dll`；FOV 与禁用角色虚化默认关闭。
-          - **跳过首次启动向导 & 去云控与离线兼容**：直接进入主界面，在 **设置 → 存储空间 → 静态与离线资源** 管理随包资源；移除 `MirrorChyan` 启动统计上报与 `AmIBannedAsync` 远程封禁强杀逻辑。
+          - **バージョン統一**：リリースタグ・配布ファイルを **`0.1.0`** に統一し、プログラム内部・バイナリ・ランチャー・更新判定バージョンを **`0.1.0.1226`** に更新しました。
+          - **更新スクリプトのリポジトリ参照先更新**：`Update-Portable.cmd` およびポータブルランチャーの更新確認先を `novaHutao/Snap.Hutao.AGY` に向け、3 桁タグ（`v0.1.0`）および 4 桁バージョン（`0.1.0.1226`）の双方を正しく比較できるように改善しました。
+          - **ローカルの旧インジェクションコンポーネント自動検出・統合（`Snap.ContentDelivery`）**：
+            - 「フレームレート制限解除」以外の旧 Island インジェクション機能を有効にしてゲームを起動する際、**PC 内の一般的な胡桃フォルダを自動スキャン**します（現在および過去の `DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*`、およびポータブル版と同階層の兄弟フォルダ）。検出した `Snap.Hutao.Remastered.FullTrust.exe` および `Snap.Hutao.Remastered.UnlockerIsland_<ver>.dll` に対して **x64 PE アーキテクチャ検証 + SHA-256 検証** を行い、`App\OfflineContentDelivery` へアトミックに統合して `SHA256SUMS.txt` を生成します。
+            - **`OfflineContentDelivery.IsEnabled` を動的判定に変更**：実行中の統合後すぐに反映され、再起動不要になりました。有効なコンポーネントが見つからない場合、空のディレクトリは作成しません。
+            - **`Update-Portable.cmd` にも自動検出・統合を組み込み**：アップグレードで `App` を差し替えた後、ローカルの旧コンポーネントを自動スキャンして統合します（エラー時はスキップし、更新自体は中断しません）。
+          - **わかりやすいガイド付きエラー表示**：
+            - ゲーム起動時に旧インジェクションコンポーネントの欠落、スナップショット検証失敗、ゲームバージョンの競合・非対応（7.4 以降の案内を含む）、または独立フレームレート解除ツールの欠落が発生した場合、生の英語 `GitRepositoryException` / `LibGit2SharpException` スタックトレースの代わりに、**有効になっている旧インジェクション項目名・ローカル検出済みバージョン・具体的な解決手順**を表示します。
+            - ポータブル版では既定で非公開／終了済みの `Snap.ContentDelivery` リポジトリへのオンライン同期を行いません（明示的にリモート同期を試行する場合は、環境変数 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を設定してください）。
+          - **安定性・独立フレームレート上限解除・オフライン対応**：
+            - **「設定」画面を開いた際のクラッシュ（`0x80070057`）を修正**：`SettingPage.xaml` のドロップダウンを `ItemsSourceHelper.Create(...)` および `LiquidGlassComboBox` に統一し、CI に `Test-ViewModelBindingDeclarations.ps1` と `Test-XamlCollectionBoundaries.ps1` を統合。
+            - **独立フレームレート上限解除**：オープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1、MIT ライセンス）を採用。フレームレート解除のみを有効にした場合は `FullTrust.exe`、`Snap.ContentDelivery`、`UnlockerIsland_*.dll` を一切読み込みません。FOV およびキャラクター透過の無効化は既定でオフです。
+            - **初回起動ウィザードのスキップ・クラウド制御除去・オフライン対応**：起動後すぐメイン画面へ遷移し、**設定 → ストレージ → 静的・オフラインリソース** から同梱リソースを管理可能。`MirrorChyan` の起動統計送信と `AmIBannedAsync` によるリモート強制終了ロジックを削除しています。
 
           ### 使用方法
 
-          1. **首次使用**：将完整包**完整解压**到有写入权限的独立文件夹，双击 **`Snap.Hutao.Portable.exe`**。
-          2. **从 `v0.1.0` / `v0.1.1` / `v0.1.2` 升级**：双击旧版目录内的 **`Update-Portable.cmd`**（或接受启动时的更新弹窗提示），会自动下载轻量增量更新包并保留 `Snap.Hutao.Data`。
-          3. **7.3 使用旧版注入功能**：若自动扫描未找到，可将旧版 `Snap.Hutao.Remastered.FullTrust.exe` 与对应版本 `UnlockerIsland_*.dll` 放入 `Snap.Hutao.Data\Repository\Snap.ContentDelivery` 后重试启动，程序会自动检测并合入。
+          1. **初回利用**：完全版パックを書き込み権限のある独立フォルダへ**すべて展開**し、**`Snap.Hutao.Portable.exe`** をダブルクリックして起動します。
+          2. **更新方法**：フォルダ内の **`Update-Portable.cmd`** をダブルクリック（または起動時の更新通知を承認）すると、軽量な差分更新パックが自動ダウンロードされ、`Snap.Hutao.Data` を保持したまま更新されます。
+          3. **7.3 で旧インジェクション機能を利用する場合**：自動スキャンで検出されなかった場合は、旧版の `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery` に配置して再度起動してください。自動的に検証・統合されます。
 
-          ### 更新后仍可能遇到“启动游戏报错”的原因与自助修复
+          ### 更新後も「ゲーム起動エラー」が発生する原因とセルフ修復手順
 
-          > **重要说明**：即使更新到本修复版（`0.1.3.261225`），**仍有可能遇到旧版注入相关的启动报错**。原因在于原上游 `Snap.ContentDelivery` 仓库已转私有/下线，本便携版不包含也不会联网下载旧版 `FullTrust.exe` / `UnlockerIsland_*.dll`；自动检测合入只能抓取本机常见目录中**已经存在**的合法旧版组件。若本机从未安装过旧版胡桃、文件放在非默认自定义路径、文件损坏或游戏版本不匹配（如升级至 7.4+），或者沿用了旧版 `Userdata.db` / 启动预设里已开启的旧版注入开关，仍会触发对应的中文引导报错。
+          > **重要なお知らせ**：本バージョン（`0.1.0` / `0.1.0.1226`）でも、**旧インジェクション機能に起因するゲーム起動エラーが発生する場合があります**。これは元のアップストリームの `Snap.ContentDelivery` リポジトリが非公開化・終了しており、本ポータブル版には旧版 `FullTrust.exe` / `UnlockerIsland_*.dll` が同梱されず、オンラインダウンロードも行わないためです。自動検出・統合は、PC 内の一般的なフォルダに**すでに存在する**正規の旧コンポーネントのみを対象とします。
 
-          请按报错提示对照以下场景自助修复：
+          表示されたエラー内容に応じて、以下のケースごとに対処してください：
 
-          1. **场景 1（推荐，7.3 与 7.4+ 通用）：仅需正常启动游戏 + 解锁帧率**
-             - 对照报错弹窗列出的开关名，进入 **启动游戏 → 注入功能**（若使用了**启动预设**请一并检查），关闭除 **「帧率限制解除」** 外的全部旧版注入开关（重点检查：**自定义视野 (FOV)**、**禁用角色虚化** 及下方列表开关）。
-             - 仅保留 **注入总开关 + 帧率限制解除**（或直接关闭注入总开关），即可使用内置 `genshin-fps-unlock v3.6.1` 正常启动，完全不需要 `Snap.ContentDelivery`。
-          2. **场景 2（7.3 版本继续使用旧版注入功能，但自动扫描未找到文件）**
-             - 将留存的 `Snap.Hutao.Remastered.FullTrust.exe` 与对应版本的 `Snap.Hutao.Remastered.UnlockerIsland_<版本号>.dll` 复制到 `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` 后重新点击启动（自动校验并合入），或在根目录执行：
+          1. **ケース 1（推奨・7.3 および 7.4 以降共通）：通常のゲーム起動＋フレームレート解除のみ利用したい場合**
+             - エラーダイアログに記載された項目名を確認し、**ゲームを起動 → インジェクション機能**（**起動プリセット**を使用している場合はそちらも確認）から、**「フレームレート制限解除」以外のすべての旧インジェクション項目をオフ**にしてください。
+             - **インジェクション総スイッチ＋フレームレート制限解除のみ**（または総スイッチ自体をオフ）にすれば、内蔵の `genshin-fps-unlock v3.6.1` で正常に起動でき、`Snap.ContentDelivery` は一切不要です。
+          2. **ケース 2（7.3 で旧インジェクション機能を継続利用したいが、自動スキャンでファイルが見つからない場合）**
+             - 手元に保管している `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `Snap.Hutao.Remastered.UnlockerIsland_<バージョン>.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へコピーして再起動（自動検証・統合）するか、ルートフォルダで以下を実行してください：
                ```powershell
-               python Prepare-OfflineContentDelivery.py --source "<旧组件目录>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
+               python Prepare-OfflineContentDelivery.py --source "<旧コンポーネントのフォルダパス>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
                ```
-          3. **场景 3（提示“离线注入快照校验失败”）**
-             - 删除损坏的 `App\OfflineContentDelivery` 目录后重试自动合入，或重新运行 `Prepare-OfflineContentDelivery.py` 生成校验清单。
-          4. **场景 4（提示“旧版注入不支持当前游戏版本”，如 7.4+）**
-             - 原上游已停止公开更新，7.4 及以上版本已无对应旧版 Island DLL，仅「帧率限制解除」随 `genshin-fps-unlock` 接力更新；按**场景 1**关闭其余旧版注入开关即可。
-          5. **场景 5（提示“独立帧率解锁器组件缺失”或加载异常）**
-             - 检查 Windows 安全中心 / 杀毒软件是否误报隔离了 `App\FpsUnlocker\UnlockerStub.dll` 或 `Snap.Hutao.FpsUnlocker.exe`（恢复并添加信任），或运行 **`Update-Portable.cmd -Force`** 补全组件。
+          3. **ケース 3（「オフライン注入スナップショットの検証失敗」が表示される場合）**
+             - 破損した `App\OfflineContentDelivery` フォルダを削除してから自動統合をやり直すか、`Prepare-OfflineContentDelivery.py` を再実行して検証マニフェストを再生成してください。
+          4. **ケース 4（「旧インジェクションは現在のゲームバージョンに非対応」が表示される場合・7.4 以降など）**
+             - 元のアップストリームによる公開更新は終了しており、7.4 以降に対応する旧 Island DLL は存在しません。「フレームレート制限解除」のみ `genshin-fps-unlock` に追従して更新されます。**ケース 1** の手順で他の旧インジェクション項目をオフにしてください。
+          5. **ケース 5（「独立フレームレート解除ツールのコンポーネント欠落」または読み込みエラーが出る場合）**
+             - Windows セキュリティやウイルス対策ソフトによって `App\FpsUnlocker\UnlockerStub.dll` または `Snap.Hutao.FpsUnlocker.exe` が誤検知・隔離されていないか確認し（復元および除外登録）、必要に応じて **`Update-Portable.cmd -Force`** を実行してコンポーネントを修復してください。
 
-          ### 已知说明
+          ### 既知の事項
 
-          - `genshin-fps-unlock` 遵循 MIT 许可证，版权归 `34736384` 所有，原文随包附带于 `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`。
-          - 本构建未进行代码签名，Windows SmartScreen 可能提示未知发布者，请通过 `SHA256SUMS.txt` 核对文件哈希。
-          - 已在 GitHub Actions `windows-latest` Runner 上通过 Native AOT 结构校验、Release 单元测试（含 PE 校验 / 自动合入 / 中文功能名测试）、`Test-ViewModelBindingDeclarations`、`Test-XamlCollectionBoundaries`、`UnlockerStub.dll` x64 PE 校验、`Update-Portable.cmd`（PowerShell 5.1）冒烟测试以及便携启动器端到端启动响应检查。
+          - `genshin-fps-unlock` は MIT ライセンスに従い、著作権は `34736384` に帰属します。ライセンス原文は `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に同梱されています。
+          - 本ビルドにはコード署名を行っていないため、Windows SmartScreen で「不明な発行元」と警告される場合があります。`SHA256SUMS.txt` でファイルハッシュを確認のうえご利用ください。
+          - GitHub Actions の `windows-latest` ランナー上で、Native AOT 構造検証、Release 単体テスト、`Test-ViewModelBindingDeclarations`、`Test-XamlCollectionBoundaries`、`UnlockerStub.dll` x64 PE 検証、`Update-Portable.cmd`（PowerShell 5.1）スモークテスト、およびポータブルランチャーの E2E 起動応答チェックを通過しています。
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -495,7 +507,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = "Snap Hutao Remastered 0.1.3.261225 · Windows x64 便携版（本地注入组件自动检测合入 + 中文引导）"
+          $releaseTitle = 'Snap Hutao Remastered 0.1.0 · Windows x64 ポータブル版（ローカル注入コンポーネント自動検出・統合 + ガイド付きエラー表示）'
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -505,7 +517,8 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.3.261225' `
+              --target 'release/0.1.0' `
+              --latest `
               --title $releaseTitle `
               --notes-file $notesPath
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

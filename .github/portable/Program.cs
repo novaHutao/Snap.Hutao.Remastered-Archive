@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 
 internal static class Program
 {
-    private static readonly Version CurrentVersion = new(0, 1, 3, 261225);
-    private const string ReleaseLatestUrl = "https://github.com/QGhappyChenCheng/Snap.Hutao.Remastered-Archive/releases/latest";
+    private static readonly Version CurrentVersion = new(0, 1, 0, 1226);
+    private const string ReleaseLatestUrl = "https://github.com/novaHutao/Snap.Hutao.AGY/releases/latest";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int MessageBoxW(nint window, string text, string caption, uint type);
@@ -66,7 +66,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao Remastered 便携版 (0.1.3.261225)", 0x10);
+                MessageBoxW(0, ex.Message, "Snap Hutao Remastered 便携版 (0.1.0.1226)", 0x10);
             }
             else
             {

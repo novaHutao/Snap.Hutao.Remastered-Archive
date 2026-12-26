@@ -13,8 +13,8 @@ try {
 } catch {
 }
 
-$RepoOwner = 'QGhappyChenCheng'
-$RepoName = 'Snap.Hutao.Remastered-Archive'
+$RepoOwner = 'novaHutao'
+$RepoName = 'Snap.Hutao.AGY'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
@@ -72,7 +72,7 @@ function Extract-VersionString {
     if ([string]::IsNullOrWhiteSpace($Text)) {
         return $null
     }
-    $m = [regex]::Match($Text, '(\d+\.\d+\.\d+\.\d+)')
+    $m = [regex]::Match($Text, '(\d+\.\d+\.\d+(?:\.\d+)?)')
     if ($m.Success) {
         return $m.Groups[1].Value
     }
