@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0} [Quyền quản trị viên]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [Quyền quản trị viên]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0} [Quyền quản trị viên]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [Quyền quản trị viên]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Snap Hutao</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>Snap Hutao Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>Hủy bỏ</value>
@@ -3260,7 +3260,7 @@ Dung lượng còn trống: {2}</value>
     <value>Không thể mở khóa giới hạn tốc độ khung hình?</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>Vui lòng tắt tùy chọn "Vertical Sync" trong trò chơi, cần card đồ họa hiệu suất cao để hỗ trợ tốc độ khung hình cao hơn, đặt giá trị thành -1 để có tốc độ khung hình không giới hạn</value>
+    <value>Mục tiêu mặc định khi cửa sổ trò chơi đang hoạt động là 120 FPS. Phạm vi cài đặt là 10–240 FPS. Hiệu năng thiết bị, đồng bộ dọc và cài đặt trình điều khiển đồ họa có thể giới hạn tốc độ khung hình thực tế.</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>Đăng nhập bằng người dùng {米游社} / HoYoLAB hiện đã chọn, cần bật "Tham số khởi động"</value>

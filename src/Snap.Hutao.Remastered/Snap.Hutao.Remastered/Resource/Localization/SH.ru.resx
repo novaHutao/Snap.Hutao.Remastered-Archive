@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0} [Администратор]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [Администратор]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0} [Администратор]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [Администратор]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Snap Hutao</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>Snap Hutao Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>Отмена</value>
@@ -3266,7 +3266,7 @@
     <value>Не удаётся разблокировать ограничение частоты кадров?</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>Пожалуйста, отключите опцию «Вертикальная синхронизация» в игре, для поддержки более высокой частоты кадров требуется высокопроизводительная видеокарта, установите значение -1 для неограниченной частоты кадров.</value>
+    <value>По умолчанию для активного окна задано 120 FPS. Допустимый диапазон — 10–240 FPS. Фактическую частоту кадров могут ограничивать производительность устройства, вертикальная синхронизация и настройки видеодрайвера.</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>Выполните вход, используя выбранного пользователя Миюшэ / HoYoLAB. Необходимо включить «Параметры запуска»</value>

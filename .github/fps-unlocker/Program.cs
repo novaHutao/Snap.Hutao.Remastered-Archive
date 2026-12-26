@@ -267,12 +267,12 @@ internal static class Program
                 _ = GetWindowThreadProcessId(fg, out uint fgPid);
                 if (fgPid != 0 && fgPid != (uint)gamePid)
                 {
-                    return Math.Clamp(state.BgFps, 10, 1000);
+                    return Math.Clamp(state.BgFps, 10, 240);
                 }
             }
         }
 
-        return Math.Clamp(state.TargetFps, 10, 1000);
+        return Math.Clamp(state.TargetFps, 10, 240);
     }
 
     private static Process? WaitForGameProcess(int targetPid, string statePath, TimeSpan timeout)

@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0} [Yönetici]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [Yönetici]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0} [Yönetici]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [Yönetici]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Snap Hutao</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>Snap Hutao Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>İptal</value>
@@ -3260,7 +3260,7 @@ Kullanılabilir Alan: {2}</value>
     <value>Kare Hızı Üst Sınırı Kaldırılamıyor?</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>Lütfen oyun içinde "Dikey Senkronizasyon" seçeneğini kapatın, daha yüksek kare hızını desteklemek için yüksek performanslı bir GPU gerekir ve sınırsız kare hızı için değeri -1 olarak ayarlayın</value>
+    <value>Ön planda varsayılan hedef 120 FPS değeridir. 10–240 FPS aralığında bir değer seçin. Donanım performansı, dikey senkronizasyon ve grafik sürücüsü ayarları gerçek kare hızını sınırlayabilir.</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>Şu anda seçili olan 米游社 / HoYoLAB kullanıcısı ile oturum açın. Başlatma parametreleri etkinleştirilmelidir</value>

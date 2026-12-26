@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0} [Administrator]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [Administrator]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0} [Administrator]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [Administrator]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Snap Hutao</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>Snap Hutao Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>Batal</value>
@@ -3260,7 +3260,7 @@ Ruang Tersedia: {2}</value>
     <value>Tidak Dapat Membuka Batas Frame Rate?</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>Silakan nonaktifkan V-Sync dalam pengaturan permainan. Anda mungkin memerlukan kartu grafis yang mendukung kinerja tinggi untuk membatasi frame rate yang tinggi, atur nilai ke -1 untuk frame rate tak terbatas</value>
+    <value>Target bawaan saat game aktif adalah 120 FPS. Pilih dalam rentang 10–240 FPS. Performa perangkat, VSync, dan pengaturan driver grafis dapat membatasi laju bingkai aktual.</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>Masuk dengan pengguna {米游社} / HoYoLAB yang saat ini dipilih, parameter mulai perlu diaktifkan</value>

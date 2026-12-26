@@ -10,7 +10,7 @@ namespace Snap.Hutao.Remastered.Service.Game.Preset;
 /// 游戏启动器预设中保存的设置快照，仅包含显示、性能、窗口、平台、触屏与注入参数。
 /// 游戏路径、账号与全局联动开关不属于预设内容。
 /// </summary>
-public sealed class LaunchGamePresetSettings
+public sealed partial class LaunchGamePresetSettings
 {
     public bool AreCommandLineArgumentsEnabled { get; set; } = true;
 
@@ -40,23 +40,11 @@ public sealed class LaunchGamePresetSettings
 
     public bool IsIslandEnabled { get; set; }
 
-    public bool IsSetFieldOfViewEnabled { get; set; } = true;
-
     public float TargetFov { get; set; } = 45f;
-
-    public bool DisablePlayerPerspective { get; set; } = true;
 
     public bool DisablePlayerDiveMosaic { get; set; }
 
     public bool DisableFog { get; set; }
-
-    public bool IsSetTargetFrameRateEnabled { get; set; } = true;
-
-    public int TargetFps { get; set; } = 60;
-
-    public bool IsBackgroundFrameRateEnabled { get; set; }
-
-    public int BackgroundTargetFps { get; set; } = 3;
 
     public bool RemoveOpenTeamProgress { get; set; }
 

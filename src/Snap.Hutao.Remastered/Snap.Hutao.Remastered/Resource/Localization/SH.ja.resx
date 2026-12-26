@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>胡桃 Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>胡桃 Dev {0} [管理者]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [管理者]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>胡桃 {0} [管理者]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [管理者]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>胡桃</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>胡桃 Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>胡桃 {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>キャンセル</value>
@@ -3260,7 +3260,7 @@
     <value>フレームレート上限を解除できませんか？</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>より高い FPS をサポートするために高性能な GPU を必要とします。ゲーム内の「垂直同期」を無効にし、無制限のフレームレートのために値を -1 に設定してください。</value>
+    <value>フォアグラウンドの初期値は 120 FPS です。設定範囲は 10–240 FPS です。実際のフレームレートは、機器の性能、垂直同期、グラフィックスドライバーの設定によって制限される場合があります。</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>今は選ばれている 米游社 / HoYoLAB ユーザーを使用してログインします。「起動のパラメーター」を有効にする必要があります。</value>

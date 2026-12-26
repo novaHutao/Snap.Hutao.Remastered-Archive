@@ -1179,7 +1179,7 @@
                                     Grid.Row="1"
                                     Grid.Column="0"
                                     IsLightDismissEnabled="True"
-                                    Subtitle="帧率解锁已独立替换为开源项目 34736384/genshin-fps-unlock（MIT）。仅开启帧率限制解除且关闭其他注入项时，不会加载 FullTrust 或 UnlockerIsland，以降低风险。支持 10–1000 FPS 及后台帧率热切换。"
+                                    Subtitle="使用开源 34736384/genshin-fps-unlock（MIT）。前台默认 120 FPS，前后台均可设置 10–240 FPS（后台限帧默认关闭，启用未设值时为 10 FPS）。仅开启帧率功能时不加载 FullTrust.exe、Snap.ContentDelivery 或 UnlockerIsland_*.dll。使用第三方工具仍有风险。"
                                     Target="{x:Bind TargetFpsToggleSwitch}"/>
 
                                 <NumberBox
@@ -1189,8 +1189,9 @@
                                     essential:NumberBoxHelper.AcrylicWorkaround="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}"
                                     IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}"
-                                    Maximum="2000"
-                                    Minimum="1"
+                                    Maximum="240"
+                                    Minimum="10"
+                                    ValidationMode="InvalidInputOverwritten"
                                     SpinButtonPlacementMode="Inline"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameUnlockFpsDescription}"
                                     Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
@@ -1218,8 +1219,9 @@
                                     essential:NumberBoxHelper.AcrylicWorkaround="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsHeader}"
                                     IsEnabled="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=OneWay}"
-                                    Maximum="2000"
-                                    Minimum="1"
+                                    Maximum="240"
+                                    Minimum="10"
+                                    ValidationMode="InvalidInputOverwritten"
                                     SpinButtonPlacementMode="Inline"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"
                                     Value="{x:Bind DataContext.LaunchOptions.BackgroundTargetFps.Value, Mode=TwoWay}"/>

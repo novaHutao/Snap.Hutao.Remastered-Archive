@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 
 internal static class Program
 {
-    private static readonly Version CurrentVersion = new(0, 1, 0, 1226);
-    private const string ReleaseLatestUrl = "https://github.com/novaHutao/Snap.Hutao.AGY/releases/latest";
+    private static readonly Version CurrentVersion = new(0, 1, 1, 1226);
+    private const string ReleaseLatestUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int MessageBoxW(nint window, string text, string caption, uint type);
@@ -66,7 +66,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao Remastered 便携版 (0.1.0.1226)", 0x10);
+                MessageBoxW(0, ex.Message, "Snap.Hutao.Remastered-Archive (0.1.1.1226)", 0x10);
             }
             else
             {
@@ -111,7 +111,7 @@ internal static class Program
             int choice = MessageBoxW(
                 0,
                 $"检测到新版本 v{remoteVersion}（当前版本 {CurrentVersion}）。\n\n是否立即启动更新脚本更新到最新版本？\n（个人数据 Snap.Hutao.Data 会完整保留）",
-                "Snap Hutao Remastered 便携版更新",
+                "Snap.Hutao.Remastered-Archive 更新",
                 0x00010044);
 
             if (choice == 6) // IDYES

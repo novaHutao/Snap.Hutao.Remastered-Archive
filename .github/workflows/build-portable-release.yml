@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.0
+name: Build Portable Release 0.1.1
 
 on:
   push:
-    branches: [release/0.1.0]
+    branches: [release/0.1.1]
   workflow_dispatch:
 
 permissions:
@@ -10,14 +10,14 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.repository == 'novaHutao/Snap.Hutao.AGY'
+    if: github.repository == 'novaHutao/Snap.Hutao.Remastered-Archive'
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.0.1226'
-      RELEASE_TAG: 'v0.1.0'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-0.1.0-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.1.1226'
+      RELEASE_TAG: 'v0.1.1'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.0.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.1.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -212,8 +212,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $seedDir, $seedExtract | Out-Null
 
           $seedCandidates = @(
-            @{ Tag = 'v0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' },
-            @{ Tag = 'v0.1.3.261225'; Zip = 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Full-win-x64.zip' }
+            @{ Tag = 'v0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' },
+            @{ Tag = 'v0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' }
           )
           $seedZip = $null
           $seedZipName = $null
@@ -230,7 +230,7 @@ jobs:
             }
           }
           if (-not $seedZip) {
-            throw 'Failed to download archived resource snapshot from v0.1.0 or v0.1.3.261225 on repository.'
+            throw 'Failed to download archived resource snapshot from v0.1.1 or v0.1.0 on repository.'
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -425,7 +425,7 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'なし' }
           $notes = @'
-          `release/0.1.0` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版です。リリースタグは **`v0.1.0`**、プログラム内部およびバイナリ表示バージョンは **`0.1.0.1226`** に統一しています。
+          `release/0.1.1` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版です。リリースタグは **`v0.1.1`**、プログラム内部およびバイナリ表示バージョンは **`0.1.1.1226`** です。あわせて本バージョンより、リポジトリ名およびアプリ表示名を **`Snap.Hutao.Remastered-Archive`** に統一しています。
 
           ## 配布ファイル一覧
 
@@ -436,32 +436,32 @@ jobs:
           - **既存環境からの更新向け — `__UPDATE_ZIP_NAME__`（__UPDATE_MB__ MB）**  
             メタデータと静的アイコンを除いた軽量アーカイブです。すでにオフラインリソースを配置済みのフォルダへ `Update-Portable.cmd` で上書き更新する際に自動選択され、手元の `BundledMetadata` / `BundledImages` をそのまま引き継ぎます。
           - **補助ファイル**  
-            - `Update-Portable.cmd`：既存のポータブル版フォルダ直下へ配置して実行すると、`novaHutao/Snap.Hutao.AGY` の Releases から最新版を取得し、`Snap.Hutao.Data` を保持したまま更新します。
+            - `Update-Portable.cmd`：既存のポータブル版フォルダ直下へ配置して実行すると、`novaHutao/Snap.Hutao.Remastered-Archive` の Releases から最新版を取得し、`Snap.Hutao.Data` を保持したまま更新します。
             - `SHA256SUMS.txt`：上記 ZIP 2 種および更新スクリプトの SHA-256 チェックサム一覧です。
 
           ## 変更点と主な仕様
 
-          ### バージョンおよび更新基盤
-          リリースタグ・ファイル名を `0.1.0`、実行ファイル・ランチャー・`portable-version.txt` のバージョンを `0.1.0.1226` に整理しました。`Update-Portable.cmd` およびランチャーの更新確認先を `novaHutao/Snap.Hutao.AGY` に切り替え、3 桁タグ（`v0.1.0`）と 4 桁ビルド番号（`0.1.0.1226`）の双方を正しく比較できるようにしています。ランチャー起動時の更新確認には 2.5 秒の上限を設け、オフライン環境でも起動を妨げません。
+          ### フレームレート既定値と 10–240 FPS 範囲の統一
+          新規プロファイルおよびフレームレート項目を持たない起動プリセットについて、フォアグラウンド目標フレームレートの既定値を **120 FPS** に調整しました（既存の有効な保存値はそのまま保持されます）。フォアグラウンド／バックグラウンドの数値入力欄（`ValidationMode="InvalidInputOverwritten"` 対応）・オーバーレイのスライダー・起動プリセット・状態フォーマッター・独立解除プロセス（`Snap.Hutao.FpsUnlocker.exe`）全体で **10–240 FPS** へ範囲を統一し、範囲外の旧設定値は読み込み・保存・適用時に自動クランプされます。バックグラウンド制限は既定オフのまま維持され、未保存状態で有効化した場合は **10 FPS** にフォールバックします。あわせて同梱 15 言語すべてのフレームレート解除説明文から古い `-1`（無制限）表記を削除しました。
 
-          ### フレームレート解除と起動処理
-          フレームレート上限解除はオープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1）を独立モジュールとして組み込みました。フレームレート解除のみを有効にしている場合、`FullTrust.exe`・`Snap.ContentDelivery`・`UnlockerIsland_*.dll` は一切読み込まれません（視野角 FOV とキャラクター透過無効化は既定でオフ）。また、旧インジェクション設定に起因する起動失敗時は、生の英語例外スタックではなく、有効化中の項目名・ローカル検出バージョン・解決手順を案内する表示へ置き換えています。
+          ### リポジトリ・アプリ名称および更新基盤の整備
+          リポジトリ名・全 15 言語のウィンドウ／トレイ表示名・パッケージマニフェスト・実行ファイルの製品メタデータ・配布アーカイブ名を **`Snap.Hutao.Remastered-Archive`** に統一しました。`Update-Portable.cmd` およびランチャーの更新確認先を `novaHutao/Snap.Hutao.Remastered-Archive` に向け、3 桁タグ（`v0.1.1`）と 4 桁ビルド番号（`0.1.1.1226`）の両方を正確に比較します。ランチャー起動時の更新チェックは 2.5 秒でタイムアウトするため、オフライン環境でも起動を遅延させません。
 
-          ### 旧インジェクション環境への互換動作
-          フレームレート解除以外の旧 Island 系オプションを有効にした状態で起動すると、PC 内の一般的なデータ保存先（現在・過去の `DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*`、ポータブル版の隣接フォルダ）を自動探索します。見つかった `Snap.Hutao.Remastered.FullTrust.exe` および `Snap.Hutao.Remastered.UnlockerIsland_<ver>.dll` は x64 PE 形式と SHA-256 を検証のうえ `App\OfflineContentDelivery` へアトミックに統合され、`OfflineContentDelivery.IsEnabled` の動的判定により再起動不要で即座に反映されます（未検出時は空ディレクトリを作成しません）。同じ自動検出処理は `Update-Portable.cmd` による更新後にも実行されます。非公開化済みの旧リモートリポジトリへの自動同期は既定で無効化しています（明示的に試行する場合のみ環境変数 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を指定）。
+          ### 独立フレームレート解除と旧インジェクション互換動作
+          フレームレート上限解除にはオープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1）を採用しており、フレームレート解除のみ有効な構成では `FullTrust.exe`・`Snap.ContentDelivery`・`UnlockerIsland_*.dll` を一切読み込みません（FOV およびキャラクター透過無効化は既定オフ）。旧 Island 系オプションを有効にした場合は PC 内の一般的な保存先を自動探索し、x64 PE 形式と SHA-256 を検証して `App\OfflineContentDelivery` へアトミックに統合します（再起動不要・未検出時は空ディレクトリを作成しません）。非公開化済みの旧リモートリポジトリへの自動同期は既定で無効化しています（明示的に試行する場合のみ環境変数 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を指定）。
 
-          ### UI 安定性・オフライン運用
-          設定ページを開いた際のクラッシュ（`0x80070057`）を `SettingPage.xaml` 側の `ItemsSourceHelper.Create(...)` および `LiquidGlassComboBox` 統一によって解消しました。初回起動ウィザードはスキップされ、**設定 → ストレージ → 静的・オフラインリソース** から同梱リソースを確認できます。あわせて `MirrorChyan` の起動統計送信と `AmIBannedAsync` によるリモート強制終了ロジックを削除しています。
+          ### UI 安定性とオフライン運用
+          設定ページ展開時のクラッシュ修正（`0x80070057`）、初回起動ウィザードの省略、**設定 → ストレージ → 静的・オフラインリソース** での同梱リソース管理、ガイド付きエラー表示、および `MirrorChyan` 統計送信・`AmIBannedAsync` 強制終了ロジックの除去を継続して維持しています。
 
           ## セットアップとアップグレード
 
           - **新規に導入する場合**：`Portable-Full` の ZIP を書き込み可能な独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を実行してください。
-          - **既存フォルダを更新する場合**：フォルダ内の `Update-Portable.cmd` を実行する（または起動時の更新案内を承認する）と、`Snap.Hutao.Data` と `App\OfflineContentDelivery` を残したまま自動更新されます。
+          - **`v0.1.0` からアップグレードする場合**：フォルダ内の `Update-Portable.cmd` を実行する（または起動時の更新案内を承認する）と、差分更新パックを用いて `Snap.Hutao.Data` と `App\OfflineContentDelivery` を残したまま自動更新されます。
           - **7.3 環境で旧コンポーネントを手動配置する場合**：自動スキャン対象外に保管している `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へ置いた後に再起動すると自動で検証・統合されます。
 
           ## トラブルシューティング（FAQ）
 
-          本バージョンには旧 `FullTrust.exe` / `UnlockerIsland_*.dll` を同梱しておらず、オンラインからの再取得も行いません。そのため、旧設定（`Userdata.db` や起動プリセット）を引き継いでいる場合や、ゲームが 7.4 以降へ更新されている場合には起動時にエラー案内が出ることがあります。状況に合う項目を開いて対処してください。
+          本バージョンには旧 `FullTrust.exe` / `UnlockerIsland_*.dll` を同梱しておらず、オンラインからの再取得も行いません。旧設定を引き継いでいる場合やゲームが 7.4 以降へ更新されている場合は、状況に合う項目を開いて対処してください。
 
           <details>
           <summary>通常のゲーム起動とフレームレート上限解除だけ使いたい（7.3 / 7.4 以降共通・推奨）</summary>
@@ -506,7 +506,7 @@ jobs:
 
           ## 検証環境・署名・ライセンス
 
-          本ビルドは GitHub Actions の `windows-latest` ランナー上で、Native AOT 構造検証、Release 単体テスト、`Test-ViewModelBindingDeclarations.ps1`、`Test-XamlCollectionBoundaries.ps1`、`UnlockerStub.dll` の x64 PE 検証、`Update-Portable.cmd`（PowerShell 5.1）スモークテスト、およびランチャーの E2E 起動応答チェックをすべて通過しています。コード署名は付与していないため、Windows SmartScreen が警告を出した場合は `SHA256SUMS.txt` でハッシュ値をご確認ください。
+          本ビルドは GitHub Actions の `windows-latest` ランナー上で、Native AOT 構造検証、Release 単体テスト（`FrameRateSettingsTest`・`FpsUnlockerRoutingTest` 等を含む）、`Test-ViewModelBindingDeclarations.ps1`、`Test-XamlCollectionBoundaries.ps1`、`UnlockerStub.dll` の x64 PE 検証、`Update-Portable.cmd`（PowerShell 5.1）スモークテスト、およびランチャーの E2E 起動応答チェックをすべて通過しています。コード署名は付与していないため、Windows SmartScreen が警告を出した場合は `SHA256SUMS.txt` でハッシュ値をご確認ください。
 
           同梱の `genshin-fps-unlock` は MIT ライセンス（Copyright `34736384`）に従って配布しており、ライセンス原文は `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に収録しています。
           '@
@@ -528,7 +528,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = 'v0.1.0 — Snap Hutao Portable for Windows x64 (Build 0.1.0.1226)'
+          $releaseTitle = 'v0.1.1 — Snap.Hutao.Remastered-Archive for Windows x64 (Build 0.1.1.1226)'
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -538,7 +538,7 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.0' `
+              --target 'release/0.1.1' `
               --latest `
               --title $releaseTitle `
               --notes-file $notesPath

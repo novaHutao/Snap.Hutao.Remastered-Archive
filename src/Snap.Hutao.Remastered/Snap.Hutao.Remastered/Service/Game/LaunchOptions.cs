@@ -12,7 +12,6 @@ using Snap.Hutao.Remastered.Service.Abstraction;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
 using Snap.Hutao.Remastered.Service.Game.Launching.Handler;
 using Snap.Hutao.Remastered.Service.Game.PathAbstraction;
-using Snap.Hutao.Remastered.Win32;
 using Snap.Hutao.Remastered.Win32.UI.Input.KeyboardAndMouse;
 using System.Collections.Immutable;
 
@@ -117,13 +116,13 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, true); }
 
     [field: MaybeNull]
-    public IObservableProperty<int> TargetFps { get => field ??= CreateProperty(SettingKeys.LaunchTargetFps, InitializeTargetFpsWithScreenFps); }
+    public IObservableProperty<int> TargetFps { get => field ??= CreateFpsProperty(SettingKeys.LaunchTargetFps, FpsUnlockerStateFormatter.DefaultFps); }
 
     [field: MaybeNull]
     public IObservableProperty<bool> IsBackgroundFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchBackgroundFrameRateEnabled, false); }
 
     [field: MaybeNull]
-    public IObservableProperty<int> BackgroundTargetFps { get => field ??= CreateProperty(SettingKeys.LaunchBackgroundTargetFps, 3); }
+    public IObservableProperty<int> BackgroundTargetFps { get => field ??= CreateFpsProperty(SettingKeys.LaunchBackgroundTargetFps, FpsUnlockerStateFormatter.MinFps); }
 
     [field: MaybeNull]
     public IObservableProperty<bool> RemoveOpenTeamProgress { get => field ??= CreateProperty(SettingKeys.LaunchRemoveOpenTeamProgress, false); }
@@ -253,9 +252,13 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
         get => EnabledLegacyIslandFeatures.Length > 0;
     }
 
-    private static int InitializeTargetFpsWithScreenFps()
+    private IObservableProperty<int> CreateFpsProperty(string key, int defaultValue)
     {
-        return HutaoNative.Instance.MakeDeviceCapabilities().GetPrimaryScreenVerticalRefreshRate();
+        return CreatePropertyForStructUsingCustom<int>(
+            key,
+            defaultValue,
+            saved => FpsUnlockerStateFormatter.ReadFps(saved, defaultValue),
+            static fps => FpsUnlockerStateFormatter.ClampFps(fps).ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     private static ImmutableArray<NameValue<int>> InitializeMonitors()

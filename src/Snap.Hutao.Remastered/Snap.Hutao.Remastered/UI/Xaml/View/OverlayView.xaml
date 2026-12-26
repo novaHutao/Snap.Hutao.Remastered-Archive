@@ -222,8 +222,8 @@
                                                         Width="240"
                                                         VerticalAlignment="Center"
                                                         LargeChange="10"
-                                                        Maximum="160"
-                                                        Minimum="1"
+                                                        Maximum="240"
+                                                        Minimum="10"
                                                         SmallChange="1"
                                                         Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
                                                 </shuxcth:MaterialSwap.Native>
@@ -233,8 +233,8 @@
                                                         Width="240"
                                                         VerticalAlignment="Center"
                                                         LargeChange="10"
-                                                        Maximum="160"
-                                                        Minimum="1"
+                                                        Maximum="240"
+                                                        Minimum="10"
                                                         SmallChange="1"
                                                         Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
                                                 </shuxcth:MaterialSwap.Glass>

@@ -8,12 +8,12 @@ namespace Snap.Hutao.Remastered.Test.RuntimeBehavior;
 public sealed class FpsUnlockerRoutingTest
 {
     [TestMethod]
-    public void ClampFpsRespectsGenshinFpsUnlockBounds()
+    public void ClampFpsRespectsPortableBounds()
     {
         Assert.AreEqual(10, FpsUnlockerStateFormatter.ClampFps(0));
         Assert.AreEqual(10, FpsUnlockerStateFormatter.ClampFps(3));
         Assert.AreEqual(120, FpsUnlockerStateFormatter.ClampFps(120));
-        Assert.AreEqual(1000, FpsUnlockerStateFormatter.ClampFps(2000));
+        Assert.AreEqual(240, FpsUnlockerStateFormatter.ClampFps(2000));
     }
 
     [TestMethod]

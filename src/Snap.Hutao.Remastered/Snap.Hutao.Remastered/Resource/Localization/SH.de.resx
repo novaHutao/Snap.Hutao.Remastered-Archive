@@ -118,22 +118,22 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0}</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0}</value>
   </data>
   <data name="AppElevatedDevNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao Dev {0} [Administrator]</value>
+    <value>Snap.Hutao.Remastered-Archive Dev {0} [Administrator]</value>
   </data>
   <data name="AppElevatedNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0} [Administrator]</value>
+    <value>Snap.Hutao.Remastered-Archive {0} [Administrator]</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Snap Hutao</value>
+    <value>Snap.Hutao.Remastered-Archive</value>
   </data>
   <data name="AppDevName" xml:space="preserve">
-    <value>Snap Hutao Dev</value>
+    <value>Snap.Hutao.Remastered-Archive Dev</value>
   </data>
   <data name="AppNameAndVersion" xml:space="preserve">
-    <value>Snap Hutao {0}</value>
+    <value>Snap.Hutao.Remastered-Archive {0}</value>
   </data>
   <data name="ContentDialogCancelCloseButtonText" xml:space="preserve">
     <value>Abbrechen</value>
@@ -3260,7 +3260,7 @@ Verfügbarer Speicherplatz: {2}</value>
     <value>Bildwiederholrate nicht entsperrbar?</value>
   </data>
   <data name="ViewPageLaunchGameUnlockFpsDescription" xml:space="preserve">
-    <value>Bitte deaktiviere die Option "Vertikale Synchronisierung" im Spiel. Eine Hochleistungs-GPU ist erforderlich, um eine höhere Bildrate zu unterstützen. Setze den Wert auf -1 für eine unbegrenzte Bildrate.</value>
+    <value>Im Vordergrund sind 120 FPS voreingestellt. Zulässig sind 10–240 FPS. Hardwareleistung, VSync und Grafikkartentreiber können die tatsächliche Bildrate begrenzen.</value>
   </data>
   <data name="ViewPageLaunchGameUseHoyolabAccountDescription" xml:space="preserve">
     <value>Melden Sie sich mit dem aktuell ausgewählten 米游社 / HoYoLAB-Benutzer an. Startparameter müssen aktiviert sein</value>

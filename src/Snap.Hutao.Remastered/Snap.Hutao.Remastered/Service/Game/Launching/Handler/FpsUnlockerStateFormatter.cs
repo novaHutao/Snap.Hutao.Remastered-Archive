@@ -8,11 +8,19 @@ namespace Snap.Hutao.Remastered.Service.Game.Launching.Handler;
 public static class FpsUnlockerStateFormatter
 {
     public const int MinFps = 10;
-    public const int MaxFps = 1000;
+    public const int DefaultFps = 120;
+    public const int MaxFps = 240;
 
     public static int ClampFps(int fps)
     {
         return Math.Clamp(fps, MinFps, MaxFps);
+    }
+
+    public static int ReadFps(string? saved, int fallback)
+    {
+        return int.TryParse(saved, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fps)
+            ? ClampFps(fps)
+            : ClampFps(fallback);
     }
 
     public static string FormatState(bool enabled, int targetFps, bool bgEnabled, int bgFps, bool stop = false)

@@ -14,7 +14,7 @@ try {
 }
 
 $RepoOwner = 'novaHutao'
-$RepoName = 'Snap.Hutao.AGY'
+$RepoName = 'Snap.Hutao.Remastered-Archive'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
@@ -225,6 +225,8 @@ function Get-LatestReleaseInfo {
 
     $baseDl = "https://github.com/$RepoFull/releases/download/$tag"
     $candidates = @(
+        "Snap.Hutao.Remastered-Archive-$verStr-Portable-Update-win-x64.zip",
+        "Snap.Hutao.Remastered-Archive-$verStr-Portable-Full-win-x64.zip",
         "Snap.Hutao.Remastered-$verStr-Portable-Update-win-x64.zip",
         "Snap.Hutao.Remastered-$verStr-Portable-Full-win-x64.zip",
         'SHA256SUMS.txt'
@@ -615,7 +617,7 @@ try {
     }
 
     Write-Host '============================================================' -ForegroundColor Cyan
-    Write-Host '  Snap Hutao Remastered 便携版在线更新器' -ForegroundColor Cyan
+    Write-Host '  Snap.Hutao.Remastered-Archive 便携版在线更新器' -ForegroundColor Cyan
     Write-Host "  仓库: $RepoFull" -ForegroundColor Cyan
     Write-Host "  目录: $baseDir" -ForegroundColor Cyan
     Write-Host '============================================================' -ForegroundColor Cyan
