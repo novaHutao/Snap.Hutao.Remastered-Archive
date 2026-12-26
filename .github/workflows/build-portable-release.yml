@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 120
     env:
       PORTABLE_VERSION: '0.1.1.1226'
-      RELEASE_TAG: 'v0.1.1'
+      RELEASE_TAG: '0.1.1'
       FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip'
       UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Update-win-x64.zip'
     steps:
@@ -212,8 +212,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $seedDir, $seedExtract | Out-Null
 
           $seedCandidates = @(
-            @{ Tag = 'v0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' },
-            @{ Tag = 'v0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' }
+            @{ Tag = '0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' },
+            @{ Tag = '0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' }
           )
           $seedZip = $null
           $seedZipName = $null
@@ -230,7 +230,7 @@ jobs:
             }
           }
           if (-not $seedZip) {
-            throw 'Failed to download archived resource snapshot from v0.1.1 or v0.1.0 on repository.'
+            throw 'Failed to download archived resource snapshot from 0.1.1 or 0.1.0 on repository.'
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -423,92 +423,100 @@ jobs:
             "$hash  $name"
           } | Set-Content -LiteralPath $sumsPath -Encoding ascii
 
-          $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'なし' }
+          $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'None / なし' }
           $notes = @'
-          `release/0.1.1` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版です。リリースタグは **`v0.1.1`**、プログラム内部およびバイナリ表示バージョンは **`0.1.1.1226`** です。あわせて本バージョンより、リポジトリ名およびアプリ表示名を **`Snap.Hutao.Remastered-Archive`** に統一しています。
+          Portable Windows x64 (Native AOT) distribution built from `release/0.1.1`.  
+          `release/0.1.1` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版（`0.1.1`）です。
 
-          ## 配布ファイル一覧
+          ---
 
-          用途に応じて以下のいずれかのパッケージを取得してください。オンラインの旧リソース配信サーバーがすでに終了（HTTP 404）しているため、完全版にはアーカイブ済みのオフラインリソース一式を最初から組み込んでいます（除外カテゴリ：__SKIPPED_NOTE__）。
+          ## Quick Start & Silent Auto-Update / クイックスタートとサイレント自動更新
 
-          - **初回導入向け — `__FULL_ZIP_NAME__`（__FULL_MB__ MB）**  
-            アプリ本体・ポータブルランチャー・`Update-Portable.cmd`・独立フレームレート上限解除ツール（`genshin-fps-unlock` v3.6.1）に加え、__META_COUNT__ 言語の Proto メタデータ（__META_MB__ MB）と __IMG_CAT_COUNT__ カテゴリ／__IMG_FILE_COUNT__ ファイルの静的アイコン群（__IMG_MB__ MB）をすべて収録しています。解凍後そのままオフラインで利用できます。
-          - **既存環境からの更新向け — `__UPDATE_ZIP_NAME__`（__UPDATE_MB__ MB）**  
-            メタデータと静的アイコンを除いた軽量アーカイブです。すでにオフラインリソースを配置済みのフォルダへ `Update-Portable.cmd` で上書き更新する際に自動選択され、手元の `BundledMetadata` / `BundledImages` をそのまま引き継ぎます。
-          - **補助ファイル**  
-            - `Update-Portable.cmd`：既存のポータブル版フォルダ直下へ配置して実行すると、`novaHutao/Snap.Hutao.Remastered-Archive` の Releases から最新版を取得し、`Snap.Hutao.Data` を保持したまま更新します。
-            - `SHA256SUMS.txt`：上記 ZIP 2 種および更新スクリプトの SHA-256 チェックサム一覧です。
+          - **Fresh Setup / 初回導入**: Extract the full archive into a writable standalone folder and run `Snap.Hutao.Portable.exe`. User data is kept inside `Snap.Hutao.Data` next to the launcher. / 完全版アーカイブを書き込み権限のある独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を起動してください。個人データは同階層の `Snap.Hutao.Data` に保存されます。
+          - **Silent Upgrade from `0.1.0` / `0.1.0` からのサイレント更新**: When a newer release is detected at launch, `Snap.Hutao.Portable.exe` invokes `Update-Portable.cmd -Silent` in the background with no confirmation dialog or console window, preserving `Snap.Hutao.Data`, `BundledMetadata`, `BundledImages`, and `App\OfflineContentDelivery`. Progress and fallback events are logged to `Snap.Hutao.Data\updater.log`. / 起動時に新バージョンを検出すると確認ダイアログやコンソール画面を出さずにバックグラウンドでサイレント自動更新を実行し、`Snap.Hutao.Data` およびオフラインリソースを保持します（記録先：`Snap.Hutao.Data\updater.log`、失敗時は既存版へフォールバック起動）。
+          - **Manual Legacy DLL Placement (Game `7.3`) / 旧コンポーネントの手動配置（ゲーム `7.3`）**: Place existing `Snap.Hutao.Remastered.FullTrust.exe` and matching `UnlockerIsland_*.dll` into `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` and relaunch to trigger automatic verification and offline merge. / 手元の `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` に配置して再起動すると自動で検証・統合されます。
 
-          ## 変更点と主な仕様
+          ## Verification, Integrity & License / 検証環境・整合性・ライセンス
 
-          ### フレームレート既定値と 10–240 FPS 範囲の統一
-          新規プロファイルおよびフレームレート項目を持たない起動プリセットについて、フォアグラウンド目標フレームレートの既定値を **120 FPS** に調整しました（既存の有効な保存値はそのまま保持されます）。フォアグラウンド／バックグラウンドの数値入力欄（`ValidationMode="InvalidInputOverwritten"` 対応）・オーバーレイのスライダー・起動プリセット・状態フォーマッター・独立解除プロセス（`Snap.Hutao.FpsUnlocker.exe`）全体で **10–240 FPS** へ範囲を統一し、範囲外の旧設定値は読み込み・保存・適用時に自動クランプされます。バックグラウンド制限は既定オフのまま維持され、未保存状態で有効化した場合は **10 FPS** にフォールバックします。あわせて同梱 15 言語すべてのフレームレート解除説明文から古い `-1`（無制限）表記を削除しました。
+          - **Automated CI Checks / CI 検証**: Verified on GitHub Actions `windows-latest` across Native AOT layout checks, Release unit tests (`FrameRateSettingsTest`, `FpsUnlockerRoutingTest`), `Test-ViewModelBindingDeclarations.ps1`, `Test-XamlCollectionBoundaries.ps1`, `UnlockerStub.dll` x64 PE validation, `Update-Portable.cmd` (PowerShell 5.1) smoke checks, and end-to-end launcher startup tests. / GitHub Actions の `windows-latest` 上で Native AOT 構造検証、Release 単体テスト、XAML／バインディング検証、`UnlockerStub.dll` x64 PE 検証、`Update-Portable.cmd` スモークテスト、および E2E 起動応答チェックをすべて通過しています。
+          - **Unsigned Build Notice / 未署名ビルドについて**: Binaries are unsigned; if Windows SmartScreen warns about an unknown publisher, verify archive hashes against `SHA256SUMS.txt`. / 本ビルドは未署名のため、Windows SmartScreen の警告が出た場合は `SHA256SUMS.txt` でハッシュ値を確認してください。
+          - **Third-Party License / ライセンス**: Includes [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, MIT License, Copyright `34736384`), with the full license text bundled at `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`. / 同梱の `genshin-fps-unlock`（`3.6.1`）は MIT ライセンス（Copyright `34736384`）に従い、`App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に原文を収録しています。
 
-          ### リポジトリ・アプリ名称および更新基盤の整備
-          リポジトリ名・全 15 言語のウィンドウ／トレイ表示名・パッケージマニフェスト・実行ファイルの製品メタデータ・配布アーカイブ名を **`Snap.Hutao.Remastered-Archive`** に統一しました。`Update-Portable.cmd` およびランチャーの更新確認先を `novaHutao/Snap.Hutao.Remastered-Archive` に向け、3 桁タグ（`v0.1.1`）と 4 桁ビルド番号（`0.1.1.1226`）の両方を正確に比較します。起動時に新バージョンを検出すると確認ダイアログやコンソール画面を出さずにバックグラウンドでサイレント自動更新を実行し（進捗・異常は `Snap.Hutao.Data\updater.log` に記録、失敗時は既存版へフォールバック起動）、2.5 秒タイムアウトによりオフライン環境でも起動を遅延させません。
+          ## What Changed in `0.1.1` / `0.1.1` の主な変更点
 
-          ### 独立フレームレート解除と旧インジェクション互換動作
-          フレームレート上限解除にはオープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1）を採用しており、フレームレート解除のみ有効な構成では `FullTrust.exe`・`Snap.ContentDelivery`・`UnlockerIsland_*.dll` を一切読み込みません（FOV およびキャラクター透過無効化は既定オフ）。旧 Island 系オプションを有効にした場合は PC 内の一般的な保存先を自動探索し、x64 PE 形式と SHA-256 を検証して `App\OfflineContentDelivery` へアトミックに統合します（再起動不要・未検出時は空ディレクトリを作成しません）。非公開化済みの旧リモートリポジトリへの自動同期は既定で無効化しています（明示的に試行する場合のみ環境変数 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を指定）。
+          ### Startup Release Notes Window / 起動時の更新ログ表示先変更
+          The WebView2 changelog window shown after updates now loads `https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases` directly instead of the discontinued `snaphutaorp.org` page.  
+          更新後に表示される WebView2 ログウィンドウの遷移先を、終了済みの旧ドメインから本リポジトリの Releases ページ（`https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases`）へ変更しました。
 
-          ### UI 安定性とオフライン運用
-          設定ページ展開時のクラッシュ修正（`0x80070057`）、初回起動ウィザードの省略、**設定 → ストレージ → 静的・オフラインリソース** での同梱リソース管理、ガイド付きエラー表示、および `MirrorChyan` 統計送信・`AmIBannedAsync` 強制終了ロジックの除去を継続して維持しています。
+          ### Silent Updater, Rename Resilience & Branding / サイレント更新・リダイレクト耐性・名称統一
+          Repository, window titles across all 15 shipped languages, package manifest, binary product metadata, and archive filenames are unified under **`Snap.Hutao.Remastered-Archive`**. Both `Snap.Hutao.Portable.exe` and `Update-Portable.cmd` follow multi-hop GitHub rename redirects (up to 5 hops), guard against concurrent runs via a mutex, default to unattended silent execution with fallback launch on failure, and keep the startup check timeout at 2.5 seconds.  
+          リポジトリ名・全 15 言語のウィンドウ／トレイ表示名・製品メタデータ・アーカイブ名を **`Snap.Hutao.Remastered-Archive`** に統一しました。起動ランチャーと `Update-Portable.cmd` の双方で最大 5 ホップの改名リダイレクト追従、ミューテックスによる多重起動防止、確認なしサイレント更新、およびエラー時の既存版フォールバック起動に対応しています。
 
-          ## セットアップとアップグレード
+          ### Frame Rate Defaults & Unified `10–240` FPS Range / フレームレート既定値と `10–240` FPS 範囲統一
+          Fresh profiles and launch presets without saved FPS settings now default to **`120` FPS** foreground target (existing valid values remain preserved). Foreground/background `NumberBox` controls (`ValidationMode="InvalidInputOverwritten"`), overlay sliders, launch presets, status formatting, and `Snap.Hutao.FpsUnlocker.exe` uniformly clamp values to **`10–240` FPS**. Background limiting stays off by default (`10` FPS fallback when enabled without a saved value), and outdated `-1` unlimited tooltip text was cleaned up across all 15 localization files.  
+          新規環境および未指定プリセットのフォアグラウンド目標フレームレート既定値を **`120` FPS** とし（既存の有効値は保持）、数値入力欄・オーバーレイ・プリセット・独立解除モジュール全体で **`10–240` FPS** に範囲を統一しました。バックグラウンド制限は既定オフ（未保存で有効化時は `10` FPS）とし、全 15 言語のツールチップから古い `-1` 表記を削除しています。
 
-          - **新規に導入する場合**：`Portable-Full` の ZIP を書き込み可能な独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を実行してください。
-          - **`v0.1.0` からアップグレードする場合**：ランチャー起動時にサイレント自動更新が実行されるほか、フォルダ内の `Update-Portable.cmd` を直接実行しても確認プロンプトなしで、差分更新パックを用いて `Snap.Hutao.Data` と `App\OfflineContentDelivery` を残したまま自動更新されます。
-          - **7.3 環境で旧コンポーネントを手動配置する場合**：自動スキャン対象外に保管している `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へ置いた後に再起動すると自動で検証・統合されます。
+          ### Offline Compatibility, Injection Isolation & UI Stability / オフライン運用・注入分離・安定性
+          FPS unlocking uses `genshin-fps-unlock` (`3.6.1`) independently without loading `FullTrust.exe`, `Snap.ContentDelivery`, or `UnlockerIsland_*.dll` when only FPS unlock is enabled (FOV and character transparency disable are off by default). Legacy Island features auto-scan common local folders (`DataDirectory\Repository\Snap.ContentDelivery`, `Documents\Hutao*`, `%LOCALAPPDATA%\SnapHutaoRemastered`, `%LOCALAPPDATA%\Packages\*Hutao*`, sibling directories), validate x64 PE + SHA-256, and merge atomically into `App\OfflineContentDelivery` without remote sync (`SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` overrides). Includes the `SettingPage` `0x80070057` crash fix, first-run wizard skip, offline resource manager in **Settings → Storage**, and removal of `MirrorChyan` telemetry and `AmIBannedAsync` remote kill logic.  
+          フレームレート上限解除のみ有効な場合は旧インジェクション DLL を一切読み込まず、旧 Island 機能有効時は PC 内の既存フォルダから正規バイナリを x64 PE・SHA-256 検証付きで `App\OfflineContentDelivery` へ自動統合します（リモート同期は既定オフ）。設定画面クラッシュ（`0x80070057`）修正、初回ウィザード省略、オフラインリソース管理、および `MirrorChyan` 統計送信・`AmIBannedAsync` 強制終了の除去を維持しています。
 
-          ## トラブルシューティング（FAQ）
+          ## Troubleshooting (FAQ) / トラブルシューティング（FAQ）
 
-          本バージョンには旧 `FullTrust.exe` / `UnlockerIsland_*.dll` を同梱しておらず、オンラインからの再取得も行いません。旧設定を引き継いでいる場合やゲームが 7.4 以降へ更新されている場合は、状況に合う項目を開いて対処してください。
+          This portable package never bundles or downloads legacy `FullTrust.exe` / `UnlockerIsland_*.dll`. Expand the matching section below if launch errors appear.  
+          本ポータブル版には旧 `FullTrust.exe` / `UnlockerIsland_*.dll` を同梱しておらずオンライン取得も行いません。起動エラー発生時は該当項目を開いて対処してください。
 
           <details>
-          <summary>通常のゲーム起動とフレームレート上限解除だけ使いたい（7.3 / 7.4 以降共通・推奨）</summary>
+          <summary>Standalone FPS unlocker files missing or blocked / 独立フレームレート解除ツールの欠落・読み込みエラー</summary>
 
-          1. エラー表示に挙がった項目名を確認し、アプリ内の **ゲームを起動 → インジェクション機能**（**起動プリセット**を使っている場合はプリセット側も）を開きます。
-          2. **「フレームレート制限解除」** を除く旧インジェクション項目（特にカスタム視野角 FOV、キャラクター透過の無効化など）をすべてオフにします。
-          3. インジェクション総スイッチ＋フレームレート制限解除のみ（または総スイッチ自体をオフ）にすれば、`Snap.ContentDelivery` なしで内蔵の `genshin-fps-unlock v3.6.1` から正常に起動できます。
+          Check Windows Security or third-party antivirus quarantine for `App\FpsUnlocker\UnlockerStub.dll` or `Snap.Hutao.FpsUnlocker.exe`, restore and allowlist them, or run `Update-Portable.cmd -Force` to repair missing components.  
+          Windows セキュリティやウイルス対策ソフトによって `App\FpsUnlocker\UnlockerStub.dll` または `Snap.Hutao.FpsUnlocker.exe` が隔離されていないか確認して復元・除外登録を行うか、`Update-Portable.cmd -Force` でコンポーネントを修復してください。
 
           </details>
 
           <details>
-          <summary>7.3 環境で旧インジェクションを継続したいが、自動スキャンで検出されない</summary>
+          <summary>Game `7.4` or newer reports unsupported legacy injection / `7.4` 以降で旧インジェクション非対応と表示される</summary>
 
-          保管済みの `Snap.Hutao.Remastered.FullTrust.exe` と `Snap.Hutao.Remastered.UnlockerIsland_<バージョン>.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へコピーしてから再試行するか、ルートフォルダで以下を実行してオフライン統合してください。
+          Public upstream Island DLL updates have ended, so legacy injection does not support `7.4`+. Only FPS unlocking continues via `genshin-fps-unlock`; disable all other legacy injection switches under **Launch Game → Injection** and any active launch presets.  
+          旧 Island DLL の公開更新は終了しているため `7.4` 以降では利用できません。フレームレート上限解除のみ `genshin-fps-unlock` で継続対応しますので、**ゲームを起動 → インジェクション機能**（および起動プリセット）から他の旧インジェクション項目をすべてオフにしてください。
+
+          </details>
+
+          <details>
+          <summary>Offline injection snapshot verification failed / オフライン注入スナップショットの検証失敗</summary>
+
+          Delete the corrupted `App\OfflineContentDelivery` directory and retry automatic merge, or re-run `Prepare-OfflineContentDelivery.py` to regenerate the checksum manifest.  
+          破損した `App\OfflineContentDelivery` フォルダを削除してから自動統合をやり直すか、`Prepare-OfflineContentDelivery.py` を再実行してチェックサムマニフェストを再生成してください。
+
+          </details>
+
+          <details>
+          <summary>Manual import of legacy components for game `7.3` / `7.3` 向け旧コンポーネントの手動統合</summary>
+
+          Copy your authorized `Snap.Hutao.Remastered.FullTrust.exe` and matching `Snap.Hutao.Remastered.UnlockerIsland_<version>.dll` into `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` and relaunch, or run in the root folder:  
+          手元の正規ファイルを `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へコピーして再起動するか、ルートフォルダで以下を実行してください：
 
           ```powershell
-          python Prepare-OfflineContentDelivery.py --source "<旧コンポーネントのフォルダパス>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
+          python Prepare-OfflineContentDelivery.py --source "<legacy-components-dir>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
           ```
 
           </details>
 
           <details>
-          <summary>オフライン注入スナップショットの検証失敗が表示される</summary>
+          <summary>Recommended config: normal launch + FPS unlock only (`7.3` & `7.4`+) / 推奨構成：通常起動＋フレームレート解除のみ</summary>
 
-          破損した `App\OfflineContentDelivery` フォルダを削除してから再度起動（自動統合）を試すか、`Prepare-OfflineContentDelivery.py` を再実行してチェックサムマニフェストを再生成してください。
-
-          </details>
-
-          <details>
-          <summary>7.4 以降で「現在のゲームバージョンに非対応」と表示される</summary>
-
-          元のアップストリームによる旧 Island DLL の公開更新は終了しているため、7.4 以降のクライアントでは旧インジェクション機能を利用できません。フレームレート上限解除のみ `genshin-fps-unlock` に追従して継続対応しますので、1 つ目の FAQ の手順で他のインジェクション項目をオフにしてご利用ください。
+          Open **Launch Game → Injection** (and any enabled **Launch Presets**) and turn off every legacy injection option except **Unlock FPS** (especially custom FOV and disable character transparency). Keeping only the master toggle + Unlock FPS (or turning the master toggle off) launches cleanly with `genshin-fps-unlock` (`3.6.1`) and requires no `Snap.ContentDelivery`.  
+          **ゲームを起動 → インジェクション機能**（使用中の**起動プリセット**も含む）から、**「フレームレート制限解除」** 以外の旧インジェクション項目（カスタム視野角 FOV、キャラクター透過無効化など）をすべてオフにしてください。内蔵の `genshin-fps-unlock`（`3.6.1`）のみで正常に起動できます。
 
           </details>
 
-          <details>
-          <summary>独立フレームレート解除ツールの欠落・読み込みエラーが出る</summary>
+          ## Download Packages / ダウンロードパッケージ
 
-          Windows セキュリティやウイルス対策ソフトが `App\FpsUnlocker\UnlockerStub.dll` または `Snap.Hutao.FpsUnlocker.exe` を誤検知・隔離している可能性があります。隔離から復元して除外登録を行うか、ルートフォルダで `Update-Portable.cmd -Force` を実行して不足ファイルを補完してください。
+          Because legacy upstream static servers return HTTP 404, the full package embeds an archived offline snapshot (__META_COUNT__ Proto metadata locales: __META_MB__ MB; __IMG_CAT_COUNT__ static icon categories / __IMG_FILE_COUNT__ files: __IMG_MB__ MB; skipped category: __SKIPPED_NOTE__).  
+          旧オンラインリソースサーバーが終了（HTTP 404）しているため、完全版にはオフラインリソース一式を同梱しています（__META_COUNT__ 言語メタデータ __META_MB__ MB、__IMG_CAT_COUNT__ カテゴリ／__IMG_FILE_COUNT__ ファイルの静的アイコン __IMG_MB__ MB、除外カテゴリ：__SKIPPED_NOTE__）。
 
-          </details>
-
-          ## 検証環境・署名・ライセンス
-
-          本ビルドは GitHub Actions の `windows-latest` ランナー上で、Native AOT 構造検証、Release 単体テスト（`FrameRateSettingsTest`・`FpsUnlockerRoutingTest` 等を含む）、`Test-ViewModelBindingDeclarations.ps1`、`Test-XamlCollectionBoundaries.ps1`、`UnlockerStub.dll` の x64 PE 検証、`Update-Portable.cmd`（PowerShell 5.1）スモークテスト、およびランチャーの E2E 起動応答チェックをすべて通過しています。コード署名は付与していないため、Windows SmartScreen が警告を出した場合は `SHA256SUMS.txt` でハッシュ値をご確認ください。
-
-          同梱の `genshin-fps-unlock` は MIT ライセンス（Copyright `34736384`）に従って配布しており、ライセンス原文は `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に収録しています。
+          - **Full Portable (`__FULL_ZIP_NAME__`, __FULL_MB__ MB)** — Recommended for first-time setup: main app, portable launcher, silent `Update-Portable.cmd`, `genshin-fps-unlock` (`3.6.1`), and all bundled offline metadata & icon assets. / **完全ポータブル版（初回導入推奨）**：本体・ランチャー・サイレント更新スクリプト・独立フレームレート解除ツール・全オフラインリソースを収録。
+          - **Incremental Update (`__UPDATE_ZIP_NAME__`, __UPDATE_MB__ MB)** — Lightweight package without bundled metadata/icons, automatically chosen by `Update-Portable.cmd` when local `BundledMetadata` / `BundledImages` already exist. / **差分更新パック（既存環境向け）**：メタデータ・アイコンを除いた軽量版。ローカル資産がある環境での自動更新時に選択されます。
+          - **Helper Files / 補助ファイル**: `Update-Portable.cmd` (standalone silent updater pointing to `novaHutao/Snap.Hutao.Remastered-Archive`) and `SHA256SUMS.txt` (SHA-256 checksums for the two ZIPs and updater script).
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -528,7 +536,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = 'v0.1.1 — Snap.Hutao.Remastered-Archive for Windows x64 (Build 0.1.1.1226)'
+          $releaseTitle = '0.1.1 — Snap.Hutao.Remastered-Archive (Windows x64 Portable / ポータブル版)'
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
