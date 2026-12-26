@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 
@@ -89,20 +90,8 @@ internal static class Program
 
             using HttpClientHandler handler = new() { AllowAutoRedirect = false };
             using HttpClient client = new(handler) { Timeout = TimeSpan.FromMilliseconds(2500) };
-            using HttpRequestMessage request = new(HttpMethod.Head, ReleaseLatestUrl);
-            request.Headers.UserAgent.ParseAdd("Snap-Hutao-Portable-Launcher/1.0");
-            using HttpResponseMessage response = client.SendAsync(request).GetAwaiter().GetResult();
-
-            Uri? location = response.Headers.Location;
-            if (location is null)
-            {
-                return false;
-            }
-
-            string path = location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString;
-            int slash = path.LastIndexOf('/');
-            string tag = (slash >= 0 ? path[(slash + 1)..] : path).Trim().TrimStart('v', 'V');
-            if (!Version.TryParse(tag, out Version? remoteVersion) || remoteVersion <= CurrentVersion)
+            string? tag = ResolveLatestTag(client, new Uri(ReleaseLatestUrl));
+            if (string.IsNullOrWhiteSpace(tag) || !Version.TryParse(tag, out Version? remoteVersion) || remoteVersion <= CurrentVersion)
             {
                 return false;
             }
@@ -131,5 +120,48 @@ internal static class Program
         }
 
         return false;
+    }
+
+    private static string? ResolveLatestTag(HttpClient client, Uri startUri)
+    {
+        using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(2500));
+        Uri currentUri = startUri;
+        for (int hop = 0; hop < 5; hop++)
+        {
+            using HttpRequestMessage request = new(HttpMethod.Head, currentUri);
+            request.Headers.UserAgent.ParseAdd("Snap-Hutao-Portable-Launcher/1.0");
+            using HttpResponseMessage response = client.SendAsync(request, cts.Token).GetAwaiter().GetResult();
+
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308) || response.Headers.Location is not Uri location)
+            {
+                return null;
+            }
+
+            Uri nextUri = location.IsAbsoluteUri ? location : new Uri(currentUri, location);
+            if (!string.Equals(nextUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(nextUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            const string marker = "/releases/tag/";
+            string absPath = nextUri.AbsolutePath;
+            int markerIndex = absPath.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (markerIndex >= 0)
+            {
+                string rawTag = absPath[(markerIndex + marker.Length)..];
+                int nextSlash = rawTag.IndexOf('/');
+                if (nextSlash >= 0)
+                {
+                    rawTag = rawTag[..nextSlash];
+                }
+
+                return Uri.UnescapeDataString(rawTag).Trim().TrimStart('v', 'V');
+            }
+
+            currentUri = nextUri;
+        }
+
+        return null;
     }
 }

@@ -181,49 +181,80 @@ function Get-LatestReleaseInfo {
         Write-Host "[提示] GitHub API 暂不可用（$($_.Exception.Message)），尝试使用 Releases 重定向方式检测..." -ForegroundColor Yellow
     }
 
-    # Fallback: HEAD redirect on releases/latest (avoids API rate limits)
-    $location = $null
-    try {
-        $req = [Net.HttpWebRequest]::Create($WebLatestUrl)
-        $req.Method = 'HEAD'
-        $req.AllowAutoRedirect = $false
-        $req.Timeout = 20000
-        $req.UserAgent = $UserAgent
-        $resp = $req.GetResponse()
+    # Fallback: HEAD redirect on releases/latest (avoids API rate limits; follows repo rename redirects)
+    $currentUrl = $WebLatestUrl
+    $canonicalRepoUrl = "https://github.com/$RepoFull"
+    $tag = $null
+    for ($hop = 0; $hop -lt 5; $hop++) {
+        $statusCode = 0
+        $location = $null
         try {
-            $location = $resp.Headers['Location']
-        } finally {
-            $resp.Close()
-        }
-    } catch {
-        $errResp = $_.Exception.Response
-        if ($null -ne $errResp) {
+            $req = [Net.HttpWebRequest]::Create($currentUrl)
+            $req.Method = 'HEAD'
+            $req.AllowAutoRedirect = $false
+            $req.Timeout = 20000
+            $req.UserAgent = $UserAgent
+            $resp = $req.GetResponse()
             try {
-                $location = $errResp.Headers['Location']
+                $statusCode = [int]$resp.StatusCode
+                $location = $resp.Headers['Location']
             } finally {
-                try { $errResp.Close() } catch {}
+                $resp.Close()
+            }
+        } catch {
+            $errResp = $_.Exception.Response
+            if ($null -ne $errResp) {
+                try {
+                    $statusCode = [int]$errResp.StatusCode
+                    $location = $errResp.Headers['Location']
+                } finally {
+                    try { $errResp.Close() } catch {}
+                }
+            }
+            if (-not $location) {
+                throw "无法连接 GitHub Releases（$($_.Exception.Message)）。"
             }
         }
-        if (-not $location) {
-            throw "无法连接 GitHub Releases（$($_.Exception.Message)）。"
+
+        if ($statusCode -notin @(301, 302, 303, 307, 308) -or [string]::IsNullOrWhiteSpace($location)) {
+            break
         }
+
+        $nextUri = New-Object System.Uri ([Uri]$currentUrl, $location)
+        if ($nextUri.Scheme -ine 'https' -or $nextUri.Host -ine 'github.com') {
+            throw "GitHub Releases 返回了不受信任的跳转地址：$($nextUri.AbsoluteUri)"
+        }
+
+        $absPath = $nextUri.AbsolutePath
+        $marker = '/releases/tag/'
+        $markerIdx = $absPath.IndexOf($marker, [StringComparison]::OrdinalIgnoreCase)
+        if ($markerIdx -ge 0) {
+            $repoPath = $absPath.Substring(0, $markerIdx).TrimEnd('/')
+            if (-not [string]::IsNullOrWhiteSpace($repoPath)) {
+                $canonicalRepoUrl = "https://github.com$repoPath"
+            }
+            $rawTag = $absPath.Substring($markerIdx + $marker.Length)
+            $nextSlash = $rawTag.IndexOf('/')
+            if ($nextSlash -ge 0) {
+                $rawTag = $rawTag.Substring(0, $nextSlash)
+            }
+            $tag = [Uri]::UnescapeDataString($rawTag).Trim()
+            break
+        }
+
+        $currentUrl = $nextUri.AbsoluteUri
     }
 
-    if ([string]::IsNullOrWhiteSpace($location)) {
+    if ([string]::IsNullOrWhiteSpace($tag)) {
         throw 'GitHub Releases 未返回最新版本跳转地址。'
     }
 
-    $tag = $location.TrimEnd('/')
-    $slash = $tag.LastIndexOf('/')
-    if ($slash -ge 0) {
-        $tag = $tag.Substring($slash + 1)
-    }
     $verStr = Extract-VersionString $tag
     if (-not $verStr) {
         throw "无法从标签名解析版本号：$tag"
     }
 
-    $baseDl = "https://github.com/$RepoFull/releases/download/$tag"
+    $baseDl = "$canonicalRepoUrl/releases/download/$tag"
     $candidates = @(
         "Snap.Hutao.Remastered-Archive-$verStr-Portable-Update-win-x64.zip",
         "Snap.Hutao.Remastered-Archive-$verStr-Portable-Full-win-x64.zip",
@@ -249,7 +280,7 @@ function Get-LatestReleaseInfo {
         Tag     = $tag
         Version = $verStr
         Assets  = $assetMap
-        HtmlUrl = "https://github.com/$RepoFull/releases/tag/$tag"
+        HtmlUrl = "$canonicalRepoUrl/releases/tag/$tag"
     }
 }
 
