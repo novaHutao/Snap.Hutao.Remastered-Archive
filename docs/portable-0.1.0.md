@@ -1,45 +1,28 @@
-# Snap Hutao Remastered 0.1.0 · Windows x64 ポータブル版（プログラム内部バージョン 0.1.0.1226）
+# Snap Hutao Portable ガイド（v0.1.0 / Build 0.1.0.1226）
 
-本ポータブル版は `novaHutao/Snap.Hutao.AGY` の `release/0.1.0` ブランチをベースにビルドされた Windows x64 向けインストール不要版です。展開後すぐに利用できます。
+`novaHutao/Snap.Hutao.AGY` の `release/0.1.0` ブランチから生成された Windows x64 向けポータブル版です。インストール作業なしで解凍フォルダから直接利用できます。
 
-## 主な特徴
+## 基本的な使い方
 
-### 1. ローカルの旧インジェクションコンポーネント自動検出・統合（`Snap.ContentDelivery`）
+- **初回起動**：完全版アーカイブを書き込み権限のある独立フォルダへ展開し、`Snap.Hutao.Portable.exe` をダブルクリックします。個人データは同階層の `Snap.Hutao.Data` に保存されます。
+- **オンライン更新**：ルートフォルダの `Update-Portable.cmd` を実行すると、`novaHutao/Snap.Hutao.AGY` の Releases から最新版を取得し、ハッシュ検証後に `Snap.Hutao.Data` と `App\OfflineContentDelivery` を維持したまま差し替えます。
+- **オフラインリソース管理**：初回起動ウィザードを省略してメイン画面へ直接遷移します。同梱の 15 言語メタデータと 23 カテゴリの静的アイコンは **設定 → ストレージ → 静的・オフラインリソース** から確認できます。
 
-- 「フレームレート制限解除」以外の旧 Island インジェクション機能を有効にしてゲームを起動する際、**PC 内の一般的な胡桃フォルダを自動スキャン**します（現在および過去の `DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*`、およびポータブル版と同階層の兄弟フォルダ）。
-- 検出した `Snap.Hutao.Remastered.FullTrust.exe` と `Snap.Hutao.Remastered.UnlockerIsland_<ver>.dll` に対して **x64 PE アーキテクチャ検証 + SHA-256 検証** を行い、`App\OfflineContentDelivery` へアトミックに統合して `SHA256SUMS.txt` を生成します。
-- `OfflineContentDelivery.IsEnabled` は動的判定のため、実行中の統合後すぐに反映され、再起動は不要です。有効なコンポーネントが見つからない場合、空のディレクトリは作成しません。
-- `Update-Portable.cmd` にも同様の自動検出・統合を組み込んでおり、`App` 更新時に自動で実行されます（エラー時はスキップし、更新自体は中断しません）。
+## 起動機能と互換性メモ
 
-### 2. わかりやすいガイド付きエラー表示
+- **フレームレート上限解除（7.3 / 7.4 以降）**：[`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1 / MIT）を独立モジュールとして同梱しています。フレームレート解除のみを有効にした場合、`FullTrust.exe` や `UnlockerIsland_*.dll` は読み込まれません。
+- **旧インジェクション機能（7.3 のみ）**：他のインジェクション項目を有効にすると、PC 内の既存保存先（`DataDirectory\Repository\Snap.ContentDelivery`、`Documents\Hutao*`、`%LOCALAPPDATA%\SnapHutaoRemastered`、`%LOCALAPPDATA%\Packages\*Hutao*`、隣接フォルダ）から正規バイナリを自動探索し、x64 PE・SHA-256 検証のうえ `App\OfflineContentDelivery` へ統合します。
+- **リモート同期の無効化**：非公開化済みの旧リポジトリへの自動通信は既定で停止しています（明示的に試す場合のみ `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を設定）。
 
-- 旧インジェクションコンポーネントの欠落、スナップショット検証失敗、ゲームバージョンの競合・非対応（7.4 以降の案内を含む）、または独立フレームレート解除ツールの欠落時に、有効になっている項目名・ローカル検出済みバージョン・解決手順を案内します（プログラム本体内の案内表示は元の仕様のままです）。
-- ポータブル版では既定で非公開／終了済みの `Snap.ContentDelivery` リポジトリへのオンライン同期を行いません（明示的に試行する場合は環境変数 `SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` を設定してください）。
+## よくある対処手順
 
-### 3. 独立フレームレート上限解除・内蔵ワンクリック更新・オフラインリソース
+- **フレームレート解除だけで起動したい場合**：**ゲームを起動 → インジェクション機能**（および使用中の**起動プリセット**）で、「フレームレート制限解除」以外の旧インジェクション項目をすべてオフにしてください。
+- **旧コンポーネントを手動統合したい場合（7.3）**：`Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へファイルをコピーして再起動するか、以下を実行してください。
+  ```powershell
+  python Prepare-OfflineContentDelivery.py --source "<旧コンポーネントのフォルダパス>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
+  ```
+- **検証エラーやウイルス対策ソフトの誤検知**：`App\OfflineContentDelivery` の再生成、または `App\FpsUnlocker\UnlockerStub.dll` / `Snap.Hutao.FpsUnlocker.exe` の復元・除外登録後に `Update-Portable.cmd -Force` をお試しください。
 
-- **独立フレームレート上限解除**：オープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1、MIT ライセンス）を同梱しています。フレームレート解除のみ有効にした場合、`FullTrust.exe`・`Snap.ContentDelivery`・`UnlockerIsland_*.dll` は一切読み込みません。
-- **内蔵ワンクリック更新（`Update-Portable.cmd`）**：`novaHutao/Snap.Hutao.AGY` の Releases から最新版を自動取得し、`SHA256SUMS.txt` 検証後に `Snap.Hutao.Data` と `App\OfflineContentDelivery` を保持したまま更新します。
-- **オフラインリソース同梱 & 初回起動ウィザードのスキップ**：完全版には 15 言語の Proto メタデータおよび 23 カテゴリの静的アイコンリソースを同梱しており、オフライン環境でも利用可能です。初回起動時はそのままメイン画面へ遷移し、**設定 → ストレージ → 静的・オフラインリソース** から管理できます。
+## 署名とライセンス
 
-## 使用方法
-
-1. **初回利用**：完全版パックを書き込み権限のある独立フォルダへ**すべて展開**し、**`Snap.Hutao.Portable.exe`** をダブルクリックして起動します。
-2. **更新方法**：フォルダ内の **`Update-Portable.cmd`** をダブルクリック（または起動時の更新通知を承認）すると、軽量な差分更新パックを自動ダウンロードし、`Snap.Hutao.Data` を保持したまま更新されます。
-3. **7.3 で旧インジェクション機能を利用する場合**：自動スキャンで検出されない場合は、旧版の `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery` に配置して再度起動してください。
-
-## トラブルシューティング
-
-1. **通常のゲーム起動＋フレームレート解除のみ利用したい場合（7.3 / 7.4 以降共通）**：
-   - **ゲームを起動 → インジェクション機能**（**起動プリセット**も確認）から、**「フレームレート制限解除」以外の旧インジェクション項目をすべてオフ**にしてください。
-2. **旧インジェクションコンポーネントを手動で統合したい場合（7.3）**：
-   ```powershell
-   python Prepare-OfflineContentDelivery.py --source "<旧コンポーネントのフォルダパス>" --app-dir ".\App" --game-version "7.3.0" --confirm-authorized-source
-   ```
-3. **オフライン注入スナップショットの検証失敗**：`App\OfflineContentDelivery` を削除して再試行するか、`Prepare-OfflineContentDelivery.py` を再実行してください。
-4. **独立フレームレート解除ツールの欠落／読み込みエラー**：ウイルス対策ソフトによる `App\FpsUnlocker\UnlockerStub.dll` や `Snap.Hutao.FpsUnlocker.exe` の誤検知・隔離を確認し、必要に応じて `Update-Portable.cmd -Force` を実行してください。
-
-## ライセンスと注意事項
-
-- `genshin-fps-unlock` は MIT ライセンス（著作権者：`34736384`）に従い、`App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に原文を同梱しています。
-- 本ビルドは未署名のため、Windows SmartScreen の警告が表示される場合があります。利用前に `SHA256SUMS.txt` でハッシュ値を確認してください。
+本ビルドにはコード署名を行っていません。SmartScreen 警告が表示された場合は、配布元の `SHA256SUMS.txt` でファイルの整合性をご確認ください。同梱の `genshin-fps-unlock` は MIT ライセンス（Copyright `34736384`）に基づき、`App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` を添付しています。
