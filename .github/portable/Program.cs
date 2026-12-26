@@ -1,11 +1,12 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 
 internal static class Program
 {
     private static readonly Version CurrentVersion = new(0, 1, 0, 1226);
-    private const string ReleaseLatestUrl = "https://github.com/novaHutao/Snap.Hutao.AGY/releases/latest";
+    private const string ReleaseLatestUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int MessageBoxW(nint window, string text, string caption, uint type);
@@ -37,7 +38,7 @@ internal static class Program
                 }
             }
 
-            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TryOfferUpdate(folder))
+            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TrySilentUpdate(folder))
             {
                 return 0;
             }
@@ -57,7 +58,7 @@ internal static class Program
             using Process? child = Process.Start(start);
             if (child is null)
             {
-                throw new InvalidOperationException("无法启动 Snap Hutao Remastered。");
+                throw new InvalidOperationException("无法启动 Snap.Hutao.Remastered-Archive。");
             }
 
             return 0;
@@ -66,7 +67,7 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(0, ex.Message, "Snap Hutao Remastered 便携版 (0.1.0.1226)", 0x10);
+                MessageBoxW(0, ex.Message, "Snap.Hutao.Remastered-Archive (0.1.0.1226)", 0x10);
             }
             else
             {
@@ -77,7 +78,7 @@ internal static class Program
         }
     }
 
-    private static bool TryOfferUpdate(string folder)
+    private static bool TrySilentUpdate(string folder)
     {
         try
         {
@@ -89,41 +90,24 @@ internal static class Program
 
             using HttpClientHandler handler = new() { AllowAutoRedirect = false };
             using HttpClient client = new(handler) { Timeout = TimeSpan.FromMilliseconds(2500) };
-            using HttpRequestMessage request = new(HttpMethod.Head, ReleaseLatestUrl);
-            request.Headers.UserAgent.ParseAdd("Snap-Hutao-Portable-Launcher/1.0");
-            using HttpResponseMessage response = client.SendAsync(request).GetAwaiter().GetResult();
-
-            Uri? location = response.Headers.Location;
-            if (location is null)
+            string? tag = ResolveLatestTag(client, new Uri(ReleaseLatestUrl));
+            if (string.IsNullOrWhiteSpace(tag) || !Version.TryParse(tag, out Version? remoteVersion) || remoteVersion <= CurrentVersion)
             {
                 return false;
             }
 
-            string path = location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString;
-            int slash = path.LastIndexOf('/');
-            string tag = (slash >= 0 ? path[(slash + 1)..] : path).Trim().TrimStart('v', 'V');
-            if (!Version.TryParse(tag, out Version? remoteVersion) || remoteVersion <= CurrentVersion)
+            ProcessStartInfo updater = new("cmd.exe")
             {
-                return false;
-            }
-
-            // MB_YESNO (0x4) | MB_ICONINFORMATION (0x40) | MB_SETFOREGROUND (0x10000)
-            int choice = MessageBoxW(
-                0,
-                $"检测到新版本 v{remoteVersion}（当前版本 {CurrentVersion}）。\n\n是否立即启动更新脚本更新到最新版本？\n（个人数据 Snap.Hutao.Data 会完整保留）",
-                "Snap Hutao Remastered 便携版更新",
-                0x00010044);
-
-            if (choice == 6) // IDYES
-            {
-                ProcessStartInfo updater = new(updaterPath)
-                {
-                    WorkingDirectory = folder,
-                    UseShellExecute = true,
-                };
-                Process.Start(updater);
-                return true;
-            }
+                WorkingDirectory = folder,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+            };
+            updater.ArgumentList.Add("/c");
+            updater.ArgumentList.Add(updaterPath);
+            updater.ArgumentList.Add("-Silent");
+            Process.Start(updater);
+            return true;
         }
         catch
         {
@@ -131,5 +115,48 @@ internal static class Program
         }
 
         return false;
+    }
+
+    private static string? ResolveLatestTag(HttpClient client, Uri startUri)
+    {
+        using CancellationTokenSource cts = new(TimeSpan.FromMilliseconds(2500));
+        Uri currentUri = startUri;
+        for (int hop = 0; hop < 5; hop++)
+        {
+            using HttpRequestMessage request = new(HttpMethod.Head, currentUri);
+            request.Headers.UserAgent.ParseAdd("Snap-Hutao-Portable-Launcher/1.0");
+            using HttpResponseMessage response = client.SendAsync(request, cts.Token).GetAwaiter().GetResult();
+
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308) || response.Headers.Location is not Uri location)
+            {
+                return null;
+            }
+
+            Uri nextUri = location.IsAbsoluteUri ? location : new Uri(currentUri, location);
+            if (!string.Equals(nextUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(nextUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            const string marker = "/releases/tag/";
+            string absPath = nextUri.AbsolutePath;
+            int markerIndex = absPath.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (markerIndex >= 0)
+            {
+                string rawTag = absPath[(markerIndex + marker.Length)..];
+                int nextSlash = rawTag.IndexOf('/');
+                if (nextSlash >= 0)
+                {
+                    rawTag = rawTag[..nextSlash];
+                }
+
+                return Uri.UnescapeDataString(rawTag).Trim().TrimStart('v', 'V');
+            }
+
+            currentUri = nextUri;
+        }
+
+        return null;
     }
 }

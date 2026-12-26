@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-and-release:
-    if: github.repository == 'novaHutao/Snap.Hutao.AGY'
+    if: github.repository == 'novaHutao/Snap.Hutao.Remastered-Archive'
     runs-on: windows-latest
     timeout-minutes: 120
     env:
@@ -213,7 +213,7 @@ jobs:
 
           $seedCandidates = @(
             @{ Tag = 'v0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' },
-            @{ Tag = 'v0.1.3.261225'; Zip = 'Snap.Hutao.Remastered-0.1.3.261225-Portable-Full-win-x64.zip' }
+            @{ Tag = 'v0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' }
           )
           $seedZip = $null
           $seedZipName = $null
@@ -230,7 +230,7 @@ jobs:
             }
           }
           if (-not $seedZip) {
-            throw 'Failed to download archived resource snapshot from v0.1.0 or v0.1.3.261225 on repository.'
+            throw 'Failed to download archived resource snapshot from v0.1.0 or v0.1.1 on repository.'
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -436,13 +436,13 @@ jobs:
           - **既存環境からの更新向け — `__UPDATE_ZIP_NAME__`（__UPDATE_MB__ MB）**  
             メタデータと静的アイコンを除いた軽量アーカイブです。すでにオフラインリソースを配置済みのフォルダへ `Update-Portable.cmd` で上書き更新する際に自動選択され、手元の `BundledMetadata` / `BundledImages` をそのまま引き継ぎます。
           - **補助ファイル**  
-            - `Update-Portable.cmd`：既存のポータブル版フォルダ直下へ配置して実行すると、`novaHutao/Snap.Hutao.AGY` の Releases から最新版を取得し、`Snap.Hutao.Data` を保持したまま更新します。
+            - `Update-Portable.cmd`：既存のポータブル版フォルダ直下へ配置して実行すると、`novaHutao/Snap.Hutao.Remastered-Archive` の Releases から最新版を取得し、`Snap.Hutao.Data` を保持したまま更新します。
             - `SHA256SUMS.txt`：上記 ZIP 2 種および更新スクリプトの SHA-256 チェックサム一覧です。
 
           ## 変更点と主な仕様
 
           ### バージョンおよび更新基盤
-          リリースタグ・ファイル名を `0.1.0`、実行ファイル・ランチャー・`portable-version.txt` のバージョンを `0.1.0.1226` に整理しました。`Update-Portable.cmd` およびランチャーの更新確認先を `novaHutao/Snap.Hutao.AGY` に切り替え、3 桁タグ（`v0.1.0`）と 4 桁ビルド番号（`0.1.0.1226`）の双方を正しく比較できるようにしています。ランチャー起動時の更新確認には 2.5 秒の上限を設け、オフライン環境でも起動を妨げません。
+          リリースタグ・ファイル名を `0.1.0`、実行ファイル・ランチャー・`portable-version.txt` のバージョンを `0.1.0.1226` に整理しました。`Update-Portable.cmd` およびランチャーの更新確認先を `novaHutao/Snap.Hutao.Remastered-Archive` に切り替え、3 桁タグ（`v0.1.0`）と 4 桁ビルド番号（`0.1.0.1226`）の双方を正しく比較できるようにしています。起動時に新バージョンを検出すると確認ダイアログやコンソール画面を出さずにバックグラウンドでサイレント自動更新を実行し（進捗・異常は `Snap.Hutao.Data\updater.log` に記録、失敗時は既存版へフォールバック起動）、2.5 秒タイムアウトによりオフライン環境でも起動を妨げません。
 
           ### フレームレート解除と起動処理
           フレームレート上限解除はオープンソースの [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock)（v3.6.1）を独立モジュールとして組み込みました。フレームレート解除のみを有効にしている場合、`FullTrust.exe`・`Snap.ContentDelivery`・`UnlockerIsland_*.dll` は一切読み込まれません（視野角 FOV とキャラクター透過無効化は既定でオフ）。また、旧インジェクション設定に起因する起動失敗時は、生の英語例外スタックではなく、有効化中の項目名・ローカル検出バージョン・解決手順を案内する表示へ置き換えています。
@@ -456,7 +456,7 @@ jobs:
           ## セットアップとアップグレード
 
           - **新規に導入する場合**：`Portable-Full` の ZIP を書き込み可能な独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を実行してください。
-          - **既存フォルダを更新する場合**：フォルダ内の `Update-Portable.cmd` を実行する（または起動時の更新案内を承認する）と、`Snap.Hutao.Data` と `App\OfflineContentDelivery` を残したまま自動更新されます。
+          - **既存フォルダを更新する場合**：ランチャー起動時にサイレント自動更新が実行されるほか、フォルダ内の `Update-Portable.cmd` を直接実行しても確認プロンプトなしで、`Snap.Hutao.Data` と `App\OfflineContentDelivery` を残したまま自動更新されます。
           - **7.3 環境で旧コンポーネントを手動配置する場合**：自動スキャン対象外に保管している `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` へ置いた後に再起動すると自動で検証・統合されます。
 
           ## トラブルシューティング（FAQ）
