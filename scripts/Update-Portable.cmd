@@ -20,12 +20,13 @@ $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
 $UserAgent = 'Snap-Hutao-Portable-Updater/1.0'
 
-# Parse arguments passed through the batch wrapper
+# Parse arguments passed through the batch wrapper (silent & non-interactive by default)
 $checkOnly = $false
 $force = $false
 $forceFull = $false
 $noLaunch = $false
-$nonInteractive = $false
+$silent = $true
+$nonInteractive = $true
 
 $rawArgs = ''
 if ($null -ne $env:HUTAO_UPDATER_ARGS) {
@@ -36,29 +37,55 @@ if ($rawArgs.Length -gt 0) {
     foreach ($tok in $tokens) {
         $t = $tok.Trim('"').Trim("'").ToLowerInvariant()
         switch ($t) {
-            '-checkonly'      { $checkOnly = $true }
-            '--check-only'    { $checkOnly = $true }
-            '/checkonly'      { $checkOnly = $true }
-            '-force'          { $force = $true }
-            '--force'         { $force = $true }
-            '/force'          { $force = $true }
-            '-full'           { $forceFull = $true }
-            '--full'          { $forceFull = $true }
-            '/full'           { $forceFull = $true }
-            '-nolaunch'       { $noLaunch = $true }
-            '--no-launch'     { $noLaunch = $true }
-            '/nolaunch'       { $noLaunch = $true }
-            '-noninteractive' { $nonInteractive = $true }
+            '-checkonly'        { $checkOnly = $true }
+            '--check-only'      { $checkOnly = $true }
+            '/checkonly'        { $checkOnly = $true }
+            '-force'            { $force = $true }
+            '--force'           { $force = $true }
+            '/force'            { $force = $true }
+            '-full'             { $forceFull = $true }
+            '--full'            { $forceFull = $true }
+            '/full'             { $forceFull = $true }
+            '-nolaunch'         { $noLaunch = $true }
+            '--no-launch'       { $noLaunch = $true }
+            '/nolaunch'         { $noLaunch = $true }
+            '-silent'           { $silent = $true; $nonInteractive = $true }
+            '--silent'          { $silent = $true; $nonInteractive = $true }
+            '/silent'           { $silent = $true; $nonInteractive = $true }
+            '-noninteractive'   { $nonInteractive = $true }
             '--non-interactive' { $nonInteractive = $true }
-            '-y'              { $nonInteractive = $true }
-            '/y'              { $nonInteractive = $true }
+            '-y'                { $nonInteractive = $true }
+            '/y'                { $nonInteractive = $true }
+            '-interactive'      { $silent = $false; $nonInteractive = $false }
+            '--interactive'     { $silent = $false; $nonInteractive = $false }
+        }
+    }
+}
+
+if ($silent) {
+    $ProgressPreference = 'SilentlyContinue'
+}
+
+$script:UpdaterLogFile = $null
+function Write-UpdaterLog {
+    param([string]$Message)
+    if (-not $checkOnly -and -not [string]::IsNullOrWhiteSpace($script:UpdaterLogFile)) {
+        try {
+            $dirPath = Split-Path -Parent $script:UpdaterLogFile
+            if (-not (Test-Path -LiteralPath $dirPath)) {
+                New-Item -ItemType Directory -Force -Path $dirPath | Out-Null
+            }
+            $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message
+"
+            [IO.File]::AppendAllText($script:UpdaterLogFile, $line, $utf8NoBom)
+        } catch {
         }
     }
 }
 
 function Pause-IfInteractive {
     param([string]$Message = '按回车键退出...')
-    if (-not $nonInteractive -and -not $checkOnly) {
+    if (-not $silent -and -not $nonInteractive -and -not $checkOnly) {
         try {
             Write-Host ''
             $null = Read-Host $Message
@@ -305,7 +332,8 @@ function Invoke-FileDownload {
     )
     $curlCmd = Get-Command 'curl.exe' -ErrorAction SilentlyContinue
     if ($null -ne $curlCmd) {
-        $curlArgs = @('-fL', '--progress-bar', '--retry', '3', '--retry-delay', '3')
+        $curlModeArgs = if ($silent) { @('-fsSL') } else { @('-fL', '--progress-bar') }
+        $curlArgs = @() + $curlModeArgs + @('--retry', '3', '--retry-delay', '3')
         if ($AllowResume) {
             $curlArgs += @('-C', '-')
         }
@@ -317,7 +345,7 @@ function Invoke-FileDownload {
             if (Test-Path -LiteralPath $Destination) {
                 Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
             }
-            $retryArgs = @('-fL', '--progress-bar', '--retry', '3', '--retry-delay', '3', '-A', $UserAgent, '-o', $Destination, $Url)
+            $retryArgs = @() + $curlModeArgs + @('--retry', '3', '--retry-delay', '3', '-A', $UserAgent, '-o', $Destination, $Url)
             & $curlCmd.Source @retryArgs
             $code = $LASTEXITCODE
         }
@@ -637,6 +665,9 @@ function Merge-LocalContentDelivery {
     }
 }
 
+$updaterMutex = $null
+$mutexOwned = $false
+$baseDir = $null
 try {
     $rawDir = $env:HUTAO_UPDATER_DIR
     if ([string]::IsNullOrWhiteSpace($rawDir)) {
@@ -645,6 +676,21 @@ try {
     $baseDir = $rawDir.TrimEnd('\', '/')
     if ($baseDir -match '^[A-Za-z]:$') {
         $baseDir = $baseDir + '\'
+    }
+
+    if (-not $checkOnly) {
+        $script:UpdaterLogFile = Join-Path (Join-Path $baseDir 'Snap.Hutao.Data') 'updater.log'
+        try {
+            $createdNew = $false
+            $updaterMutex = New-Object System.Threading.Mutex($true, 'Local\SnapHutaoPortableUpdater', [ref]$createdNew)
+            if (-not $createdNew) {
+                Write-UpdaterLog 'Another silent update instance is already running; exiting.'
+                exit 0
+            }
+            $mutexOwned = $true
+        } catch {
+        }
+        Write-UpdaterLog "Updater started (silent=$silent, force=$force, baseDir=$baseDir)"
     }
 
     Write-Host '============================================================' -ForegroundColor Cyan
@@ -696,14 +742,19 @@ try {
     if (($latestVer -le $currentVer) -and (-not $force)) {
         Write-Host ''
         Write-Host "当前已经是最新版本（$currentVerStr）。" -ForegroundColor Green
-        if ($checkOnly -or $nonInteractive) {
+        Write-UpdaterLog "Already up to date ($currentVerStr vs $($release.Tag))."
+        if ($checkOnly) {
             exit 0
         }
         $launcherExe = Join-Path $baseDir 'Snap.Hutao.Portable.exe'
         if ((Test-Path -LiteralPath $launcherExe) -and (-not $noLaunch)) {
-            $ans = Read-Host '是否直接启动程序？[Y/n]'
-            if ([string]::IsNullOrWhiteSpace($ans) -or $ans.Trim().StartsWith('y', [StringComparison]::OrdinalIgnoreCase)) {
+            if ($silent -or $nonInteractive) {
                 Start-Process -FilePath $launcherExe -WorkingDirectory $baseDir -ArgumentList '--skip-update-check' | Out-Null
+            } else {
+                $ans = Read-Host '是否直接启动程序？[Y/n]'
+                if ([string]::IsNullOrWhiteSpace($ans) -or $ans.Trim().StartsWith('y', [StringComparison]::OrdinalIgnoreCase)) {
+                    Start-Process -FilePath $launcherExe -WorkingDirectory $baseDir -ArgumentList '--skip-update-check' | Out-Null
+                }
             }
         }
         exit 0
@@ -891,11 +942,12 @@ try {
     Write-Host ''
     Write-Host "更新完成！已从 $currentVerStr 更新到 $latestVerStr。" -ForegroundColor Green
     Write-Host '个人数据目录 Snap.Hutao.Data 已完整保留。' -ForegroundColor Green
+    Write-UpdaterLog "Update succeeded: $currentVerStr -> $latestVerStr ($($selectedAsset.Name))"
 
     if (-not $noLaunch) {
         $launcherExe = Join-Path $baseDir 'Snap.Hutao.Portable.exe'
         if (Test-Path -LiteralPath $launcherExe) {
-            Write-Host '正在启动 Snap Hutao Remastered ...'
+            Write-Host '正在启动 Snap.Hutao.Remastered-Archive ...'
             Start-Process -FilePath $launcherExe -WorkingDirectory $baseDir -ArgumentList '--skip-update-check' | Out-Null
         }
     }
@@ -903,6 +955,26 @@ try {
 } catch {
     Write-Host ''
     Write-Host "[失败] $($_.Exception.Message)" -ForegroundColor Red
+    Write-UpdaterLog "Update failed: $($_.Exception.Message)"
+    if ($silent -and (-not $checkOnly) -and (-not $noLaunch) -and (-not [string]::IsNullOrWhiteSpace($baseDir))) {
+        $launcherExe = Join-Path $baseDir 'Snap.Hutao.Portable.exe'
+        $mainExe = Join-Path (Join-Path $baseDir 'App') 'Snap.Hutao.Remastered.exe'
+        if ((Test-Path -LiteralPath $launcherExe) -and (Test-Path -LiteralPath $mainExe)) {
+            try {
+                Write-UpdaterLog 'Fallback: launching existing version with --skip-update-check.'
+                Start-Process -FilePath $launcherExe -WorkingDirectory $baseDir -ArgumentList '--skip-update-check' | Out-Null
+            } catch {
+            }
+        }
+    }
     Pause-IfInteractive '更新未完成，按回车键退出...'
     exit 1
+} finally {
+    if ($null -ne $updaterMutex) {
+        try {
+            if ($mutexOwned) { $updaterMutex.ReleaseMutex() }
+            $updaterMutex.Dispose()
+        } catch {
+        }
+    }
 }

@@ -38,7 +38,7 @@ internal static class Program
                 }
             }
 
-            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TryOfferUpdate(folder))
+            if (!skipUpdateCheck && OperatingSystem.IsWindows() && TrySilentUpdate(folder))
             {
                 return 0;
             }
@@ -58,7 +58,7 @@ internal static class Program
             using Process? child = Process.Start(start);
             if (child is null)
             {
-                throw new InvalidOperationException("无法启动 Snap Hutao Remastered。");
+                throw new InvalidOperationException("无法启动 Snap.Hutao.Remastered-Archive。");
             }
 
             return 0;
@@ -78,7 +78,7 @@ internal static class Program
         }
     }
 
-    private static bool TryOfferUpdate(string folder)
+    private static bool TrySilentUpdate(string folder)
     {
         try
         {
@@ -96,23 +96,18 @@ internal static class Program
                 return false;
             }
 
-            // MB_YESNO (0x4) | MB_ICONINFORMATION (0x40) | MB_SETFOREGROUND (0x10000)
-            int choice = MessageBoxW(
-                0,
-                $"检测到新版本 v{remoteVersion}（当前版本 {CurrentVersion}）。\n\n是否立即启动更新脚本更新到最新版本？\n（个人数据 Snap.Hutao.Data 会完整保留）",
-                "Snap.Hutao.Remastered-Archive 更新",
-                0x00010044);
-
-            if (choice == 6) // IDYES
+            ProcessStartInfo updater = new("cmd.exe")
             {
-                ProcessStartInfo updater = new(updaterPath)
-                {
-                    WorkingDirectory = folder,
-                    UseShellExecute = true,
-                };
-                Process.Start(updater);
-                return true;
-            }
+                WorkingDirectory = folder,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+            };
+            updater.ArgumentList.Add("/c");
+            updater.ArgumentList.Add(updaterPath);
+            updater.ArgumentList.Add("-Silent");
+            Process.Start(updater);
+            return true;
         }
         catch
         {
