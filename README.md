@@ -10,7 +10,7 @@ Windows x64 環境向けに再構成した、インストール不要の原神�
 | 現行リリース | `v0.1.1`（アプリ内部・バイナリバージョン `0.1.1.1226`） |
 | フレームレート設定 | フォアグラウンド既定 120 FPS・統一範囲 10–240 FPS（[`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) v3.6.1 / MIT 採用） |
 | オフラインデータ | 15 言語の Proto メタデータおよび 23 カテゴリの静的アイコンを完全版へ同梱 |
-| 更新機能 | 同梱の `Update-Portable.cmd` により本リポジトリの Releases から差分／完全更新に対応 |
+| 更新機能 | 起動時のサイレント自動更新（`Snap.Hutao.Portable.exe` + `Update-Portable.cmd`）により確認ダイアログなしでバックグラウンド更新に対応 |
 
 ## ゲームバージョンごとの対応範囲
 
@@ -23,7 +23,7 @@ Windows x64 環境向けに再構成した、インストール不要の原神�
 
 1. [Releases ページ（`v0.1.1`）](https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/v0.1.1) から `Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip` を取得します。
 2. 書き込み権限のある任意のフォルダへ展開し、`Snap.Hutao.Portable.exe` から起動します。
-3. 既存環境から更新する場合は、展開フォルダ内の `Update-Portable.cmd` を実行すると、ユーザーデータ（`Snap.Hutao.Data`）やオフラインリソースを保持したまま上書き更新できます。
+3. 新バージョンが公開されると `Snap.Hutao.Portable.exe` 起動時にバックグラウンドでサイレント自動更新が実行されます（`Update-Portable.cmd` の直接実行でも確認プロンプトなしで更新可能、`Snap.Hutao.Data` とオフラインリソースを保持）。
 
 ## 利用上の注意とライセンス
 
