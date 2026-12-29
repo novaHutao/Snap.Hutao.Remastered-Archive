@@ -7,10 +7,11 @@ Windows x64 環境向けに再構成した、インストール不要の原神�
 | 項目 | 概要 |
 | :--- | :--- |
 | 配布形式 | Windows x64 向けポータブル版（解凍のみで動作・MSIX 不要） |
-| 現行リリース | `0.1.1` |
+| 現行リリース | `0.1.2` |
+| 統計・ホーム情報源 | 深境螺旋 12 層・祈願統計・百科編成・ホームお知らせ／イベントカレンダー／誕生日／報酬プレビューを公開データソースで提供 |
 | フレームレート設定 | フォアグラウンド既定 120 FPS・統一範囲 10–240 FPS（[`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) 3.6.1 / MIT 採用） |
 | オフラインデータ | 15 言語の Proto メタデータおよび 23 カテゴリの静的アイコンを完全版へ同梱 |
-| 更新機能 | 起動時のサイレント自動更新（`Snap.Hutao.Portable.exe` + `Update-Portable.cmd`）により確認ダイアログなしでバックグラウンド更新に対応 |
+| 更新機能 | 起動時・設定画面からのサイレント自動更新（`Snap.Hutao.Portable.exe` / `UpdateService` / `Update-Portable.cmd`、永久リポジトリ ID `1512115161` フォールバック対応） |
 
 ## ゲームバージョンごとの対応範囲
 
@@ -21,7 +22,7 @@ Windows x64 環境向けに再構成した、インストール不要の原神�
 
 ## 導入手順
 
-1. [Releases ページ（`0.1.1`）](https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.1) から `Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip` を取得します。
+1. [Releases ページ（`0.1.2`）](https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.2) から `Snap.Hutao.Remastered-Archive-0.1.2-Portable-Full-win-x64.zip` を取得します。
 2. 書き込み権限のある任意のフォルダへ展開し、`Snap.Hutao.Portable.exe` から起動します。
 3. 新バージョンが公開されると `Snap.Hutao.Portable.exe` 起動時にバックグラウンドでサイレント自動更新が実行されます（`Update-Portable.cmd` の直接実行でも確認プロンプトなしで更新可能、`Snap.Hutao.Data` とオフラインリソースを保持）。
 
