@@ -7,6 +7,8 @@ using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Notification;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
+using System.Net.Http;
 using Windows.System;
 
 namespace Snap.Hutao.Remastered.ViewModel.Wiki;
@@ -14,7 +16,13 @@ namespace Snap.Hutao.Remastered.ViewModel.Wiki;
 [Service(ServiceLifetime.Scoped)]
 public sealed partial class WikiAvatarStrategyComponent
 {
+    private const string ObcCharacterListUrl = "https://api-static.mihoyo.com/common/blackboard/ys_obc/v1/home/content/list?app_sn=ys_obc&channel_id=25";
+    private static readonly Lock ObcCacheLock = new();
+    private static string? cachedObcJson;
+    private static DateTimeOffset cachedObcExpireAt;
+
     private readonly IAvatarStrategyService avatarStrategyService;
+    private readonly IHttpClientFactory httpClientFactory;
     private readonly CultureOptions cultureOptions;
     private readonly IMessenger messenger;
 
@@ -33,7 +41,7 @@ public sealed partial class WikiAvatarStrategyComponent
             return;
         }
 
-        Uri targetUri = $"https://wiki.biligame.com/ys/{avatar.Name}/攻略".ToUri();
+        Uri targetUri = $"https://wiki.biligame.com/ys/{Uri.EscapeDataString(avatar.Name)}/攻略".ToUri();
         await Launcher.LaunchUriAsync(targetUri);
     }
 
@@ -48,21 +56,20 @@ public sealed partial class WikiAvatarStrategyComponent
         }
 
         AvatarStrategy? strategy = await avatarStrategyService.GetStrategyByAvatarId(avatar.Id).ConfigureAwait(false);
-
-        if (strategy is null)
+        if (strategy?.ChineseStrategyUrl is { OriginalString.Length: > 0 } existingUri)
         {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
+            await Launcher.LaunchUriAsync(existingUri);
             return;
         }
 
-        Uri targetUri = strategy.ChineseStrategyUrl;
-        if (string.IsNullOrEmpty(targetUri.OriginalString))
+        string? obcJson = await TryGetObcCharacterListJsonAsync().ConfigureAwait(false);
+        if (obcJson is not null && PublicDataParsers.TryFindObcContentId(obcJson, avatar.Name, out string? contentId) && !string.IsNullOrEmpty(contentId))
         {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
+            await Launcher.LaunchUriAsync($"https://bbs.mihoyo.com/ys/obc/content/{contentId}/detail?bbs_presentation_style=no_header".ToUri());
             return;
         }
 
-        await Launcher.LaunchUriAsync(targetUri);
+        await Launcher.LaunchUriAsync($"https://wiki.biligame.com/ys/{Uri.EscapeDataString(avatar.Name)}/攻略".ToUri());
     }
 
     [Command("OverseaStrategyCommand")]
@@ -76,20 +83,46 @@ public sealed partial class WikiAvatarStrategyComponent
         }
 
         AvatarStrategy? strategy = await avatarStrategyService.GetStrategyByAvatarId(avatar.Id).ConfigureAwait(false);
-
-        if (strategy is null)
+        if (strategy?.OverseaStrategyUrl is { OriginalString.Length: > 0 } existingUri)
         {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
+            await Launcher.LaunchUriAsync(existingUri);
             return;
         }
 
-        Uri targetUri = strategy.OverseaStrategyUrl;
-        if (string.IsNullOrEmpty(targetUri.OriginalString))
+        await Launcher.LaunchUriAsync($"https://gi.yatta.moe/en/archive/avatar/{avatar.Id.Value}".ToUri());
+    }
+
+    private async ValueTask<string?> TryGetObcCharacterListJsonAsync()
+    {
+        lock (ObcCacheLock)
         {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
-            return;
+            if (cachedObcJson is not null && DateTimeOffset.UtcNow < cachedObcExpireAt)
+            {
+                return cachedObcJson;
+            }
         }
 
-        await Launcher.LaunchUriAsync(targetUri);
+        try
+        {
+            using HttpClient client = httpClientFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(8);
+            string json = await client.GetStringAsync(ObcCharacterListUrl).ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                lock (ObcCacheLock)
+                {
+                    cachedObcJson = json;
+                    cachedObcExpireAt = DateTimeOffset.UtcNow.AddHours(6);
+                }
+
+                return json;
+            }
+        }
+        catch
+        {
+            // Fall back to BWIKI below.
+        }
+
+        return null;
     }
 }

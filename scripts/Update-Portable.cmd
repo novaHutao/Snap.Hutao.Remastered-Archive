@@ -15,8 +15,10 @@ try {
 
 $RepoOwner = 'novaHutao'
 $RepoName = 'Snap.Hutao.Remastered-Archive'
+$RepoId = '1512115161'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
+$ApiRepoIdLatestUrl = "https://api.github.com/repositories/$RepoId/releases/latest"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
 $UserAgent = 'Snap-Hutao-Portable-Updater/1.0'
 
@@ -175,37 +177,47 @@ function Test-RemoteAssetUrl {
 }
 
 function Get-LatestReleaseInfo {
-    # Primary: GitHub REST API (returns full asset list and sizes)
-    try {
-        $headers = @{
-            'User-Agent' = $UserAgent
-            'Accept'     = 'application/vnd.github+json'
-        }
-        $rel = Invoke-RestMethod -Uri $ApiLatestUrl -Headers $headers -TimeoutSec 20
-        if ($null -ne $rel -and -not [string]::IsNullOrWhiteSpace($rel.tag_name)) {
-            $verStr = Extract-VersionString $rel.tag_name
-            if ($verStr) {
-                $assetMap = @{}
-                if ($null -ne $rel.assets) {
-                    foreach ($a in $rel.assets) {
-                        $assetMap[$a.name] = [pscustomobject]@{
-                            Name = [string]$a.name
-                            Url  = [string]$a.browser_download_url
-                            Size = [long]$a.size
+    # Primary: GitHub REST API (owner/repo, then permanent repository ID fallback)
+    $apiHeaders = @{
+        'User-Agent' = $UserAgent
+        'Accept'     = 'application/vnd.github+json'
+    }
+    $apiCandidates = @(
+        @{ Source = 'api'; Url = $ApiLatestUrl },
+        @{ Source = 'api-id'; Url = $ApiRepoIdLatestUrl }
+    )
+    $lastApiError = $null
+    foreach ($ep in $apiCandidates) {
+        try {
+            $rel = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
+            if ($null -ne $rel -and -not [string]::IsNullOrWhiteSpace($rel.tag_name)) {
+                $verStr = Extract-VersionString $rel.tag_name
+                if ($verStr) {
+                    $assetMap = @{}
+                    if ($null -ne $rel.assets) {
+                        foreach ($a in $rel.assets) {
+                            $assetMap[$a.name] = [pscustomobject]@{
+                                Name = [string]$a.name
+                                Url  = [string]$a.browser_download_url
+                                Size = [long]$a.size
+                            }
                         }
                     }
-                }
-                return [pscustomobject]@{
-                    Source  = 'api'
-                    Tag     = [string]$rel.tag_name
-                    Version = $verStr
-                    Assets  = $assetMap
-                    HtmlUrl = [string]$rel.html_url
+                    return [pscustomobject]@{
+                        Source  = [string]$ep.Source
+                        Tag     = [string]$rel.tag_name
+                        Version = $verStr
+                        Assets  = $assetMap
+                        HtmlUrl = [string]$rel.html_url
+                    }
                 }
             }
+        } catch {
+            $lastApiError = $_.Exception.Message
         }
-    } catch {
-        Write-Host "[提示] GitHub API 暂不可用（$($_.Exception.Message)），尝试使用 Releases 重定向方式检测..." -ForegroundColor Yellow
+    }
+    if ($lastApiError) {
+        Write-Host "[提示] GitHub API 暂不可用（$lastApiError），尝试使用 Releases 重定向方式检测..." -ForegroundColor Yellow
     }
 
     # Fallback: HEAD redirect on releases/latest (avoids API rate limits; follows repo rename redirects)

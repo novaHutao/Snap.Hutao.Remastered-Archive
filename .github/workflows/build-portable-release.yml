@@ -1,8 +1,8 @@
-name: Build Portable Release 0.1.1
+name: Build Portable Release 0.1.2
 
 on:
   push:
-    branches: [release/0.1.1]
+    branches: [release/0.1.2]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '0.1.1.1226'
-      RELEASE_TAG: '0.1.1'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '0.1.2.1229'
+      RELEASE_TAG: '0.1.2'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.2-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-0.1.2-Portable-Update-win-x64.zip'
     steps:
       - name: Checkout release branch
         uses: actions/checkout@v7
@@ -154,7 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-0.1.1.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-0.1.2.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -212,8 +212,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $seedDir, $seedExtract | Out-Null
 
           $seedCandidates = @(
-            @{ Tag = '0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' },
-            @{ Tag = '0.1.0'; Zip = 'Snap.Hutao.Remastered-0.1.0-Portable-Full-win-x64.zip' }
+            @{ Tag = '0.1.2'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.2-Portable-Full-win-x64.zip' },
+            @{ Tag = '0.1.1'; Zip = 'Snap.Hutao.Remastered-Archive-0.1.1-Portable-Full-win-x64.zip' }
           )
           $seedZip = $null
           $seedZipName = $null
@@ -230,7 +230,7 @@ jobs:
             }
           }
           if (-not $seedZip) {
-            throw 'Failed to download archived resource snapshot from 0.1.1 or 0.1.0 on repository.'
+            throw 'Failed to download archived resource snapshot from 0.1.2 or 0.1.1 on repository.'
           }
           $seedLen = (Get-Item -LiteralPath $seedZip).Length
           Write-Host "Downloaded $seedZipName ($([math]::Round($seedLen/1MB,2)) MB)"
@@ -425,44 +425,44 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'None / なし' }
           $notes = @'
-          Portable Windows x64 (Native AOT) distribution built from `release/0.1.1`.  
-          `release/0.1.1` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版（`0.1.1`）です。
+          Portable Windows x64 (Native AOT) release built from `release/0.1.2`.  
+          `release/0.1.2` ブランチからビルドした Windows x64（Native AOT）向けのインストール不要ポータブル版（`0.1.2`）です。
 
           ---
 
           ## Quick Start & Silent Auto-Update / クイックスタートとサイレント自動更新
 
-          - **Fresh Setup / 初回導入**: Extract the full archive into a writable standalone folder and run `Snap.Hutao.Portable.exe`. User data is kept inside `Snap.Hutao.Data` next to the launcher. / 完全版アーカイブを書き込み権限のある独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を起動してください。個人データは同階層の `Snap.Hutao.Data` に保存されます。
-          - **Silent Upgrade from `0.1.0` / `0.1.0` からのサイレント更新**: When a newer release is detected at launch, `Snap.Hutao.Portable.exe` invokes `Update-Portable.cmd -Silent` in the background with no confirmation dialog or console window, preserving `Snap.Hutao.Data`, `BundledMetadata`, `BundledImages`, and `App\OfflineContentDelivery`. Progress and fallback events are logged to `Snap.Hutao.Data\updater.log`. / 起動時に新バージョンを検出すると確認ダイアログやコンソール画面を出さずにバックグラウンドでサイレント自動更新を実行し、`Snap.Hutao.Data` およびオフラインリソースを保持します（記録先：`Snap.Hutao.Data\updater.log`、失敗時は既存版へフォールバック起動）。
-          - **Manual Legacy DLL Placement (Game `7.3`) / 旧コンポーネントの手動配置（ゲーム `7.3`）**: Place existing `Snap.Hutao.Remastered.FullTrust.exe` and matching `UnlockerIsland_*.dll` into `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` and relaunch to trigger automatic verification and offline merge. / 手元の `Snap.Hutao.Remastered.FullTrust.exe` と対応バージョンの `UnlockerIsland_*.dll` を `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` に配置して再起動すると自動で検証・統合されます。
+          - **Fresh Setup / 初回導入**: Extract the full archive into a writable standalone folder and run `Snap.Hutao.Portable.exe`. User profiles and local databases are stored under `Snap.Hutao.Data`. / 完全版アーカイブを書き込み権限のある独立フォルダへすべて展開し、`Snap.Hutao.Portable.exe` を起動してください。個人データは同階層の `Snap.Hutao.Data` に保存されます。
+          - **Silent Upgrade from `0.1.0` / `0.1.1` / 既存バージョンからのサイレント更新**: At launch (or via **Settings → Check Update**), `Snap.Hutao.Portable.exe` and `UpdateService` detect newer releases on `novaHutao/Snap.Hutao.Remastered-Archive` (with permanent GitHub Repo ID `1512115161` fallback and 5-hop rename redirect tracking) and run `Update-Portable.cmd -Silent` hidden in the background with no dialogs or console windows. `Snap.Hutao.Data`, `BundledMetadata`, `BundledImages`, and `App\OfflineContentDelivery` are preserved; logs are written to `Snap.Hutao.Data\updater.log` with automatic fallback launch on error. / 起動時または設定画面の更新確認から、確認ダイアログやコンソール画面を出さずにバックグラウンドでサイレント自動更新を実行します（永久リポジトリ ID `1512115161` フォールバック・5 ホップリダイレクト追従・記録先 `Snap.Hutao.Data\updater.log`・失敗時は既存版へフォールバック起動）。
+          - **Manual Legacy DLL Placement (Game `7.3`) / 旧コンポーネントの手動配置（ゲーム `7.3`）**: Place existing `Snap.Hutao.Remastered.FullTrust.exe` and matching `UnlockerIsland_*.dll` into `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` and relaunch to trigger automatic x64 PE + SHA-256 verification and offline merge. / 手元の正規ファイルを `Snap.Hutao.Data\Repository\Snap.ContentDelivery\` に配置して再起動すると自動で検証・統合されます。
 
           ## Verification, Integrity & License / 検証環境・整合性・ライセンス
 
-          - **Automated CI Checks / CI 検証**: Verified on GitHub Actions `windows-latest` across Native AOT layout checks, Release unit tests (`FrameRateSettingsTest`, `FpsUnlockerRoutingTest`), `Test-ViewModelBindingDeclarations.ps1`, `Test-XamlCollectionBoundaries.ps1`, `UnlockerStub.dll` x64 PE validation, `Update-Portable.cmd` (PowerShell 5.1) smoke checks, and end-to-end launcher startup tests. / GitHub Actions の `windows-latest` 上で Native AOT 構造検証、Release 単体テスト、XAML／バインディング検証、`UnlockerStub.dll` x64 PE 検証、`Update-Portable.cmd` スモークテスト、および E2E 起動応答チェックをすべて通過しています。
-          - **Unsigned Build Notice / 未署名ビルドについて**: Binaries are unsigned; if Windows SmartScreen warns about an unknown publisher, verify archive hashes against `SHA256SUMS.txt`. / 本ビルドは未署名のため、Windows SmartScreen の警告が出た場合は `SHA256SUMS.txt` でハッシュ値を確認してください。
-          - **Third-Party License / ライセンス**: Includes [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, MIT License, Copyright `34736384`), with the full license text bundled at `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`. / 同梱の `genshin-fps-unlock`（`3.6.1`）は MIT ライセンス（Copyright `34736384`）に従い、`App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に原文を収録しています。
+          - **Automated CI Checks / CI 検証**: Verified on GitHub Actions `windows-latest` across Native AOT layout checks, Release unit tests (`PublicDataSourcesTest`, `FrameRateSettingsTest`, `FpsUnlockerRoutingTest`), `Test-ViewModelBindingDeclarations.ps1`, `Test-XamlCollectionBoundaries.ps1`, `UnlockerStub.dll` x64 PE validation, `Update-Portable.cmd` (PowerShell 5.1) smoke checks, and end-to-end launcher startup checks. / GitHub Actions の `windows-latest` 上で Native AOT 構造検証、Release 単体テスト（`PublicDataSourcesTest` 等を含む）、XAML／バインディング検証、`UnlockerStub.dll` PE 検証、更新スクリプトスモークテスト、および E2E 起動応答チェックをすべて通過しています。
+          - **Unsigned Build Notice / 未署名ビルドについて**: Binaries are unsigned; if Windows SmartScreen warns about an unknown publisher, verify archive hashes against `SHA256SUMS.txt`. / 本ビルドは未署名のため、SmartScreen 警告時は `SHA256SUMS.txt` でハッシュ値を確認してください。
+          - **Third-Party License / ライセンス**: Bundles [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, MIT License, Copyright `34736384`); full license text is included at `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`. / 同梱の `genshin-fps-unlock`（`3.6.1`）は MIT ライセンス（Copyright `34736384`）に従い、`App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt` に原文を収録しています。
 
-          ## What Changed in `0.1.1` / `0.1.1` の主な変更点
+          ## What Changed in `0.1.2` / `0.1.2` の主な変更点
 
-          ### Startup Release Notes Window / 起動時の更新ログ表示先変更
-          The WebView2 changelog window shown after updates now loads `https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases` directly instead of the discontinued `snaphutaorp.org` page.  
-          更新後に表示される WebView2 ログウィンドウの遷移先を、終了済みの旧ドメインから本リポジトリの Releases ページ（`https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases`）へ変更しました。
+          ### Public High-Sample Statistics & Wiki Collocations / 公開高サンプル統計と百科編成データの復旧
+          Migrated Floor 12 Spiral Abyss statistics (current & previous cycle overview, appearance, usage, holding + C0–C6 constellations, Top 100 half teams) and Wish Statistics / Pity Prediction (with strict `1–80` weapon clamping and removed defunct Hutao Passport login gate) to high-sample public data providers, resolving previous HTTP 403 and low-sample failures *(Floors 9–11 remain omitted as no open high-sample public dataset exists)*. Community Wiki weapon, artifact set, and teammate collocation data as well as BWIKI / overseas guide links have been restored. Imaginarium Theater (`RoleCombat`) now probes with a fast 5-second timeout and falls back cleanly to local saved records for the active UID.  
+          深境螺旋 12 層統計（今期／前期の総覧・出場率・使用率・所持率・凸分布・前半／後半の上位編成）および祈願統計・天井予測（武器祈願 `1–80` 連クランプ、終了済みパスポート認証要件の解除）を高サンプル公開データソースへ移行し、HTTP 403 やサンプル不足を解消しました（9–11 層は該当公開データがないため未掲載）。あわせて百科の武器・聖遺物・パーティ編成データおよび攻略リンクを復旧し、幻想シアターには 5 秒タイムアウトとローカル UID 記録へのフォールバックを実装しました。
 
-          ### Silent Updater, Rename Resilience & Branding / サイレント更新・リダイレクト耐性・名称統一
-          Repository, window titles across all 15 shipped languages, package manifest, binary product metadata, and archive filenames are unified under **`Snap.Hutao.Remastered-Archive`**. Both `Snap.Hutao.Portable.exe` and `Update-Portable.cmd` follow multi-hop GitHub rename redirects (up to 5 hops), guard against concurrent runs via a mutex, default to unattended silent execution with fallback launch on failure, and keep the startup check timeout at 2.5 seconds.  
-          リポジトリ名・全 15 言語のウィンドウ／トレイ表示名・製品メタデータ・アーカイブ名を **`Snap.Hutao.Remastered-Archive`** に統一しました。起動ランチャーと `Update-Portable.cmd` の双方で最大 5 ホップの改名リダイレクト追従、ミューテックスによる多重起動防止、確認なしサイレント更新、およびエラー時の既存版フォールバック起動に対応しています。
+          ### Home Time-Sensitive Feeds & Notice Banner / ホーム最新コンテンツと通知バー刷新
+          Replaced the defunct upstream notice banner with a dismissible `Snap.Hutao.Remastered-Archive` branch notice; preserved official game announcements with secondary static-host fallback; added public fallbacks for the activity calendar and wish banners when signed out or on overseas accounts; supplemented live character birthday greetings on the Home header and Calendar card; and added a public monthly check-in reward preview prior to sign-in.  
+          終了済みの旧お知らせバナーを閉じられる `Snap.Hutao.Remastered-Archive` 案内へ差し替え、公式お知らせの予備ホスト自動フォールバック、未ログイン／海外サーバー時のイベントカレンダー・祈願バナー公開補完、ホームおよびカレンダーのキャラクター誕生日表示補完、さらにログイン前の月間チェックイン報酬プレビューを追加しました。
 
-          ### Frame Rate Defaults & Unified `10–240` FPS Range / フレームレート既定値と `10–240` FPS 範囲統一
-          Fresh profiles and launch presets without saved FPS settings now default to **`120` FPS** foreground target (existing valid values remain preserved). Foreground/background `NumberBox` controls (`ValidationMode="InvalidInputOverwritten"`), overlay sliders, launch presets, status formatting, and `Snap.Hutao.FpsUnlocker.exe` uniformly clamp values to **`10–240` FPS**. Background limiting stays off by default (`10` FPS fallback when enabled without a saved value), and outdated `-1` unlimited tooltip text was cleaned up across all 15 localization files.  
-          新規環境および未指定プリセットのフォアグラウンド目標フレームレート既定値を **`120` FPS** とし（既存の有効値は保持）、数値入力欄・オーバーレイ・プリセット・独立解除モジュール全体で **`10–240` FPS** に範囲を統一しました。バックグラウンド制限は既定オフ（未保存で有効化時は `10` FPS）とし、全 15 言語のツールチップから古い `-1` 表記を削除しています。
+          ### Dead-Server Replacements & Settings In-App Update Check / 終了サーバー移行と設定画面からのサイレント更新
+          Migrated static image caching, metadata Git catalog endpoints, Enka showcase requests, daily/launcher wallpapers, Feedback Center & guide links, and startup changelog WebView2 away from discontinued upstream hosts while keeping bundled offline assets prioritized with fallback mirrors. Enabled unpackaged **Settings → Check Update** against `novaHutao/Snap.Hutao.Remastered-Archive` (with permanent Repo ID `1512115161` fallback in both `UpdateService` and `Update-Portable.cmd`, launching silent background updates without dialogs/consoles). Note: Hutao Passport accounts and cloud gacha backup remain unavailable as no compatible third-party replacement exists.  
+          静的画像・メタデータリポジトリ・Enka・壁紙・フィードバック／ガイドリンク・起動時更新ログ WebView2 を稼働中の代替エンドポイントへ移行しました（同梱オフライン資産を最優先で利用）。また、ポータブル版でも設定画面の**更新を確認**を利用可能にし、`UpdateService` と `Update-Portable.cmd` の双方へ永久リポジトリ ID `1512115161` フォールバックとサイレントバックグラウンド更新を組み込みました（胡桃パスポートおよびクラウド祈願バックアップは代替サービスが存在しないため利用不可のままです）。
 
-          ### Offline Compatibility, Injection Isolation & UI Stability / オフライン運用・注入分離・安定性
-          FPS unlocking uses `genshin-fps-unlock` (`3.6.1`) independently without loading `FullTrust.exe`, `Snap.ContentDelivery`, or `UnlockerIsland_*.dll` when only FPS unlock is enabled (FOV and character transparency disable are off by default). Legacy Island features auto-scan common local folders (`DataDirectory\Repository\Snap.ContentDelivery`, `Documents\Hutao*`, `%LOCALAPPDATA%\SnapHutaoRemastered`, `%LOCALAPPDATA%\Packages\*Hutao*`, sibling directories), validate x64 PE + SHA-256, and merge atomically into `App\OfflineContentDelivery` without remote sync (`SNAP_HUTAO_ALLOW_REMOTE_CONTENT_DELIVERY=1` overrides). Includes the `SettingPage` `0x80070057` crash fix, first-run wizard skip, offline resource manager in **Settings → Storage**, and removal of `MirrorChyan` telemetry and `AmIBannedAsync` remote kill logic.  
-          フレームレート上限解除のみ有効な場合は旧インジェクション DLL を一切読み込まず、旧 Island 機能有効時は PC 内の既存フォルダから正規バイナリを x64 PE・SHA-256 検証付きで `App\OfflineContentDelivery` へ自動統合します（リモート同期は既定オフ）。設定画面クラッシュ（`0x80070057`）修正、初回ウィザード省略、オフラインリソース管理、および `MirrorChyan` 統計送信・`AmIBannedAsync` 強制終了の除去を維持しています。
+          ### Continued Foundations from `0.1.1` & `0.1.0` / `0.1.1`・`0.1.0` からの継続仕様
+          Maintains unified `Snap.Hutao.Remastered-Archive` branding across all 15 languages, `120` FPS foreground default and unified `10–240` FPS clamping across UI/presets/overlay/unlocker, independent `genshin-fps-unlock` (`3.6.1`) isolation, local legacy injection auto-detection/merge for game `7.3`, `SettingPage` `0x80070057` crash fix, first-run wizard skip, and removal of `MirrorChyan` telemetry and `AmIBannedAsync` remote kill logic.  
+          全 15 言語の `Snap.Hutao.Remastered-Archive` 名称統一、フォアグラウンド既定 `120` FPS・`10–240` FPS 範囲統一、独立 `genshin-fps-unlock`（`3.6.1`）、`7.3` 向けローカル旧注入コンポーネント自動統合、設定画面クラッシュ修正、初回ウィザード省略、およびクラウド統計・強制終了ロジック除去を引き続き維持しています。
 
           ## Troubleshooting (FAQ) / トラブルシューティング（FAQ）
 
-          This portable package never bundles or downloads legacy `FullTrust.exe` / `UnlockerIsland_*.dll`. Expand the matching section below if launch errors appear.  
+          This portable package never bundles or downloads legacy `FullTrust.exe` / `UnlockerIsland_*.dll`. Expand the matching item below if launch errors appear.  
           本ポータブル版には旧 `FullTrust.exe` / `UnlockerIsland_*.dll` を同梱しておらずオンライン取得も行いません。起動エラー発生時は該当項目を開いて対処してください。
 
           <details>
@@ -511,12 +511,12 @@ jobs:
 
           ## Download Packages / ダウンロードパッケージ
 
-          Because legacy upstream static servers return HTTP 404, the full package embeds an archived offline snapshot (__META_COUNT__ Proto metadata locales: __META_MB__ MB; __IMG_CAT_COUNT__ static icon categories / __IMG_FILE_COUNT__ files: __IMG_MB__ MB; skipped category: __SKIPPED_NOTE__).  
-          旧オンラインリソースサーバーが終了（HTTP 404）しているため、完全版にはオフラインリソース一式を同梱しています（__META_COUNT__ 言語メタデータ __META_MB__ MB、__IMG_CAT_COUNT__ カテゴリ／__IMG_FILE_COUNT__ ファイルの静的アイコン __IMG_MB__ MB、除外カテゴリ：__SKIPPED_NOTE__）。
+          The full package embeds the archived offline resource snapshot (__META_COUNT__ Proto metadata locales: __META_MB__ MB; __IMG_CAT_COUNT__ static icon categories / __IMG_FILE_COUNT__ files: __IMG_MB__ MB; skipped category: __SKIPPED_NOTE__), with active fallback mirrors configured for subsequent online updates.  
+          完全版にはオフラインリソース一式を同梱しており（__META_COUNT__ 言語メタデータ __META_MB__ MB、__IMG_CAT_COUNT__ カテゴリ／__IMG_FILE_COUNT__ ファイルの静的アイコン __IMG_MB__ MB、除外カテゴリ：__SKIPPED_NOTE__）、以降のオンライン更新向けにも稼働中の代替ミラーを設定しています。
 
-          - **Full Portable (`__FULL_ZIP_NAME__`, __FULL_MB__ MB)** — Recommended for first-time setup: main app, portable launcher, silent `Update-Portable.cmd`, `genshin-fps-unlock` (`3.6.1`), and all bundled offline metadata & icon assets. / **完全ポータブル版（初回導入推奨）**：本体・ランチャー・サイレント更新スクリプト・独立フレームレート解除ツール・全オフラインリソースを収録。
+          - **Full Portable (`__FULL_ZIP_NAME__`, __FULL_MB__ MB)** — Recommended for first-time setup: main app, silent portable launcher, `Update-Portable.cmd`, `genshin-fps-unlock` (`3.6.1`), and all bundled offline metadata & icon assets. / **完全ポータブル版（初回導入推奨）**：本体・サイレントランチャー・更新スクリプト・独立フレームレート解除ツール・全オフラインリソースを収録。
           - **Incremental Update (`__UPDATE_ZIP_NAME__`, __UPDATE_MB__ MB)** — Lightweight package without bundled metadata/icons, automatically chosen by `Update-Portable.cmd` when local `BundledMetadata` / `BundledImages` already exist. / **差分更新パック（既存環境向け）**：メタデータ・アイコンを除いた軽量版。ローカル資産がある環境での自動更新時に選択されます。
-          - **Helper Files / 補助ファイル**: `Update-Portable.cmd` (standalone silent updater pointing to `novaHutao/Snap.Hutao.Remastered-Archive`) and `SHA256SUMS.txt` (SHA-256 checksums for the two ZIPs and updater script).
+          - **Helper Files / 補助ファイル**: `Update-Portable.cmd` (standalone silent updater targeting `novaHutao/Snap.Hutao.Remastered-Archive` with permanent Repo ID `1512115161` fallback) and `SHA256SUMS.txt` (SHA-256 checksums for the two ZIPs and updater script).
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -536,7 +536,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = '0.1.1 — Snap.Hutao.Remastered-Archive (Windows x64 Portable / ポータブル版)'
+          $releaseTitle = '0.1.2 — Snap.Hutao.Remastered-Archive (Windows x64 Portable / ポータブル版)'
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -546,7 +546,7 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/0.1.1' `
+              --target 'release/0.1.2' `
               --latest `
               --title $releaseTitle `
               --notes-file $notesPath

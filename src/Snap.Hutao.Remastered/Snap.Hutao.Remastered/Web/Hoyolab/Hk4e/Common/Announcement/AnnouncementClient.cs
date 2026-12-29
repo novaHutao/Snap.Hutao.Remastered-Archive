@@ -22,27 +22,73 @@ public sealed partial class AnnouncementClient
 
     public async ValueTask<Response<AnnouncementWrapper>> GetAnnouncementsAsync(string languageCode, Region region, CancellationToken token = default)
     {
+        string primaryUrl = apiEndpointsFactory.Create(region.IsOversea()).AnnList(languageCode, region);
+        Response<AnnouncementWrapper> primary = await SendAnnouncementRequestAsync<AnnouncementWrapper>(primaryUrl, token).ConfigureAwait(false);
+        if (primary.ReturnCode == 0 && primary.Data is not null)
+        {
+            return primary;
+        }
+
+        if (TryGetFallbackAnnouncementUrl(primaryUrl, region.IsOversea()) is { } fallbackUrl)
+        {
+            Response<AnnouncementWrapper> fallback = await SendAnnouncementRequestAsync<AnnouncementWrapper>(fallbackUrl, token).ConfigureAwait(false);
+            if (fallback.ReturnCode == 0 && fallback.Data is not null)
+            {
+                return fallback;
+            }
+        }
+
+        return primary;
+    }
+
+    public async ValueTask<Response<ListWrapper<AnnouncementContent>>> GetAnnouncementContentsAsync(string languageCode, Region region, CancellationToken token = default)
+    {
+        string primaryUrl = apiEndpointsFactory.Create(region.IsOversea()).AnnContent(languageCode, region);
+        Response<ListWrapper<AnnouncementContent>> primary = await SendAnnouncementRequestAsync<ListWrapper<AnnouncementContent>>(primaryUrl, token).ConfigureAwait(false);
+        if (primary.ReturnCode == 0 && primary.Data is not null)
+        {
+            return primary;
+        }
+
+        if (TryGetFallbackAnnouncementUrl(primaryUrl, region.IsOversea()) is { } fallbackUrl)
+        {
+            Response<ListWrapper<AnnouncementContent>> fallback = await SendAnnouncementRequestAsync<ListWrapper<AnnouncementContent>>(fallbackUrl, token).ConfigureAwait(false);
+            if (fallback.ReturnCode == 0 && fallback.Data is not null)
+            {
+                return fallback;
+            }
+        }
+
+        return primary;
+    }
+
+    private async ValueTask<Response<T>> SendAnnouncementRequestAsync<T>(string url, CancellationToken token)
+        where T : class
+    {
         HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(apiEndpointsFactory.Create(region.IsOversea()).AnnList(languageCode, region))
+            .SetRequestUri(url)
             .Get();
 
-        Response<AnnouncementWrapper>? resp = await builder
-            .SendAsync<Response<AnnouncementWrapper>>(httpClient, token)
+        Response<T>? resp = await builder
+            .SendAsync<Response<T>>(httpClient, token)
             .ConfigureAwait(false);
 
         return Response.Response.DefaultIfNull(resp);
     }
 
-    public async ValueTask<Response<ListWrapper<AnnouncementContent>>> GetAnnouncementContentsAsync(string languageCode, Region region, CancellationToken token = default)
+    private static string? TryGetFallbackAnnouncementUrl(string primaryUrl, bool isOversea)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(apiEndpointsFactory.Create(region.IsOversea()).AnnContent(languageCode, region))
-            .Get();
+        if (!Uri.TryCreate(primaryUrl, UriKind.Absolute, out Uri? uri))
+        {
+            return null;
+        }
 
-        Response<ListWrapper<AnnouncementContent>>? resp = await builder
-            .SendAsync<Response<ListWrapper<AnnouncementContent>>>(httpClient, token)
-            .ConfigureAwait(false);
+        string fallbackHost = isOversea ? "hk4e-api-os-static.hoyoverse.com" : "hk4e-api-static.mihoyo.com";
+        if (string.Equals(uri.Host, fallbackHost, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
 
-        return Response.Response.DefaultIfNull(resp);
+        return primaryUrl.Replace($"://{uri.Host}", $"://{fallbackHost}", StringComparison.OrdinalIgnoreCase);
     }
 }

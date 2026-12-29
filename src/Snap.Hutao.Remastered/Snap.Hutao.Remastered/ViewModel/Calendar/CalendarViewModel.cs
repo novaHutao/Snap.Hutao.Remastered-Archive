@@ -5,18 +5,22 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Entity;
+using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
 using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.Service;
+using Snap.Hutao.Remastered.Service.Announcement;
 using Snap.Hutao.Remastered.Service.Cultivation;
 using Snap.Hutao.Remastered.Service.Metadata;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.UI.Xaml.View.Page;
 using Snap.Hutao.Remastered.ViewModel.Cultivation;
+using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -29,6 +33,7 @@ namespace Snap.Hutao.Remastered.ViewModel.Calendar;
 public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<CultivationPage>
 {
     private readonly ICultivationService cultivationService;
+    private readonly PublicHomeDataProvider publicHomeDataProvider;
     private readonly ILogger<CalendarViewModel> logger;
     private readonly IMetadataService metadataService;
     private readonly CultureOptions cultureOptions;
@@ -67,16 +72,26 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
         IsInitialized = true;
     }
 
-    private static CalendarDay CreateCalendarDay(DateTimeOffset date, CalendarMetadataContext2 context2, ImmutableArray<CalendarMaterial> materials)
+    private static CalendarDay CreateCalendarDay(
+        DateTimeOffset date,
+        CalendarMetadataContext2 context2,
+        ILookup<MonthAndDay, Item> supplementalBirthdays,
+        ImmutableArray<CalendarMaterial> materials)
     {
         DateTimeFormatInfo formatInfo = CultureInfo.CurrentCulture.DateTimeFormat;
+        MonthAndDay key = new((uint)date.Month, (uint)date.Day);
+        List<Item> birthdayItems = [.. context2.AvatarBirthdays[key].Select(a => a.ToItem<Item>())];
+        foreach (Item supplemental in supplementalBirthdays[key])
+        {
+            birthdayItems.Add(supplemental);
+        }
 
         return new()
         {
             Date = date,
             DayInMonth = date.Day,
             DayName = formatInfo.GetAbbreviatedDayName(date.DayOfWeek),
-            BirthDayAvatars = [.. context2.AvatarBirthdays[new((uint)date.Month, (uint)date.Day)].Select(a => a.ToItem<Item>())],
+            BirthDayAvatars = [.. birthdayItems],
             Materials = materials,
         };
     }
@@ -160,6 +175,7 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
     {
         CalendarMetadataContext metadataContext = await metadataService.GetContextAsync<CalendarMetadataContext>().ConfigureAwait(false);
         ILookup<MonthAndDay, Avatar> avatarBirthdays = metadataContext.Avatars.ToLookup(MonthAndDay.Create);
+        ILookup<MonthAndDay, Item> supplementalBirthdays = await GetSupplementalBirthdaysAsync(metadataContext).ConfigureAwait(false);
         ILookup<MaterialId, CalendarItem> materialItems = GetMaterialItemLookup(metadataContext);
 
         CalendarMetadataContext2 context2 = new()
@@ -216,9 +232,49 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
                 ImmutableArray<CalendarMaterial> materials = metadataContext.GachaEvents.IsDateInAllMaterialsOpenWindow(DateOnly.FromDateTime(date.DateTime), serverTimeZoneOffset)
                     ? []
                     : dailyMaterials.GetValueOrDefault(date.DayOfWeek, []);
-                return CreateCalendarDay(date, context2, materials);
+                return CreateCalendarDay(date, context2, supplementalBirthdays, materials);
             })
             .AsAdvancedCollectionView();
         return weekDays;
+    }
+
+    private async ValueTask<ILookup<MonthAndDay, Item>> GetSupplementalBirthdaysAsync(CalendarMetadataContext metadataContext)
+    {
+        try
+        {
+            HashSet<uint> existingIds = [.. metadataContext.Avatars.Select(static a => a.Id.Value)];
+            IReadOnlyList<PublicDataParsers.ParsedYattaAvatar> yattaAvatars = await publicHomeDataProvider
+                .GetYattaAvatarsAsync(cultureOptions.LocaleName)
+                .ConfigureAwait(false);
+
+            List<(MonthAndDay Key, Item Item)> extras = [];
+            foreach (PublicDataParsers.ParsedYattaAvatar avatar in yattaAvatars)
+            {
+                if (avatar.BirthMonth is < 1 or > 12 || avatar.BirthDay is < 1 or > 31 || !existingIds.Add(avatar.Id))
+                {
+                    continue;
+                }
+
+                Uri iconUri = !string.IsNullOrWhiteSpace(avatar.Icon)
+                    ? new($"https://gi.yatta.moe/assets/UI/{avatar.Icon}.png")
+                    : StaticResourcesEndpoints.UIIconNone;
+
+                extras.Add((
+                    new MonthAndDay((uint)avatar.BirthMonth, (uint)avatar.BirthDay),
+                    new Item
+                    {
+                        Id = avatar.Id,
+                        Name = avatar.Name,
+                        Icon = iconUri,
+                        Quality = avatar.Rank >= 5 ? QualityType.QUALITY_ORANGE : QualityType.QUALITY_PURPLE,
+                    }));
+            }
+
+            return extras.ToLookup(static x => x.Key, static x => x.Item);
+        }
+        catch
+        {
+            return Enumerable.Empty<(MonthAndDay, Item)>().ToLookup(static x => x.Item1, static x => x.Item2);
+        }
     }
 }

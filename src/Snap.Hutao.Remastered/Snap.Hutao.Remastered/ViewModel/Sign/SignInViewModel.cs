@@ -6,12 +6,14 @@ using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core.DependencyInjection.Abstraction;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Service;
+using Snap.Hutao.Remastered.Service.Announcement;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.SignIn;
 using Snap.Hutao.Remastered.Service.User;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.ViewModel.User;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.BbsSignReward;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using Snap.Hutao.Remastered.Web.Response;
 using System.Collections.Immutable;
 
@@ -24,6 +26,7 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
     private readonly WeakReference<ScrollViewer> weakScrollViewer = new(default!);
 
     private readonly IContentDialogFactory contentDialogFactory;
+    private readonly PublicHomeDataProvider publicHomeDataProvider;
     private readonly CultureOptions cultureOptions;
     private readonly ISignInService signInService;
     private readonly ITaskContext taskContext;
@@ -72,10 +75,7 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
         }
         else
         {
-            Awards = default;
-            CurrentUid = default;
-            TotalSignInDaysHint = default;
-            IsTodaySigned = false;
+            LoadPublicPreviewAsync().SafeForget();
         }
     }
 
@@ -92,10 +92,43 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
         }
         else
         {
-            Awards = default;
+            await LoadPublicPreviewAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task LoadPublicPreviewAsync()
+    {
+        try
+        {
+            await taskContext.SwitchToBackgroundAsync();
+            PublicDataParsers.ParsedSignInHome? home = await publicHomeDataProvider
+                .GetPublicSignInHomeAsync(cultureOptions.LanguageCode)
+                .ConfigureAwait(false);
+
+            if (home is null || home.Awards.Count == 0)
+            {
+                await taskContext.SwitchToMainThreadAsync();
+                Awards = default;
+                CurrentUid = default;
+                TotalSignInDaysHint = default;
+                IsTodaySigned = false;
+                return;
+            }
+
+            ImmutableArray<AwardView> views = [.. home.Awards.Select(static (a, i) => AwardView.Create(new Award { Icon = a.Icon, Name = a.Name, Count = a.Count }, i))];
+            IAdvancedCollectionView<AwardView> advancedViews = views.AsAdvancedCollectionView();
+            string monthName = cultureOptions.CurrentCulture.Value.DateTimeFormat.MonthNames[Math.Clamp(home.Month - 1, 0, 11)];
+
+            await taskContext.SwitchToMainThreadAsync();
+            Awards = advancedViews;
             CurrentUid = default;
-            TotalSignInDaysHint = default;
+            TotalSignInDaysHint = SH.FormatViewModelSignInTotalSignInDaysHint(monthName, 0);
             IsTodaySigned = false;
+            IsInitialized = true;
+        }
+        catch (ObjectDisposedException)
+        {
+            // Ignore
         }
     }
 

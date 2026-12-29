@@ -6,8 +6,9 @@ namespace Snap.Hutao.Remastered.Web;
 [Service(ServiceLifetime.Singleton, typeof(IServerDomainService))]
 public sealed class ServerDomainService : IServerDomainService
 {
-    private const string PrimaryDomain = "snaphutaorp.org";
-    private const string BackupDomain = "hutaorp.org";
+    private const string PrimaryDomain = "htserver.wdg12.work";
+    private const string BackupDomain = "static-hutao.dakang233.com";
+    private static readonly string[] LegacyStaticDomains = ["snaphutaorp.org", "hutaorp.org"];
 
     private static readonly Lazy<IServerDomainService> Shared = new(static () => Ioc.Default.GetRequiredService<IServerDomainService>());
 
@@ -39,17 +40,17 @@ public sealed class ServerDomainService : IServerDomainService
 
     public string GetHomaRoot()
     {
-        return IsBackupMode() ? "https://homa.hutaorp.org" : "https://homa.snaphutaorp.org";
+        return "https://htserver.wdg12.work/api";
     }
 
     public string GetApiRoot()
     {
-        return IsBackupMode() ? "https://api.hutaorp.org" : "https://api.snaphutaorp.org";
+        return "https://htserver.wdg12.work/api";
     }
 
     public string GetRootDomain()
     {
-        return IsBackupMode() ? "https://hutaorp.org" : "https://snaphutaorp.org";
+        return IsBackupMode() ? "https://static-hutao.dakang233.com" : "https://htserver.wdg12.work";
     }
 
     public void TryAutoFallback()
@@ -72,10 +73,29 @@ public sealed class ServerDomainService : IServerDomainService
             return uri;
         }
 
-        (string from, string to) = IsBackupMode() ? (PrimaryDomain, BackupDomain) : (BackupDomain, PrimaryDomain);
-        if (!TryReplaceHostDomain(uri.Host, from, to, out string host))
+        string targetHost = IsBackupMode() ? BackupDomain : PrimaryDomain;
+        string? host = null;
+        if (uri.AbsolutePath.StartsWith("/static/raw/", StringComparison.OrdinalIgnoreCase))
         {
-            return uri;
+            foreach (string legacyDomain in LegacyStaticDomains)
+            {
+                if (IsSameOrSubdomain(uri.Host, legacyDomain))
+                {
+                    host = targetHost;
+                    break;
+                }
+            }
+        }
+
+        if (host is null)
+        {
+            (string from, string to) = IsBackupMode() ? (PrimaryDomain, BackupDomain) : (BackupDomain, PrimaryDomain);
+            if (!TryReplaceHostDomain(uri.Host, from, to, out string replaced))
+            {
+                return uri;
+            }
+
+            host = replaced;
         }
 
         // Rewrite the authority textually instead of through UriBuilder, which would always
@@ -125,5 +145,18 @@ public sealed class ServerDomainService : IServerDomainService
 
         result = host;
         return false;
+    }
+
+    private static bool IsSameOrSubdomain(string host, string domain)
+    {
+        if (host.Equals(domain, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        int separatorIndex = host.Length - domain.Length - 1;
+        return separatorIndex >= 0
+            && host[separatorIndex] is '.'
+            && host.AsSpan(separatorIndex + 1).Equals(domain, StringComparison.OrdinalIgnoreCase);
     }
 }

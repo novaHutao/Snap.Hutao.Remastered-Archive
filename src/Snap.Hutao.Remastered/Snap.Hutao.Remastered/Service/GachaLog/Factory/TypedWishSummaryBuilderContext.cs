@@ -98,14 +98,8 @@ public readonly struct TypedWishSummaryBuilderContext
         {
             using (IServiceScope scope = ServiceProvider.CreateScope())
             {
-                HutaoUserOptions hutaoUserOptions = scope.ServiceProvider.GetRequiredService<HutaoUserOptions>();
-                if (await hutaoUserOptions.GetIsHutaoCloudAllowedAsync(token).ConfigureAwait(false) is not (true, { } accessToken))
-                {
-                    return default;
-                }
-
                 HomaGachaLogClient client = scope.ServiceProvider.GetRequiredService<HomaGachaLogClient>();
-                return await client.GetGachaDistributionAsync(accessToken, DistributionType, token).ConfigureAwait(false);
+                return await client.GetGachaDistributionAsync(null, DistributionType, token).ConfigureAwait(false);
             }
         }
         catch (ObjectDisposedException)

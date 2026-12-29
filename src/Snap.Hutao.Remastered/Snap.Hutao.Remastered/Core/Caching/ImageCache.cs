@@ -130,6 +130,16 @@ public sealed partial class ImageCache : IImageCache
         return ImageCacheFile.Create(CacheFolder, StaticResourcesEndpoints.StaticRaw(category, fileName)).DefaultFilePath;
     }
 
+    private static readonly string[] KnownStaticRawRoots =
+    [
+        "https://htserver.wdg12.work",
+        "https://static-hutao.dakang233.com",
+        "https://api.snaphutaorp.org",
+        "https://api.hutaorp.org",
+        "https://static.snaphutaorp.org",
+        "https://static.hutaorp.org",
+    ];
+
     private async ValueTask<CachedImageResource> GetSourceFileAsync(Uri uri, ImageCacheFile cache, CachedImageResource? failedResource)
     {
         if (CachedImageResource.TryRead(cache.DefaultFilePath) is { } cached)
@@ -148,20 +158,113 @@ public sealed partial class ImageCache : IImageCache
         }
 
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateInfo("Begin to download file", "Core.Caching.ImageCache", [("Uri", uri.ToString()), ("File", cache.DefaultFilePath)]));
-        await downloadOperation.DownloadFileAsync(uri, cache.DefaultFilePath).ConfigureAwait(false);
+        await DownloadWithStaticRawFallbackAsync(uri, cache.DefaultFilePath).ConfigureAwait(false);
         return CachedImageResource.TryRead(cache.DefaultFilePath)
             ?? throw InternalImageCacheException.Throw($"'{uri.OriginalString}': Image file is empty after download.");
     }
 
+    private async ValueTask DownloadWithStaticRawFallbackAsync(Uri uri, ValueFile destination)
+    {
+        string? relativeStaticRawPath = TryGetStaticRawRelativePath(uri);
+        if (relativeStaticRawPath is null)
+        {
+            await downloadOperation.DownloadFileAsync(uri, destination).ConfigureAwait(false);
+            return;
+        }
+
+        List<Uri> candidates = new(3);
+        bool isLegacyDeadHost = uri.Host.EndsWith("snaphutaorp.org", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.EndsWith("hutaorp.org", StringComparison.OrdinalIgnoreCase);
+
+        if (!isLegacyDeadHost)
+        {
+            candidates.Add(uri);
+        }
+
+        string primaryRoot = StaticResourcesEndpoints.Root.TrimEnd('/');
+        Uri primaryUri = new($"{primaryRoot}/static/raw/{relativeStaticRawPath}");
+        if (!candidates.Contains(primaryUri))
+        {
+            candidates.Add(primaryUri);
+        }
+
+        Uri wangdageUri = new($"https://htserver.wdg12.work/static/raw/{relativeStaticRawPath}");
+        if (!candidates.Contains(wangdageUri))
+        {
+            candidates.Add(wangdageUri);
+        }
+
+        Uri dakangUri = new($"https://static-hutao.dakang233.com/static/raw/{relativeStaticRawPath}");
+        if (!candidates.Contains(dakangUri))
+        {
+            candidates.Add(dakangUri);
+        }
+
+        Exception? lastException = null;
+        foreach (Uri candidate in candidates)
+        {
+            try
+            {
+                await downloadOperation.DownloadFileAsync(candidate, destination).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                lastException = ex;
+            }
+        }
+
+        if (lastException is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(lastException).Throw();
+        }
+    }
+
     private string? GetBundledFile(Uri uri)
     {
-        Uri root = new(StaticResourcesEndpoints.Root.TrimEnd('/') + "/static/raw/");
-        if (!root.IsBaseOf(uri) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+        if (TryGetStaticRawRelativePath(uri) is not { } relativePath)
         {
             return null;
         }
 
-        return bundledImages.Bundle.Find(Uri.UnescapeDataString(root.MakeRelativeUri(uri).ToString()));
+        return bundledImages.Bundle.Find(relativePath);
+    }
+
+    private static string? TryGetStaticRawRelativePath(Uri uri)
+    {
+        if (!string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+        {
+            return null;
+        }
+
+        string currentRoot = StaticResourcesEndpoints.Root.TrimEnd('/');
+        if (TryExtractStaticRawPath(currentRoot, uri, out string? path))
+        {
+            return path;
+        }
+
+        foreach (string knownRoot in KnownStaticRawRoots)
+        {
+            if (TryExtractStaticRawPath(knownRoot, uri, out path))
+            {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool TryExtractStaticRawPath(string rootUrl, Uri uri, [NotNullWhen(true)] out string? relativePath)
+    {
+        Uri root = new(rootUrl.TrimEnd('/') + "/static/raw/");
+        if (!root.IsBaseOf(uri))
+        {
+            relativePath = null;
+            return false;
+        }
+
+        relativePath = Uri.UnescapeDataString(root.MakeRelativeUri(uri).ToString());
+        return !string.IsNullOrEmpty(relativePath);
     }
 
     public async ValueTask StoreFileAsync(string category, string fileName, Stream source, CancellationToken token = default)
@@ -217,7 +320,7 @@ public sealed partial class ImageCache : IImageCache
         }
 
         // Preserve the existing URL-hash layout and recognize both current and previous official hosts.
-        string[] roots = [StaticResourcesEndpoints.Root, "https://api.snaphutaorp.org", "https://api.hutaorp.org", "https://static.snaphutaorp.org", "https://static.hutaorp.org"];
+        string[] roots = [StaticResourcesEndpoints.Root, .. KnownStaticRawRoots];
         foreach (string resourcePath in bundledImages.Bundle.ResourcePaths)
         {
             foreach (string root in roots.Distinct(StringComparer.Ordinal))

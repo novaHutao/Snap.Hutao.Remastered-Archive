@@ -42,6 +42,53 @@ public sealed partial class HutaoDocumentationClient
             .SetHeader("x-algolia-application-id", AlgoliaApplicationId)
             .PostJson(data);
 
-        return await builder.SendAsync<AlgoliaResponse>(httpClient, token).ConfigureAwait(false);
+        AlgoliaResponse? response = await builder.SendAsync<AlgoliaResponse>(httpClient, token).ConfigureAwait(false);
+        if (response?.Results is { Count: > 0 })
+        {
+            foreach (AlgoliaResult result in response.Results)
+            {
+                if (result.Hits is null)
+                {
+                    continue;
+                }
+
+                foreach (AlgoliaHit hit in result.Hits)
+                {
+                    if (!string.IsNullOrWhiteSpace(hit.Url)
+                        && (hit.Url.Contains("snaphutaorp.org", StringComparison.OrdinalIgnoreCase)
+                            || hit.Url.Contains("hutaorp.org", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        hit.Url = RewriteLegacyDocUrl(hit.Url);
+                    }
+                }
+            }
+        }
+
+        return response;
+    }
+
+    private static string RewriteLegacyDocUrl(string originalUrl)
+    {
+        if (!Uri.TryCreate(originalUrl, UriKind.Absolute, out Uri? uri))
+        {
+            return "https://github.com/wangdage12/Snap.Hutao.Docs/tree/main/docs";
+        }
+
+        string path = uri.AbsolutePath.Trim('/');
+        if (string.IsNullOrEmpty(path))
+        {
+            return "https://github.com/wangdage12/Snap.Hutao.Docs/tree/main/docs";
+        }
+
+        if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+        {
+            path = path[..^5] + ".md";
+        }
+        else if (!path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+        {
+            path += ".md";
+        }
+
+        return $"https://github.com/wangdage12/Snap.Hutao.Docs/blob/main/docs/{path}";
     }
 }

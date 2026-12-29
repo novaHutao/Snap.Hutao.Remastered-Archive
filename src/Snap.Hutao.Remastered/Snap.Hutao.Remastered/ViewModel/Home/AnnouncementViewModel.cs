@@ -14,6 +14,7 @@ using Snap.Hutao.Remastered.Service.Announcement;
 using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Network;
 using Snap.Hutao.Remastered.Service.Metadata;
+using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Card;
@@ -40,6 +41,7 @@ namespace Snap.Hutao.Remastered.ViewModel.Home;
 public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IRecipient<UserAndUidChangedMessage>
 {
     private readonly IAnnouncementService announcementService;
+    private readonly PublicHomeDataProvider publicHomeDataProvider;
     private readonly IServiceProvider serviceProvider;
     private readonly IHutaoAsAService hutaoAsAService;
     private readonly CultureOptions cultureOptions;
@@ -118,14 +120,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
         }
         else
         {
-            taskContext.InvokeOnMainThread(() =>
-            {
-                calendarUser = null;
-                calendarLoad = new();
-                ActivityCalendar = default!;
-                DisplayedActivityCards = [];
-                IsActivityCalendarLoading = false;
-            });
+            LoadPublicActivityCalendarFallbackAsync(CancellationToken).AsTask().SafeForget();
         }
     }
 
@@ -153,6 +148,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
 
         // Metadata/Git and the dashboard are the navigation prerequisites.
         // Slow optional feeds must not keep the whole NavigationView disabled.
+        TryUpdateBirthdayGreetingAsync(token).SafeForget();
         LoadOptionalContentAsync(token).SafeForget();
         return true;
     }
@@ -322,11 +318,8 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
                 IUserService userService = scope.ServiceProvider.GetRequiredService<IUserService>();
                 if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { IsOversea: false } userAndUid)
                 {
-                    token.ThrowIfCancellationRequested();
-                    await taskContext.SwitchToMainThreadAsync();
-                    token.ThrowIfCancellationRequested();
-                    IsActivityCalendarLoading = false;
-                    return true;
+                    if (userVersion != Volatile.Read(ref calendarUserVersion)) return true;
+                    return await LoadPublicActivityCalendarFallbackAsync(token).ConfigureAwait(false);
                 }
 
                 if (userVersion != Volatile.Read(ref calendarUserVersion)) return true;
@@ -419,7 +412,62 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             return true;
         }
 
+        if (await publicHomeDataProvider.GetPublicActCalendarAsync(token).ConfigureAwait(false) is { } publicCalendar)
+        {
+            token.ThrowIfCancellationRequested();
+            await taskContext.SwitchToMainThreadAsync();
+            token.ThrowIfCancellationRequested();
+            if (calendarUser != key) return true;
+            ActivityCalendar = publicCalendar;
+            UpdateDisplayedActivityCards();
+            return true;
+        }
+
         return false;
+    }
+
+    private async ValueTask<bool> LoadPublicActivityCalendarFallbackAsync(CancellationToken token)
+    {
+        try
+        {
+            await taskContext.SwitchToMainThreadAsync();
+            token.ThrowIfCancellationRequested();
+            calendarUser = null;
+            calendarLoad = new();
+            IsActivityCalendarLoading = true;
+
+            ActCalendar? publicCalendar = await publicHomeDataProvider.GetPublicActCalendarAsync(token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            await taskContext.SwitchToMainThreadAsync();
+            token.ThrowIfCancellationRequested();
+            if (publicCalendar is not null)
+            {
+                ActivityCalendar = publicCalendar;
+                UpdateDisplayedActivityCards();
+            }
+            else
+            {
+                ActivityCalendar = default!;
+                DisplayedActivityCards = [];
+            }
+
+            IsActivityCalendarLoading = false;
+            return true;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            if (!XamlApplicationLifetime.Exiting && !token.IsCancellationRequested)
+            {
+                await taskContext.SwitchToMainThreadAsync();
+                IsActivityCalendarLoading = false;
+            }
+
+            return true;
+        }
     }
 
     private ValueTask<bool> RetryInGameAsync(CancellationToken token) =>
@@ -491,6 +539,71 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     private void UpdateGreetingText()
     {
         taskContext.InvokeOnMainThread(UpdateGreetingTextCore);
+    }
+
+    private async Task TryUpdateBirthdayGreetingAsync(CancellationToken token)
+    {
+        try
+        {
+            DateTimeOffset effectiveToday = DateTimeOffset.Now.ToOffset(appOptions.CalendarServerTimeZoneOffset.Value);
+            int month = effectiveToday.Month;
+            int day = effectiveToday.Day;
+
+            HashSet<uint> seenIds = [];
+            List<string> birthdayNames = [];
+
+            if (metadataService.IsInitialized)
+            {
+                ViewModel.Calendar.CalendarMetadataContext context = await metadataService
+                    .GetContextAsync<ViewModel.Calendar.CalendarMetadataContext>(token)
+                    .ConfigureAwait(false);
+
+                foreach (Model.Metadata.Avatar.Avatar avatar in context.Avatars)
+                {
+                    if (avatar.FetterInfo.BirthMonth == month && avatar.FetterInfo.BirthDay == day && seenIds.Add(avatar.Id.Value))
+                    {
+                        birthdayNames.Add(avatar.Name);
+                    }
+                }
+            }
+
+            IReadOnlyList<Web.Hutao.PublicData.PublicDataParsers.ParsedYattaAvatar> yattaAvatars = await publicHomeDataProvider
+                .GetYattaAvatarsAsync(cultureOptions.LocaleName, token)
+                .ConfigureAwait(false);
+
+            foreach (Web.Hutao.PublicData.PublicDataParsers.ParsedYattaAvatar yAvatar in yattaAvatars)
+            {
+                if (yAvatar.BirthMonth == month && yAvatar.BirthDay == day && seenIds.Add(yAvatar.Id))
+                {
+                    birthdayNames.Add(yAvatar.Name);
+                }
+            }
+
+            if (birthdayNames.Count == 0 || token.IsCancellationRequested || XamlApplicationLifetime.Exiting)
+            {
+                return;
+            }
+
+            bool isChinese = cultureOptions.LocaleName.StartsWith("CH", StringComparison.OrdinalIgnoreCase)
+                || cultureOptions.LocaleName.StartsWith("ZH", StringComparison.OrdinalIgnoreCase);
+            string joined = string.Join(isChinese ? "、" : ", ", birthdayNames);
+            string greeting = isChinese
+                ? $"今天是 {joined} 的生日，祝生日快乐！"
+                : $"Happy Birthday to {joined}!";
+
+            await taskContext.SwitchToMainThreadAsync();
+            if (!token.IsCancellationRequested && !XamlApplicationLifetime.Exiting)
+            {
+                GreetingText = greeting;
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch
+        {
+            // Keep default greeting text on transient errors.
+        }
     }
 
     private void UpdateGreetingTextCore()

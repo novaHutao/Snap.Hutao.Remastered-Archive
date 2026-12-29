@@ -14,15 +14,18 @@ using Snap.Hutao.Remastered.Service.Hutao;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
 using Snap.Hutao.Remastered.Web.Hutao;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using Snap.Hutao.Remastered.Web.Hutao.Response;
 using Snap.Hutao.Remastered.Web.MirrorChyan;
 using Snap.Hutao.Remastered.Web.Response;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Xml.Linq;
 using Windows.ApplicationModel;
 using Windows.Management.Deployment;
+using Windows.System;
 
 namespace Snap.Hutao.Remastered.Service.Update;
 
@@ -30,6 +33,10 @@ namespace Snap.Hutao.Remastered.Service.Update;
 public sealed partial class UpdateService : IUpdateService
 {
     private const string AppInstallerHost = "package.snaphutaorp.org";
+    private const string GitHubReleasesUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases";
+    private const string GitHubLatestApiUrl = "https://api.github.com/repos/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
+    private const string GitHubRepoIdLatestApiUrl = "https://api.github.com/repositories/1512115161/releases/latest";
+    private const string GitHubLatestRedirectUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
     private const string PublishPackageName = "E8B6E2B3-D2A0-4435-A81D-2A16AAF405C8";
     private const string AlphaPackageName = "7f0db578-026f-4e0b-a75b-d5d06bb0a74c";
     private const string UpdaterFilename = "Snap.Hutao.Remastered.Deployment.exe";
@@ -51,7 +58,7 @@ public sealed partial class UpdateService : IUpdateService
 
         if (!RuntimeEnvironment.IsPackaged)
         {
-            return new() { Kind = CheckUpdateResultKind.AlreadyUpdated };
+            return await CheckPortableGitHubUpdateAsync(span, token).ConfigureAwait(false);
         }
 
         using (IServiceScope scope = serviceProvider.CreateScope())
@@ -187,6 +194,16 @@ public sealed partial class UpdateService : IUpdateService
                 // The user already skipped this version once, don't prompt again on automatic checks.
                 // A manual check from the setting page always shows the dialog, so the user can
                 // still choose to update.
+                if (isAutomatic && RuntimeEnvironment.IsUnpackaged)
+                {
+                    if (!string.IsNullOrEmpty(FindPortableUpdaterScript()))
+                    {
+                        await LaunchPortableUpdateAsync().ConfigureAwait(false);
+                    }
+
+                    return;
+                }
+
                 if (isAutomatic && IsVersionSkipped(result.PackageInformation?.Version))
                 {
                     return;
@@ -211,7 +228,13 @@ public sealed partial class UpdateService : IUpdateService
                 }
 
                 bool isUnpackaged = RuntimeEnvironment.IsUnpackaged;
-                Uri? descriptorUri = isUnpackaged ? null : GetPackagedAppInstallerUri();
+                if (isUnpackaged)
+                {
+                    await LaunchPortableUpdateAsync().ConfigureAwait(false);
+                    return;
+                }
+
+                Uri? descriptorUri = GetPackagedAppInstallerUri();
                 if (!isUnpackaged && descriptorUri is null)
                 {
                     messenger.Send(InfoBarMessage.Warning(SH.ServiceUpdateAppInstallerUnavailable));
@@ -559,5 +582,141 @@ public sealed partial class UpdateService : IUpdateService
             SentrySdk.Flush();
             Environment.Exit(0);
         }
+    }
+
+    private async ValueTask<CheckUpdateResult> CheckPortableGitHubUpdateAsync(SentrySpanScope span, CancellationToken token)
+    {
+        CheckUpdateResult result = new();
+        try
+        {
+            Version? latestVersion = await TryResolveGitHubLatestVersionAsync(token).ConfigureAwait(false);
+            if (latestVersion is null)
+            {
+                result.Kind = CheckUpdateResultKind.VersionApiInvalidResponse;
+                return result;
+            }
+
+            result.PackageInformation = new HutaoPackageInformation { Version = latestVersion };
+            result.Kind = !LocalSetting.Get(SettingKeys.OverrideUpdateVersionComparison, false)
+                && HutaoRuntime.Version >= latestVersion
+                ? CheckUpdateResultKind.AlreadyUpdated
+                : CheckUpdateResultKind.UpdateAvailable;
+            return result;
+        }
+        finally
+        {
+            span.SetData("update.result", result.Kind.ToString());
+            UpdateInfo = result.Kind switch
+            {
+                CheckUpdateResultKind.UpdateAvailable => SH.FormatViewModelSettingUpdateAvailable(result.PackageInformation?.Version.ToString()),
+                CheckUpdateResultKind.AlreadyUpdated => SH.ViewModelSettingAlreadyUpdated,
+                CheckUpdateResultKind.VersionApiInvalidResponse or CheckUpdateResultKind.VersionApiInvalidSha256 => SH.ViewModelSettingCheckUpdateFailed,
+                _ => default,
+            };
+        }
+    }
+
+    private static async ValueTask<Version?> TryResolveGitHubLatestVersionAsync(CancellationToken token)
+    {
+        using HttpClientHandler handler = new() { AllowAutoRedirect = false };
+        using HttpClient client = new(handler) { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Snap.Hutao.Remastered-Archive/0.1.2");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+
+        foreach (string apiUrl in (string[])[GitHubLatestApiUrl, GitHubRepoIdLatestApiUrl])
+        {
+            try
+            {
+                using HttpResponseMessage response = await client.GetAsync(apiUrl, token).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+                    if (PublicDataParsers.TryParseGitHubReleaseVersion(json, out Version? v, out _) && v is not null)
+                    {
+                        return v;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+            }
+        }
+
+        // Follow up to 5 hops on https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest
+        Uri current = new(GitHubLatestRedirectUrl);
+        for (int hop = 0; hop < 5; hop++)
+        {
+            try
+            {
+                using HttpRequestMessage request = new(HttpMethod.Head, current);
+                using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+                if (response.Headers.Location is not { } location)
+                {
+                    break;
+                }
+
+                Uri next = location.IsAbsoluteUri ? location : new(current, location);
+                string path = next.AbsolutePath;
+                int tagIndex = path.IndexOf("/releases/tag/", StringComparison.OrdinalIgnoreCase);
+                if (tagIndex >= 0)
+                {
+                    string tag = path[(tagIndex + "/releases/tag/".Length)..].Trim('/');
+                    if (PublicDataParsers.TryParseVersionFromTag(tag, out Version? v) && v is not null)
+                    {
+                        return v;
+                    }
+                }
+
+                current = next;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+                break;
+            }
+        }
+
+        return null;
+    }
+
+    private static async ValueTask LaunchPortableUpdateAsync()
+    {
+        string? updaterPath = FindPortableUpdaterScript();
+        if (!string.IsNullOrEmpty(updaterPath))
+        {
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c \"\"{updaterPath}\" -Silent\"",
+                WorkingDirectory = Path.GetDirectoryName(updaterPath)!,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+            };
+            Process.Start(startInfo);
+            return;
+        }
+
+        await Launcher.LaunchUriAsync(new Uri(GitHubReleasesUrl));
+    }
+
+    private static string? FindPortableUpdaterScript()
+    {
+        string baseDir = AppContext.BaseDirectory;
+        string[] candidates =
+        [
+            Path.Combine(baseDir, "Update-Portable.cmd"),
+            Path.GetFullPath(Path.Combine(baseDir, "..", "Update-Portable.cmd")),
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..", "Update-Portable.cmd")),
+        ];
+
+        foreach (string path in candidates)
+        {
+            if (File.Exists(path))
+            {
+                return path;
+            }
+        }
+
+        return null;
     }
 }

@@ -154,6 +154,7 @@
     <Compile Include="../Snap.Hutao.Remastered/Service/Metadata/Provider/Proto/BoundedReadStream.cs" Link="Production/Metadata/BoundedReadStream.cs" />
     <Compile Include="../Snap.Hutao.Remastered/Service/Metadata/Provider/Proto/MetadataBundleCodec.cs" Link="Production/Metadata/MetadataBundleCodec.cs" />
     <Compile Include="../Snap.Hutao.Remastered/Service/Metadata/Provider/Proto/GenshinVersionSchedule.cs" Link="Production/Metadata/GenshinVersionSchedule.cs" />
+    <Compile Include="../Snap.Hutao.Remastered/Web/Hutao/PublicData/PublicDataParsers.cs" Link="Production/PublicData/PublicDataParsers.cs" />
   </ItemGroup>
 
   <ItemGroup>

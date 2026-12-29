@@ -125,11 +125,10 @@ public sealed partial class GachaLogHutaoCloudService : IGachaLogHutaoCloudServi
         GachaEventStatistics? raw;
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
-            string? accessToken = await hutaoUserOptions.GetAccessTokenAsync(token).ConfigureAwait(false);
             HomaGachaLogClient homaGachaLogClient = scope.ServiceProvider.GetRequiredService<HomaGachaLogClient>();
-            Response<GachaEventStatistics> response = await homaGachaLogClient.GetGachaEventStatisticsAsync(accessToken, token).ConfigureAwait(false);
+            Response<GachaEventStatistics> response = await homaGachaLogClient.GetGachaEventStatisticsAsync(null, token).ConfigureAwait(false);
 
-            if (!ResponseValidator.TryValidate(response, scope.ServiceProvider, out raw))
+            if (!ResponseValidator.TryValidateWithoutUINotification(response, out raw))
             {
                 return new(false, default!);
             }

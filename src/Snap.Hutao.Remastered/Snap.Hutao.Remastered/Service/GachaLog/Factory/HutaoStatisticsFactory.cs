@@ -30,21 +30,25 @@ public sealed class HutaoStatisticsFactory
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
 
-        // When in new version, due to lack of newer metadata, these can crash
-        avatarEvent = events.Last(g => g.From < now && g.To > now && g.Type is GachaType.ActivityAvatar);
-        avatarEvent2 = events.Last(g => g.From < now && g.To > now && g.Type is GachaType.SpecialActivityAvatar);
-        weaponEvent = events.Last(g => g.From < now && g.To > now && g.Type is GachaType.ActivityWeapon);
-        chronicledEvent = events.LastOrDefault(g => g.From < now && g.To > now && g.Type is GachaType.ActivityCity);
+        // Fall back to the latest known event of each type if local metadata predates current wall-clock time.
+        avatarEvent = events.LastOrDefault(g => g.From < now && g.To > now && g.Type is GachaType.ActivityAvatar)
+            ?? events.Last(g => g.Type is GachaType.ActivityAvatar);
+        avatarEvent2 = events.LastOrDefault(g => g.From < now && g.To > now && g.Type is GachaType.SpecialActivityAvatar)
+            ?? events.Last(g => g.Type is GachaType.SpecialActivityAvatar);
+        weaponEvent = events.LastOrDefault(g => g.From < now && g.To > now && g.Type is GachaType.ActivityWeapon)
+            ?? events.Last(g => g.Type is GachaType.ActivityWeapon);
+        chronicledEvent = events.LastOrDefault(g => g.From < now && g.To > now && g.Type is GachaType.ActivityCity)
+            ?? events.LastOrDefault(g => g.Type is GachaType.ActivityCity);
     }
 
     public HutaoStatistics Create(GachaEventStatistics raw)
     {
         return new()
         {
-            AvatarEvent = CreateWishSummary(avatarEvent, raw.AvatarEvent),
-            AvatarEvent2 = CreateWishSummary(avatarEvent2, raw.AvatarEvent2),
-            WeaponEvent = CreateWishSummary(weaponEvent, raw.WeaponEvent),
-            Chronicled = chronicledEvent is null ? null : CreateWishSummary(chronicledEvent, raw.Chronicled),
+            AvatarEvent = CreateWishSummary(avatarEvent, raw.AvatarEvent ?? []),
+            AvatarEvent2 = CreateWishSummary(avatarEvent2, raw.AvatarEvent2 ?? []),
+            WeaponEvent = CreateWishSummary(weaponEvent, raw.WeaponEvent ?? []),
+            Chronicled = chronicledEvent is null || raw.Chronicled is not { Count: > 0 } ? null : CreateWishSummary(chronicledEvent, raw.Chronicled),
         };
     }
 
@@ -57,12 +61,18 @@ public sealed class HutaoStatisticsFactory
 
         foreach (ItemCount item in items)
         {
-            IStatisticsItemConvertible source = item.Item.StringLength switch
+            IStatisticsItemConvertible? source = item.Item.StringLength switch
             {
-                8U => context.GetAvatar(item.Item),
-                5U => context.GetWeapon(item.Item),
-                _ => throw HutaoException.GachaStatisticsInvalidItemId(item.Item),
+                8U when context.IdAvatarMap.TryGetValue(item.Item, out Model.Metadata.Avatar.Avatar? avatar) => avatar,
+                5U when context.IdWeaponMap.TryGetValue(item.Item, out Model.Metadata.Weapon.Weapon? weapon) => weapon,
+                _ => null,
             };
+
+            if (source is null)
+            {
+                continue;
+            }
+
             StatisticsItem statisticsItem = source.ToStatisticsItem(unchecked((int)item.Count));
 
             // Put UP items to a separate list

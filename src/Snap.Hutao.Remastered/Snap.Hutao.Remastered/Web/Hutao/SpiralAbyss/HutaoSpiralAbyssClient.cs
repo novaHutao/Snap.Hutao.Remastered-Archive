@@ -9,6 +9,7 @@ using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.Avatar;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using Snap.Hutao.Remastered.Web.Hutao.Response;
 using Snap.Hutao.Remastered.Web.Hutao.SpiralAbyss.Post;
 using Snap.Hutao.Remastered.Web.Request.Builder;
@@ -23,6 +24,7 @@ public sealed partial class HutaoSpiralAbyssClient
 {
     private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
     private readonly IHutaoEndpointsFactory hutaoEndpointsFactory;
+    private readonly PublicSpiralAbyssProvider publicSpiralAbyssProvider;
     private readonly IServiceProvider serviceProvider;
     private readonly HttpClient httpClient;
 
@@ -57,93 +59,58 @@ public sealed partial class HutaoSpiralAbyssClient
 
     public async ValueTask<HutaoResponse<Overview>> GetOverviewAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsOverview(last))
-            .Get();
-
-        HutaoResponse<Overview>? resp = await builder
-            .SendAsync<HutaoResponse<Overview>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        Overview? data = await publicSpiralAbyssProvider.GetOverviewAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<Overview>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<AvatarAppearanceRank>>> GetAvatarAttendanceRatesAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsAvatarAttendanceRate(last))
-            .Get();
-
-        HutaoResponse<List<AvatarAppearanceRank>>? resp = await builder
-            .SendAsync<HutaoResponse<List<AvatarAppearanceRank>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<AvatarAppearanceRank>? data = await publicSpiralAbyssProvider.GetAvatarAppearanceRanksAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<AvatarAppearanceRank>>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<AvatarUsageRank>>> GetAvatarUtilizationRatesAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsAvatarUtilizationRate(last))
-            .Get();
-
-        HutaoResponse<List<AvatarUsageRank>>? resp = await builder
-            .SendAsync<HutaoResponse<List<AvatarUsageRank>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<AvatarUsageRank>? data = await publicSpiralAbyssProvider.GetAvatarUsageRanksAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<AvatarUsageRank>>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<AvatarCollocation>>> GetAvatarCollocationsAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsAvatarAvatarCollocation(last))
-            .Get();
-
-        HutaoResponse<List<AvatarCollocation>>? resp = await builder
-            .SendAsync<HutaoResponse<List<AvatarCollocation>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<AvatarCollocation>? data = await publicSpiralAbyssProvider.GetAvatarCollocationsAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<AvatarCollocation>>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<WeaponCollocation>>> GetWeaponCollocationsAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsWeaponWeaponCollocation(last))
-            .Get();
-
-        HutaoResponse<List<WeaponCollocation>>? resp = await builder
-            .SendAsync<HutaoResponse<List<WeaponCollocation>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<WeaponCollocation>? data = await publicSpiralAbyssProvider.GetWeaponCollocationsAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<WeaponCollocation>>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<AvatarConstellationInfo>>> GetAvatarHoldingRatesAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsAvatarHoldingRate(last))
-            .Get();
-
-        HutaoResponse<List<AvatarConstellationInfo>>? resp = await builder
-            .SendAsync<HutaoResponse<List<AvatarConstellationInfo>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<AvatarConstellationInfo>? data = await publicSpiralAbyssProvider.GetAvatarHoldingRatesAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<AvatarConstellationInfo>>>(null);
     }
 
     public async ValueTask<HutaoResponse<List<TeamAppearance>>> GetTeamCombinationsAsync(bool last = false, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().StatisticsTeamCombination(last))
-            .Get();
-
-        HutaoResponse<List<TeamAppearance>>? resp = await builder
-            .SendAsync<HutaoResponse<List<TeamAppearance>>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        List<TeamAppearance>? data = await publicSpiralAbyssProvider.GetTeamCombinationsAsync(last, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<List<TeamAppearance>>>(null);
     }
 
     public async ValueTask<SimpleRecord?> GetPlayerRecordAsync(UserAndUid userAndUid, CancellationToken token = default)

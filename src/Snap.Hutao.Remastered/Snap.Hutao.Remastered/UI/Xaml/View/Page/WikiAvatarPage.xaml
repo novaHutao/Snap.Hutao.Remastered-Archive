@@ -887,7 +887,7 @@
                                                                     <shuxci:CachedImage
                                                                         Grid.RowSpan="2"
                                                                         Grid.Column="0"
-                                                                        Source="https://api.snaphutaorp.org/static/raw/AvatarIconCircle/UI_AvatarIcon_71045_Circle.png"
+                                                                        Source="https://htserver.wdg12.work/static/raw/AvatarIconCircle/UI_AvatarIcon_71045_Circle.png"
                                                                         Stretch="Uniform"/>
                                                                 </Grid>
                                                             </Grid>

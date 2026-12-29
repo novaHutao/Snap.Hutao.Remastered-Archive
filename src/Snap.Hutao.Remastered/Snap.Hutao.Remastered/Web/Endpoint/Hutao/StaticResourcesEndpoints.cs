@@ -12,7 +12,7 @@ namespace Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 /// </remarks>
 public static class StaticResourcesEndpoints
 {
-    public static string Root { get => ServerDomainService.Current.GetApiRoot(); }
+    public static string Root { get => ServerDomainService.Current.GetRootDomain(); }
 
     public static Uri UIIconNone { get => StaticRaw("Bg", "UI_Icon_None.png").ToUri(); }
 

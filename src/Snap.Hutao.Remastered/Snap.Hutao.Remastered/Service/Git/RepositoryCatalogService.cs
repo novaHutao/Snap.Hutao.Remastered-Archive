@@ -69,9 +69,42 @@ public sealed partial class RepositoryCatalogService : ObservableObject, IDispos
             }
 
             await SetConnectionStateAsync(usingFallback, linked.Token).ConfigureAwait(false);
-            return [.. repositories.Where(repository => string.Equals(repository.Name, name, StringComparison.Ordinal))];
+            ImmutableArray<GitRepository> matched = FilterByName(repositories, name);
+            if (matched.IsDefaultOrEmpty)
+            {
+                matched = FilterByName(BuiltInRepositoryCatalog.Create(), name);
+            }
+
+            return matched;
         }
         finally { requestGate.Release(); }
+    }
+
+    private static ImmutableArray<GitRepository> FilterByName(ImmutableArray<GitRepository> source, string name)
+    {
+        if (source.IsDefaultOrEmpty)
+        {
+            return [];
+        }
+
+        string repoSuffix = $"/{name}.git";
+        string webSuffix = $"/{name}";
+        List<GitRepository> matched = [];
+        HashSet<string> seenUrls = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (GitRepository repository in source)
+        {
+            string url = repository.HttpsUrl?.OriginalString ?? string.Empty;
+            bool nameMatch = string.Equals(repository.Name, name, StringComparison.OrdinalIgnoreCase);
+            bool urlMatch = url.EndsWith(repoSuffix, StringComparison.OrdinalIgnoreCase)
+                || url.EndsWith(webSuffix, StringComparison.OrdinalIgnoreCase);
+            if ((nameMatch || urlMatch) && !string.IsNullOrEmpty(url) && seenUrls.Add(url))
+            {
+                matched.Add(repository);
+            }
+        }
+
+        return [.. matched];
     }
 
     [Command("ReconnectCommand")]

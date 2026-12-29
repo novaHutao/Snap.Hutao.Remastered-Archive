@@ -3,6 +3,7 @@
 
 using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
+using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using Snap.Hutao.Remastered.Web.Hutao.Response;
 using Snap.Hutao.Remastered.Web.Request.Builder;
 using Snap.Hutao.Remastered.Web.Request.Builder.Abstraction;
@@ -16,6 +17,7 @@ public sealed partial class HomaGachaLogClient
 {
     private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
     private readonly IHutaoEndpointsFactory hutaoEndpointsFactory;
+    private readonly PublicGachaStatisticsProvider publicGachaStatisticsProvider;
     private readonly HttpClient httpClient;
 
     [GeneratedConstructor]
@@ -23,30 +25,18 @@ public sealed partial class HomaGachaLogClient
 
     public async ValueTask<HutaoResponse<GachaEventStatistics>> GetGachaEventStatisticsAsync(string? accessToken, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().GachaLogStatisticsCurrentEvents())
-            .SetAccessToken(accessToken)
-            .Get();
-
-        HutaoResponse<GachaEventStatistics>? resp = await builder
-            .SendAsync<HutaoResponse<GachaEventStatistics>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        GachaEventStatistics? data = await publicGachaStatisticsProvider.GetCurrentEventStatisticsAsync(token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<GachaEventStatistics>>(null);
     }
 
     public async ValueTask<HutaoResponse<GachaDistribution>> GetGachaDistributionAsync(string? accessToken, GachaDistributionType distributionType, CancellationToken token = default)
     {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().GachaLogStatisticsDistribution(distributionType))
-            .SetAccessToken(accessToken)
-            .Get();
-
-        HutaoResponse<GachaDistribution>? resp = await builder
-            .SendAsync<HutaoResponse<GachaDistribution>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
+        GachaDistribution? data = await publicGachaStatisticsProvider.GetGachaDistributionAsync(distributionType, token).ConfigureAwait(false);
+        return data is not null
+            ? new(0, "OK", data, null)
+            : Web.Response.Response.DefaultIfNull<HutaoResponse<GachaDistribution>>(null);
     }
 
     public async ValueTask<HutaoResponse<ImmutableArray<GachaEntry>>> GetGachaEntriesAsync(string? accessToken, CancellationToken token = default)

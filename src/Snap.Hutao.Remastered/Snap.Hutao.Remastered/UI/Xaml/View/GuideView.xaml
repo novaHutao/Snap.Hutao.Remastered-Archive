@@ -281,7 +281,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/tos.html">
+                                        <Hyperlink NavigateUri="https://github.com/wangdage12/Snap.Hutao.Docs/blob/main/docs/zh/statements/tos.md">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementTermOfService}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -296,7 +296,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/privacy-notice.html">
+                                        <Hyperlink NavigateUri="https://github.com/wangdage12/Snap.Hutao.Docs/blob/main/docs/zh/statements/privacy-notice.md">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementPrivacyPolicy}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -311,7 +311,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/bug-report.html">
+                                        <Hyperlink NavigateUri="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/issues/new/choose">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIssueReport}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -326,7 +326,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE">
+                                        <Hyperlink NavigateUri="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/blob/main/LICENSE">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementOpenSourceLicense}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -352,7 +352,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/tos.html">
+                                        <Hyperlink NavigateUri="https://github.com/wangdage12/Snap.Hutao.Docs/blob/main/docs/zh/statements/tos.md">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementTermOfService}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -366,7 +366,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/privacy-notice.html">
+                                        <Hyperlink NavigateUri="https://github.com/wangdage12/Snap.Hutao.Docs/blob/main/docs/zh/statements/privacy-notice.md">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementPrivacyPolicy}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -380,7 +380,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://snaphutaorp.org/statements/bug-report.html">
+                                        <Hyperlink NavigateUri="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/issues/new/choose">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIssueReport}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>
@@ -394,7 +394,7 @@
                                 <TextBlock>
                                     <TextBlock.Inlines>
                                         <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementIHaveReadText}"/>
-                                        <Hyperlink NavigateUri="https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered/blob/main/LICENSE">
+                                        <Hyperlink NavigateUri="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/blob/main/LICENSE">
                                             <Run Text="{shuxm:ResourceString Name=ViewGuideStepAgreementOpenSourceLicense}"/>
                                         </Hyperlink>
                                     </TextBlock.Inlines>

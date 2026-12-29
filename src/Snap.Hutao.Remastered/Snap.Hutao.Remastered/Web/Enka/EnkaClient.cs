@@ -32,8 +32,7 @@ public sealed partial class EnkaClient
 
     public ValueTask<EnkaResponse?> GetForwardPlayerInfoAsync(in PlayerUid playerUid, CancellationToken token = default)
     {
-        string url = hutaoEndpointsFactory.Create().EnkaPlayerInfo(playerUid);
-        return TryGetEnkaResponseAsync(url, true, token);
+        return GetPlayerInfoAsync(playerUid, token);
     }
 
     public ValueTask<EnkaResponse?> GetPlayerInfoAsync(in PlayerUid playerUid, CancellationToken token = default)
@@ -43,8 +42,7 @@ public sealed partial class EnkaClient
 
     public ValueTask<EnkaResponse?> GetForwardDataAsync(in PlayerUid playerUid, CancellationToken token = default)
     {
-        string url = hutaoEndpointsFactory.Create().Enka(playerUid);
-        return TryGetEnkaResponseAsync(url, true, token);
+        return GetDataAsync(playerUid, token);
     }
 
     public ValueTask<EnkaResponse?> GetDataAsync(in PlayerUid playerUid, CancellationToken token = default)
