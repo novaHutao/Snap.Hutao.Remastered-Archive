@@ -1,0 +1,16 @@
+{
+  "primary": {
+    "id": 900010301,
+    "unixTime": 1798691400,
+    "title": "Snap.Hutao.Remastered-Archive 维护说明",
+    "content": "本版本为 Snap.Hutao.Remastered-Archive 独立维护版本，原神 7.3 期间可常规使用现有功能，后续版本将持续维护帧率解锁与公开统计能力。如需体验 Material Design 3 重制版（1.0.0），可点击下方链接前往 GitHub Releases 页面下载。",
+    "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
+  },
+  "md3": {
+    "id": 900010302,
+    "unixTime": 1798691400,
+    "title": "Snap.Hutao.Remastered-Archive Material Design 3 说明",
+    "content": "本版本为 Snap.Hutao.Remastered-Archive 的 Material Design 3 重制版，原神 7.3 期间可常规使用现有功能，后续版本将持续维护帧率解锁与公开统计能力。如需使用经典原版（0.1.3）或查看历史版本，可点击下方链接前往 GitHub Releases 页面下载。",
+    "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
+  }
+}
