@@ -11,23 +11,23 @@
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <StaticResource x:Key="SegmentedBackground" ResourceKey="ControlAltFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="ControlStrokeColorDefaultBrush"/>
+            <StaticResource x:Key="SegmentedBackground" ResourceKey="M3SurfaceContainerLowBrush"/>
+            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="M3OutlineVariantBrush"/>
             <Thickness x:Key="SegmentedBorderThickness">1</Thickness>
 
             <StaticResource x:Key="SegmentedItemBackground" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="ControlFillColorDefaultBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="M3StateLayerHoverBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="M3SecondaryContainerBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="M3StateLayerPressedBrush"/>
             <StaticResource x:Key="SegmentedItemBackgroundDisabled" ResourceKey="ControlFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="SubtleFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlElevationBorderBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlAltFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="TextFillColorPrimaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="TextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="M3OnSurfaceVariantBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="M3OnSurfaceBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="M3OnSecondaryContainerBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedPillBackground" ResourceKey="AccentFillColorDefaultBrush"/>
@@ -66,23 +66,23 @@
             <StaticResource x:Key="ButtonItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <StaticResource x:Key="SegmentedBackground" ResourceKey="ControlAltFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="ControlStrokeColorDefaultBrush"/>
+            <StaticResource x:Key="SegmentedBackground" ResourceKey="M3SurfaceContainerLowBrush"/>
+            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="M3OutlineVariantBrush"/>
             <Thickness x:Key="SegmentedBorderThickness">1</Thickness>
 
             <StaticResource x:Key="SegmentedItemBackground" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="ControlFillColorDefaultBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="M3StateLayerHoverBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="M3SecondaryContainerBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="M3StateLayerPressedBrush"/>
             <StaticResource x:Key="SegmentedItemBackgroundDisabled" ResourceKey="ControlFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="SubtleFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlElevationBorderBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="SubtleFillColorTertiaryBrush"/>
-            <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlAltFillColorSecondaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="TextFillColorPrimaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="TextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlFillColorTransparentBrush"/>
+            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="M3OnSurfaceVariantBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="M3OnSurfaceBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="M3OnSecondaryContainerBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedPillBackground" ResourceKey="AccentFillColorDefaultBrush"/>
@@ -184,7 +184,7 @@
 
     <Style x:Key="DefaultSegmentedStyle" TargetType="cwc:Segmented">
         <Style.Setters>
-            <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+            <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="Background" Value="{ThemeResource SegmentedBackground}"/>
             <Setter Property="BorderBrush" Value="{ThemeResource SegmentedBorderBrush}"/>
             <Setter Property="BorderThickness" Value="{ThemeResource SegmentedBorderThickness}"/>
@@ -279,7 +279,7 @@
 
     <Style x:Key="DefaultSegmentedItemStyle" TargetType="cwc:SegmentedItem">
         <Style.Setters>
-            <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+            <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}"/>
             <Setter Property="Background" Value="{ThemeResource SegmentedItemBackground}"/>

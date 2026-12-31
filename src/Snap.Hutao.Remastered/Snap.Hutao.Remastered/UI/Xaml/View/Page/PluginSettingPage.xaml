@@ -10,10 +10,8 @@
     xmlns:shux="using:Snap.Hutao.Remastered.UI.Xaml"
     xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior"
     xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvp="using:Snap.Hutao.Remastered.ViewModel.Plugin"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvp:PluginSettingViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -50,20 +48,19 @@
                             Padding="16"
                             Orientation="Horizontal"
                             Spacing="12">
-                            <wl:LiquidGlassButton
-                                shuxcth:ControlMaterialState.IsManaged="True"
+                            <Button
                                 Command="{x:Bind DataContext.GoBackCommand, Mode=OneWay}"
                                 Content="{shuxm:ResourceString Name=ViewPagePluginSettingBackButton}"
                                 Style="{StaticResource DefaultButtonStyle}">
-                                <wl:LiquidGlassButton.ContentTemplate>
+                                <Button.ContentTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE72B;"/>
                                             <TextBlock Text="{shuxm:ResourceString Name=ViewPagePluginSettingBackButton}"/>
                                         </StackPanel>
                                     </DataTemplate>
-                                </wl:LiquidGlassButton.ContentTemplate>
-                            </wl:LiquidGlassButton>
+                                </Button.ContentTemplate>
+                            </Button>
 
                             <TextBlock
                                 VerticalAlignment="Center"
@@ -144,8 +141,7 @@
 
                                                         <StackPanel Grid.Column="0">
                                                             <!--  字符串类型  -->
-                                                            <wl:LiquidGlassTextBox
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
+                                                            <TextBox
                                                                 PlaceholderText="{shuxm:ResourceString Name=ViewPagePluginSettingStringPlaceholder}"
                                                                 Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                 Visibility="{x:Bind TextVisibility}"/>
@@ -158,8 +154,7 @@
                                                                 Value="{x:Bind Number, Mode=TwoWay}"/>
 
                                                             <!--  布尔类型  -->
-                                                            <wl:LiquidGlassToggleSwitch
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
+                                                            <ToggleSwitch
                                                                 IsOn="{x:Bind Flag, Mode=TwoWay}"
                                                                 OffContent="{shuxm:ResourceString Name=ViewPagePluginSettingToggleOff}"
                                                                 OnContent="{shuxm:ResourceString Name=ViewPagePluginSettingToggleOn}"
@@ -172,14 +167,12 @@
                                                             Margin="12,0,0,0"
                                                             Orientation="Horizontal"
                                                             Spacing="8">
-                                                            <wl:LiquidGlassButton
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
+                                                            <Button
                                                                 Command="{x:Bind SaveCommand}"
                                                                 Content="{shuxm:ResourceString Name=ViewPagePluginSettingSaveButton}"
                                                                 Style="{StaticResource AccentButtonStyle}"/>
 
-                                                            <wl:LiquidGlassButton
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
+                                                            <Button
                                                                 Command="{x:Bind ResetCommand}"
                                                                 Content="{shuxm:ResourceString Name=ViewPagePluginSettingResetButton}"
                                                                 Style="{StaticResource DefaultButtonStyle}"/>

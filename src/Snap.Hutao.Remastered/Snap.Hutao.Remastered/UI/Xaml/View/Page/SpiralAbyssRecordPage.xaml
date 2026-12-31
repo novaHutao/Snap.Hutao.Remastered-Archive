@@ -17,7 +17,6 @@
     xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
     xmlns:shuxcp="using:Snap.Hutao.Remastered.UI.Xaml.Control.Panel"
     xmlns:shuxct="using:Snap.Hutao.Remastered.UI.Xaml.Control.TextBlock"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvcom="using:Snap.Hutao.Remastered.ViewModel.Complex"
     xmlns:shvs="using:Snap.Hutao.Remastered.ViewModel.SpiralAbyss"
@@ -334,7 +333,7 @@
             </Pivot.RightHeader>
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewSpiralAbyssDetail}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <SplitView
                             DisplayMode="Inline"
@@ -343,9 +342,7 @@
                             PaneBackground="Transparent">
                             <SplitView.Pane>
                                 <ListView
-                                    Padding="{ThemeResource ListViewInSplitPanePadding}"
-                                    shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                                    shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    Padding="{ThemeResource ListViewInSplitPanePadding}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     ItemTemplate="{StaticResource SpiralAbyssListTemplate}"
                                     ItemsSource="{x:Bind DataContext.SpiralAbyssEntries, Mode=OneWay}"
                                     SelectedItem="{x:Bind DataContext.SpiralAbyssEntries.CurrentItem, Mode=TwoWay}"/>
@@ -682,7 +679,7 @@
                             </CommandBar>
                         </Pivot.RightHeader>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarUsageRank}">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="auto"/>
@@ -716,7 +713,7 @@
                             </Border>
                         </PivotItem>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarAppearanceRank}">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="auto"/>
@@ -750,7 +747,7 @@
                             </Border>
                         </PivotItem>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewTeamAppearance}">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="auto"/>
@@ -830,7 +827,7 @@
                             </Border>
                         </PivotItem>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarConstellation}">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="auto"/>
@@ -970,7 +967,7 @@
                         </PivotItem>
                     </Pivot>
                     <shuxc:Loading
-                        Margin="16"
+                        Margin="20"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         IsLoading="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Overview, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>

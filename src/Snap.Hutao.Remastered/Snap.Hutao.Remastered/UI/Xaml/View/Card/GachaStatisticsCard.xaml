@@ -31,9 +31,9 @@
     <shuxcth:MaterialCardButton.Resources>
         <DataTemplate x:Key="GachaStatisticsTemplate" x:DataType="shvg:GachaStatisticsSlim">
             <Grid
-                Padding="12"
-                ColumnSpacing="6"
-                RowSpacing="6">
+                Padding="16"
+                ColumnSpacing="8"
+                RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition/>

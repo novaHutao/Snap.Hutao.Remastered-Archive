@@ -64,7 +64,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : global::Microsoft.X
 
     protected override void OnAssociatedObjectLoaded()
     {
-        AssociatedObject.IsPaneOpen = LocalSetting.Get(SettingKeys.IsNavPaneOpen, true);
+        AssociatedObject.IsPaneOpen = LocalSetting.Get(SettingKeys.IsNavPaneOpen, false);
 
         if (AssociatedObject.XamlRoot.XamlContext()?.ServiceProvider is { } serviceProvider)
         {

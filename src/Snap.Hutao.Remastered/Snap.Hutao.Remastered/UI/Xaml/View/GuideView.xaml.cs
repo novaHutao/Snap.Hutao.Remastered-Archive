@@ -23,10 +23,10 @@ public sealed partial class GuideView : UserControl
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Controls.ComboBox))]
-    private void OnControlMaterialSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OnM3ColorSeedSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ComboBox selector && DataContext is GuideViewModel viewModel)
-            viewModel.SelectControlMaterial(selector.SelectedIndex);
+            viewModel.SelectM3ColorSeed(selector.SelectedIndex);
     }
 
     public new GuideViewModel DataContext { get => Unsafe.As<GuideViewModel>(base.DataContext); set => base.DataContext = value; }

@@ -126,40 +126,51 @@ public sealed partial class BackgroundImageService : IBackgroundImageService
         {
             case BackgroundImageType.LocalFolder:
                 {
-                    string backgroundFolder = string.IsNullOrEmpty(appOptions.BackgroundImagePath.Value)
+                    string customPath = string.IsNullOrEmpty(appOptions.BackgroundImagePath.Value)
                         ? HutaoRuntime.GetDataBackgroundDirectory()
                         : appOptions.BackgroundImagePath.Value;
 
-                    // Invalidate cache if folder changed
-                    if (!string.Equals(backgroundFolder, currentBackgroundFolder, StringComparison.Ordinal))
+                    // Invalidate cache if custom file or folder changed
+                    if (!string.Equals(customPath, currentBackgroundFolder, StringComparison.Ordinal))
                     {
                         availableBackgroundPathSet = null;
-                        currentBackgroundFolder = backgroundFolder;
+                        currentBackgroundFolder = customPath;
                     }
 
-                    if (availableBackgroundPathSet is not { Count: > 0 })
+                    if (File.Exists(customPath) && AllowedFormats.Contains(Path.GetExtension(customPath)))
                     {
-                        IEnumerable<string> imageFiles = Directory
-                            .EnumerateFiles(backgroundFolder, "*", SearchOption.AllDirectories)
-                            .Where(path => AllowedFormats.Contains(Path.GetExtension(path)));
-
-                        IEnumerable<string> shortcutTargets = Directory
-                            .EnumerateFiles(backgroundFolder, "*.lnk", SearchOption.AllDirectories)
-                            .Select(FileSystem.ResolveLink)
-                            .Where(target => target is not null)
-                            .SelectMany(target =>
-                                Directory.Exists(target!)
-                                    ? Directory.EnumerateFiles(target!, "*", SearchOption.TopDirectoryOnly)
-                                        .Where(p => AllowedFormats.Contains(Path.GetExtension(p)))
-                                    : AllowedFormats.Contains(Path.GetExtension(target!)) ? (string[])[target!] : []);
-
-                        availableBackgroundPathSet = [.. imageFiles.Concat(shortcutTargets)];
-
-                        // Why > 1: If only one file in the folder, don't change background
-                        if (previous is not null && availableBackgroundPathSet.Count > 1)
+                        availableBackgroundPathSet = [customPath];
+                    }
+                    else if (Directory.Exists(customPath))
+                    {
+                        if (availableBackgroundPathSet is not { Count: > 0 })
                         {
-                            availableBackgroundPathSet.Remove(previous.Path);
+                            IEnumerable<string> imageFiles = Directory
+                                .EnumerateFiles(customPath, "*", SearchOption.AllDirectories)
+                                .Where(path => AllowedFormats.Contains(Path.GetExtension(path)));
+
+                            IEnumerable<string> shortcutTargets = Directory
+                                .EnumerateFiles(customPath, "*.lnk", SearchOption.AllDirectories)
+                                .Select(FileSystem.ResolveLink)
+                                .Where(target => target is not null)
+                                .SelectMany(target =>
+                                    Directory.Exists(target!)
+                                        ? Directory.EnumerateFiles(target!, "*", SearchOption.TopDirectoryOnly)
+                                            .Where(p => AllowedFormats.Contains(Path.GetExtension(p)))
+                                        : AllowedFormats.Contains(Path.GetExtension(target!)) ? (string[])[target!] : []);
+
+                            availableBackgroundPathSet = [.. imageFiles.Concat(shortcutTargets)];
+
+                            // Why > 1: If only one file in the folder, don't change background
+                            if (previous is not null && availableBackgroundPathSet.Count > 1)
+                            {
+                                availableBackgroundPathSet.Remove(previous.Path);
+                            }
                         }
+                    }
+                    else
+                    {
+                        availableBackgroundPathSet = [];
                     }
 
                     await taskContext.SwitchToMainThreadAsync();

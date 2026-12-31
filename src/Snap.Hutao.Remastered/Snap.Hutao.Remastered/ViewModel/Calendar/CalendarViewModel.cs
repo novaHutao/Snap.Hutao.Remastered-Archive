@@ -72,13 +72,13 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
         IsInitialized = true;
     }
 
-    private static CalendarDay CreateCalendarDay(
+    private CalendarDay CreateCalendarDay(
         DateTimeOffset date,
         CalendarMetadataContext2 context2,
         ILookup<MonthAndDay, Item> supplementalBirthdays,
         ImmutableArray<CalendarMaterial> materials)
     {
-        DateTimeFormatInfo formatInfo = CultureInfo.CurrentCulture.DateTimeFormat;
+        DateTimeFormatInfo formatInfo = cultureOptions.CurrentCulture.Value.DateTimeFormat;
         MonthAndDay key = new((uint)date.Month, (uint)date.Day);
         List<Item> birthdayItems = [.. context2.AvatarBirthdays[key].Select(a => a.ToItem<Item>())];
         foreach (Item supplemental in supplementalBirthdays[key])
@@ -243,27 +243,42 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
         try
         {
             HashSet<uint> existingIds = [.. metadataContext.Avatars.Select(static a => a.Id.Value)];
-            IReadOnlyList<PublicDataParsers.ParsedYattaAvatar> yattaAvatars = await publicHomeDataProvider
-                .GetYattaAvatarsAsync(cultureOptions.LocaleName)
+            HashSet<string> existingNames = new(
+                metadataContext.Avatars.Select(static a => PublicDataParsers.NormalizeName(a.Name)).Where(static n => !string.IsNullOrEmpty(n)),
+                StringComparer.OrdinalIgnoreCase);
+
+            IReadOnlyList<PublicHomeDataProvider.PublicBirthdayEntry> publicBirthdays = await publicHomeDataProvider
+                .GetPublicBirthdaysAsync(cultureOptions.LocaleName)
                 .ConfigureAwait(false);
 
             List<(MonthAndDay Key, Item Item)> extras = [];
-            foreach (PublicDataParsers.ParsedYattaAvatar avatar in yattaAvatars)
+            foreach (PublicHomeDataProvider.PublicBirthdayEntry avatar in publicBirthdays)
             {
-                if (avatar.BirthMonth is < 1 or > 12 || avatar.BirthDay is < 1 or > 31 || !existingIds.Add(avatar.Id))
+                if (avatar.BirthMonth is < 1 or > 12 || avatar.BirthDay is < 1 or > 31)
                 {
                     continue;
                 }
 
-                Uri iconUri = !string.IsNullOrWhiteSpace(avatar.Icon)
-                    ? new($"https://gi.yatta.moe/assets/UI/{avatar.Icon}.png")
+                if (avatar.Id is { } id && !existingIds.Add(id))
+                {
+                    continue;
+                }
+
+                string norm = PublicDataParsers.NormalizeName(avatar.Name);
+                if (string.IsNullOrEmpty(norm) || !existingNames.Add(norm))
+                {
+                    continue;
+                }
+
+                Uri iconUri = Uri.TryCreate(avatar.IconUrl, UriKind.Absolute, out Uri? parsedIcon)
+                    ? parsedIcon
                     : StaticResourcesEndpoints.UIIconNone;
 
                 extras.Add((
                     new MonthAndDay((uint)avatar.BirthMonth, (uint)avatar.BirthDay),
                     new Item
                     {
-                        Id = avatar.Id,
+                        Id = avatar.Id ?? 0U,
                         Name = avatar.Name,
                         Icon = iconUri,
                         Quality = avatar.Rank >= 5 ? QualityType.QUALITY_ORANGE : QualityType.QUALITY_PURPLE,

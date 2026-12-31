@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
     private readonly App app;
     private readonly AppOptions appOptions;
     private readonly IBackgroundMediaPlayerService backgroundMediaPlayerService;
-    private bool materialApplied;
+    private bool themeApplied;
 
     public static MainWindow Instance { get; private set; } = null!;
 
@@ -64,16 +64,16 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        if (materialApplied)
+        if (themeApplied)
         {
             return;
         }
 
-        materialApplied = true;
-        Control.Theme.MaterialTheme.Apply(appOptions.ControlMaterial.Value);
+        themeApplied = true;
+        Control.Theme.Material3.M3ThemeManager.Initialize(appOptions);
     }
 
-    public SizeInt32 InitSize { get => ScaledSizeInt32.CreateForWindow(1200, 741, this); }
+    public SizeInt32 InitSize { get => ScaledSizeInt32.CreateForWindow(1240, 780, this); }
 
     public FrameworkElement TitleBarCaptionAccess { get => MainView.TitleBar; }
 

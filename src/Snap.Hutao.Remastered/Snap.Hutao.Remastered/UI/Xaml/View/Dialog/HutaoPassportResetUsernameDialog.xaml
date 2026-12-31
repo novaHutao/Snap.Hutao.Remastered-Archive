@@ -7,9 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mxi="using:Microsoft.Xaml.Interactivity"
     xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Title="{shuxm:ResourceString Name=ViewDialogHutaoPassportResetUserNameTitle}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
     DefaultButton="Primary"
@@ -18,9 +16,8 @@
     mc:Ignorable="d">
 
     <StackPanel Margin="0,8,0,0" Spacing="16">
-        <wl:LiquidGlassTextBox
+        <TextBox
             x:Name="UserNameTextBox"
-            shuxcth:ControlMaterialState.IsManaged="True"
             InputScope="EmailSmtpAddress"
             IsSpellCheckEnabled="False"
             PlaceholderText="{shuxm:ResourceString Name=ViewPageHutaoPassportUserNameHint}"
@@ -28,27 +25,24 @@
             <mxi:Interaction.Behaviors>
                 <shuxb:EmailInlineCompletionBehavior/>
             </mxi:Interaction.Behaviors>
-        </wl:LiquidGlassTextBox>
+        </TextBox>
         <Grid ColumnSpacing="16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
                 <ColumnDefinition Width="auto"/>
             </Grid.ColumnDefinitions>
-            <wl:LiquidGlassTextBox
+            <TextBox
                 Grid.Column="0"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 PlaceholderText="{shuxm:ResourceString Name=ViewPageHutaoPassportVerifyCodeHint}"
                 Text="{x:Bind VerifyCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-            <wl:LiquidGlassButton
+            <Button
                 Grid.Column="1"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 VerticalAlignment="Stretch"
                 Command="{x:Bind VerifyOldCommand}"
                 Content="{shuxm:ResourceString Name=ViewPageHutaoPassportVerifyCodeAction}"/>
         </Grid>
         <StackPanel Spacing="16" Visibility="{x:Bind VerifyCode, Converter={StaticResource EmptyStringToVisibilityConverter}, Mode=OneWay}">
-            <wl:LiquidGlassTextBox
-                shuxcth:ControlMaterialState.IsManaged="True"
+            <TextBox
                 InputScope="EmailSmtpAddress"
                 IsEnabled="{x:Bind VerifyCode, Converter={StaticResource EmptyStringToBoolConverter}, Mode=OneWay}"
                 IsSpellCheckEnabled="False"
@@ -57,21 +51,19 @@
                 <mxi:Interaction.Behaviors>
                     <shuxb:EmailInlineCompletionBehavior/>
                 </mxi:Interaction.Behaviors>
-            </wl:LiquidGlassTextBox>
+            </TextBox>
             <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
                     <ColumnDefinition Width="auto"/>
                 </Grid.ColumnDefinitions>
-                <wl:LiquidGlassTextBox
+                <TextBox
                     Grid.Column="0"
-                    shuxcth:ControlMaterialState.IsManaged="True"
                     IsEnabled="{x:Bind VerifyCode, Converter={StaticResource EmptyStringToBoolConverter}, Mode=OneWay}"
                     PlaceholderText="{shuxm:ResourceString Name=ViewPageHutaoPassportVerifyCodeHint}"
                     Text="{x:Bind NewVerifyCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                <wl:LiquidGlassButton
+                <Button
                     Grid.Column="1"
-                    shuxcth:ControlMaterialState.IsManaged="True"
                     VerticalAlignment="Stretch"
                     Command="{x:Bind VerifyNewCommand}"
                     Content="{shuxm:ResourceString Name=ViewPageHutaoPassportVerifyCodeAction}"

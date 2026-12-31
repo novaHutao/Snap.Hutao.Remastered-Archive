@@ -10,7 +10,6 @@ using Snap.Hutao.Remastered.UI.Xaml.Control;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
 using Snap.Hutao.Remastered.ViewModel.Game;
 using System.Runtime.CompilerServices;
-using WinUI.LiquidGlass;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.View.Page;
 
@@ -96,7 +95,7 @@ public sealed partial class LaunchGamePage : ScopedPage
             return;
         }
 
-        if (sender is not LiquidGlassToggleSwitch { IsOn: true } toggleSwitch)
+        if (sender is not ToggleSwitch { IsOn: true } toggleSwitch)
         {
             return;
         }
@@ -155,7 +154,7 @@ public sealed partial class LaunchGamePage : ScopedPage
             return;
         }
 
-        if (sender is not LiquidGlassToggleSwitch { IsOn: false } toggleSwitch)
+        if (sender is not ToggleSwitch { IsOn: false } toggleSwitch)
         {
             return;
         }

@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.UI.Xaml.Control;
-using WinUI.LiquidGlass;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
 
@@ -32,14 +31,6 @@ public sealed partial class HutaoPassportLoginDialog : ContentDialog
 
     private void OnPasswordRevealChanged(object sender, RoutedEventArgs args)
     {
-        PasswordRevealHelper.Apply(PasswordRevealToggle, PasswordRevealIcon, NativePasswordBox, GlassPasswordBox);
-    }
-
-    private void OnGlassPasswordBoxLoaded(object sender, RoutedEventArgs args)
-    {
-        if (sender is LiquidGlassPasswordBox glassPasswordBox)
-        {
-            PasswordRevealHelper.Apply(glassPasswordBox, PasswordRevealToggle.IsChecked is true);
-        }
+        PasswordRevealHelper.Apply(PasswordRevealToggle, PasswordRevealIcon, NativePasswordBox);
     }
 }

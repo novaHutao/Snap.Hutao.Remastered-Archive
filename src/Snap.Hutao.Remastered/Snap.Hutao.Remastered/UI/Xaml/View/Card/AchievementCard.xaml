@@ -44,7 +44,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="AchievementArchiveTemplate" x:DataType="shva:AchievementStatistics">
-            <Grid Margin="12" RowSpacing="6">
+            <Grid Margin="16" RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition/>

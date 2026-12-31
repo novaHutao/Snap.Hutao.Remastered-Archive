@@ -16,7 +16,6 @@
     xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
     xmlns:shuxcp="using:Snap.Hutao.Remastered.UI.Xaml.Control.Panel"
     xmlns:shuxct="using:Snap.Hutao.Remastered.UI.Xaml.Control.TextBlock"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvcom="using:Snap.Hutao.Remastered.ViewModel.Complex"
@@ -294,7 +293,7 @@
             </Pivot.RightHeader>
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewSpiralAbyssDetail}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <SplitView
                             DisplayMode="Inline"
@@ -303,9 +302,7 @@
                             PaneBackground="Transparent">
                             <SplitView.Pane>
                                 <ListView
-                                    Padding="{ThemeResource ListViewInSplitPanePadding}"
-                                    shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoCardBrush}"
-                                    shuxcth:MaterialBackground.NativeBrush="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    Padding="{ThemeResource ListViewInSplitPanePadding}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     ItemTemplate="{StaticResource RoleCombatListTemplate}"
                                     ItemsSource="{x:Bind DataContext.RoleCombatEntries, Mode=OneWay}"
                                     SelectedItem="{x:Bind DataContext.RoleCombatEntries.CurrentItem, Mode=TwoWay}"/>
@@ -406,9 +403,7 @@
                                                                         RowSpacing="8"/>
                                                                 </ItemsPanelTemplate>
                                                             </ItemsControl.ItemsPanel>
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewSpiralAbyssDefeat}">
                                                                 <StackPanel Orientation="Horizontal">
@@ -426,9 +421,7 @@
                                                                 </StackPanel>
                                                             </cwc:SettingsCard>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewSpiralAbyssDamage}">
                                                                 <StackPanel Orientation="Horizontal">
@@ -446,9 +439,7 @@
                                                                 </StackPanel>
                                                             </cwc:SettingsCard>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewSpiralAbyssTakeDamage}">
                                                                 <StackPanel Orientation="Horizontal">
@@ -466,9 +457,7 @@
                                                                 </StackPanel>
                                                             </cwc:SettingsCard>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatCoinNumber}">
                                                                 <StackPanel Orientation="Horizontal">
@@ -480,9 +469,7 @@
                                                                 </StackPanel>
                                                             </cwc:SettingsCard>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatMedalRound}">
                                                                 <ItemsControl ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.RoleCombatEntries.CurrentItem.Rounds, DataContext.RoleCombatEntries.CurrentItem.Rounds.IsDefaultOrEmpty), Mode=OneWay}">
@@ -528,37 +515,27 @@
                                                                 </ItemsControl>
                                                             </cwc:SettingsCard>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Content="{x:Bind DataContext.RoleCombatEntries.CurrentItem.FormattedTotalBattleTimes, Mode=OneWay}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatTotalBattleTime}"/>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Content="{x:Bind DataContext.RoleCombatEntries.CurrentItem.MaxRound, Mode=OneWay}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatMaxRound}"/>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Content="{x:Bind DataContext.RoleCombatEntries.CurrentItem.Stat.AvatarBonusNumber, Mode=OneWay}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatStatAvatarBonus}"/>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Content="{x:Bind DataContext.RoleCombatEntries.CurrentItem.Stat.RentCount, Mode=OneWay}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatStatRent}"/>
 
-                                                            <cwc:SettingsCard
-                                                                shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                                shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            <cwc:SettingsCard Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                                 Header="{shuxm:ResourceString Name=ViewPageRoleCombatShortest}">
                                                                 <ItemsControl ItemsPanel="{ThemeResource HorizontalStackPanelSpacing4Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.RoleCombatEntries.CurrentItem.Shortest, DataContext.RoleCombatEntries.CurrentItem.Shortest.IsDefaultOrEmpty), Mode=OneWay}">
@@ -663,7 +640,7 @@
                             </CommandBar>
                         </Pivot.RightHeader>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarAppearanceRank}">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <GridView
                                         Padding="16,16,4,4"
@@ -676,7 +653,7 @@
                         </PivotItem>
                     </Pivot>
                     <shuxc:Loading
-                        Margin="16"
+                        Margin="20"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         IsLoading="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>

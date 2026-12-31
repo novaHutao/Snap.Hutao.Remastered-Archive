@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:essential="using:WinUI3Package"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup">
-    <Grid x:Name="RootGrid" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource M3SurfaceBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -33,11 +33,11 @@
 
                 <StackPanel Spacing="4" VerticalAlignment="Center">
                     <TextBlock
-                        Style="{StaticResource TitleTextBlockStyle}"
+                        Style="{StaticResource M3TitleLargeTextBlockStyle}"
                         Text="{shuxm:ResourceString Name=ViewDialogAccountInsightsTitle}"
                         TextWrapping="Wrap"/>
                     <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource M3BodySmallTextBlockStyle}"
                         Text="{shuxm:ResourceString Name=ViewDialogAccountInsightsIntro}"
                         TextWrapping="Wrap"/>
                 </StackPanel>
@@ -86,11 +86,10 @@
                 </StackPanel>
                 <Border
                     x:Name="ErrorDetailsPanel"
-                    Padding="12,8"
-                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
-                    BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                    Padding="16,10"
+                    Background="{ThemeResource M3ErrorContainerBrush}"
+                    BorderThickness="0"
+                    CornerRadius="16"
                     Visibility="Collapsed">
                     <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
                         <TextBlock

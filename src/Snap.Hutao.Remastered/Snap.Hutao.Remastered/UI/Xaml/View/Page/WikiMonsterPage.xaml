@@ -3,7 +3,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:shux="using:Snap.Hutao.Remastered.UI.Xaml"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:clw="using:CommunityToolkit.Labs.WinUI"
     xmlns:cw="using:CommunityToolkit.WinUI"
     xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
@@ -74,9 +73,7 @@
             <Grid>
                 <cwc:SettingsCard
                     MinHeight="40"
-                    Padding="0,0,16,0"
-                    shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
-                    shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
+                    Padding="0,0,16,0" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                     BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
                     <cwc:SettingsCard.Resources>
                         <!--  ReSharper disable Xaml.RedundantResource  -->
@@ -141,7 +138,7 @@
                 <RowDefinition Height="auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                     <CommandBar
                         BorderBrush="{x:Null}"
@@ -181,14 +178,12 @@
                 ContentTransitions="{ThemeResource EntranceThemeTransitions}"
                 Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                 <cwc:Case Value="List">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <SplitView
                                 DisplayMode="Inline"
                                 IsPaneOpen="True"
-                                OpenPaneLength="{StaticResource CompatSplitViewOpenPaneLength2}"
-                                shuxcth:MaterialBackground.NativePaneBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                shuxcth:MaterialBackground.GlassPaneBrush="{ThemeResource HutaoSurfaceBrush}">
+                                OpenPaneLength="{StaticResource CompatSplitViewOpenPaneLength2}">
                                 <SplitView.Pane>
                                     <ListView
                                         Grid.Row="1"
@@ -275,7 +270,7 @@
                     </Border>
                 </cwc:Case>
                 <cwc:Case Value="Grid">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <GridView
                                 Padding="16,16,4,4"

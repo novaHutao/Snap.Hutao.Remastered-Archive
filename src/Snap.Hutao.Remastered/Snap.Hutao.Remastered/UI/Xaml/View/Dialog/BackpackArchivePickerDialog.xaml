@@ -7,7 +7,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Title="{shuxm:ResourceString Name=ViewDialogBackpackArchivePickerTitle}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
     DefaultButton="Primary"
@@ -16,11 +15,10 @@
     mc:Ignorable="d">
 
     <Grid>
-        <wl:LiquidGlassComboBox
+        <ComboBox
             x:Name="ArchiveComboBox"
             Margin="0,0,0,8"
             VerticalAlignment="Top"
-            shuxcth:ControlMaterialState.IsManaged="True"
             shuxcth:ComboBoxPopupLifetime.IsManaged="True"
             MinWidth="240"
             ItemTemplate="{StaticResource BackpackArchiveNameTemplate}"/>

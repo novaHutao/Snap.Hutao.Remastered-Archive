@@ -32,9 +32,9 @@
     <shuxcth:MaterialCardButton.Resources>
         <DataTemplate x:Key="DailyNoteTemplate" x:DataType="shme:DailyNoteEntry">
             <Grid
-                Margin="12"
-                ColumnSpacing="6"
-                RowSpacing="6">
+                Margin="16"
+                ColumnSpacing="8"
+                RowSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
                     <ColumnDefinition/>

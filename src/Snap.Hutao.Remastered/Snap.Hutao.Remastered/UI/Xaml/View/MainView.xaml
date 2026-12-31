@@ -10,7 +10,6 @@
     xmlns:mxi="using:Microsoft.Xaml.Interactivity"
     xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior"
     xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxdc="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter"
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
@@ -18,7 +17,6 @@
     xmlns:shuxvp="using:Snap.Hutao.Remastered.UI.Xaml.View.Page"
     xmlns:shvm="using:Snap.Hutao.Remastered.ViewModel"
     xmlns:sshuxcc="using:Snap.Hutao.Remastered.UI.Xaml.Control.Card"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance Type=shvm:MainViewModel}"
     mc:Ignorable="d">
 
@@ -28,15 +26,17 @@
 
     <UserControl.Resources>
         <!--  ReSharper disable Xaml.RedundantResource  -->
-        <Thickness x:Key="NavigationViewContentGridBorderThickness">0,1,0,0</Thickness>
+        <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">24</CornerRadius>
         <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
-        <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent"/>
+        <x:Double x:Key="NavigationViewItemOnLeftMinHeight">48</x:Double>
+        <x:Double x:Key="NavigationViewItemHeaderMinHeight">36</x:Double>
         <!--  ReSharper restore Xaml.RedundantResource  -->
         <shuxdcs:BackdropTypeToOpacityConverter x:Key="BackdropTypeToOpacityConverter"/>
     </UserControl.Resources>
 
-    <Grid>
-        <Border Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}">
+    <Grid Background="{ThemeResource M3SurfaceContainerLowBrush}">
+        <Border Background="{ThemeResource M3SurfaceContainerLowBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}">
             <Border.OpacityTransition>
                 <ScalarTransition Duration="0:0:1"/>
             </Border.OpacityTransition>
@@ -66,6 +66,11 @@
             </mxi:Interaction.Behaviors>
         </MediaPlayerElement>
 
+        <Border
+            x:Name="WallpaperScrim"
+            Background="{ThemeResource M3WallpaperScrimBrush}"
+            IsHitTestVisible="False"/>
+
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -80,8 +85,8 @@
                 IsBackButtonVisible="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
                 IsPaneToggleButtonVisible="True">
                 <TitleBar.Resources>
-                    <x:Double x:Key="TitleBarCompactHeight">44</x:Double>
-                    <x:Double x:Key="TitleBarExpandedHeight">44</x:Double>
+                    <x:Double x:Key="TitleBarCompactHeight">56</x:Double>
+                    <x:Double x:Key="TitleBarExpandedHeight">56</x:Double>
                     <x:Double x:Key="TitleBarMinDragRegionWidth">0</x:Double>
                 </TitleBar.Resources>
                 <mxi:Interaction.Behaviors>
@@ -90,42 +95,46 @@
                 <TitleBar.RightHeader>
                     <StackPanel
                         Grid.Column="1"
-                        Margin="0,0,6,0"
+                        Margin="0,0,12,0"
                         Orientation="Horizontal"
-                        Spacing="6">
+                        Spacing="8">
 
-                        <wl:LiquidGlassButton
-                            shuxcth:ControlMaterialState.IsManaged="True"
-                            Padding="6"
+                        <Button
+                            Padding="10,6"
                             Command="{x:Bind DataContext.InvertAppThemeCommand, Mode=OneWay}"
                             Content="[Dev] Invert Theme"
                             Style="{ThemeResource SettingButtonStyle}"
                             Visibility="{x:Bind shvm:MainViewModel.IsDebug}"/>
 
-                        <wl:LiquidGlassButton
+                        <Button
                             x:Name="OfflineConnectionPresenter"
-                            shuxcth:ControlMaterialState.IsManaged="True"
-                            Padding="10,6"
+                            MinHeight="36"
+                            Padding="14,6"
                             AutomationProperties.Name="{shuxm:ResourceString Name=RepositoryServerReconnect}"
+                            Background="{ThemeResource M3ErrorContainerBrush}"
+                            BorderThickness="0"
                             Command="{x:Bind DataContext.RepositoryCatalog.ReconnectCommand, Mode=OneWay}"
+                            CornerRadius="20"
+                            Foreground="{ThemeResource M3OnErrorContainerBrush}"
                             IsEnabled="{x:Bind DataContext.RepositoryCatalog.CanReconnect, Mode=OneWay}"
-                            Style="{ThemeResource SettingButtonStyle}"
                             ToolTipService.ToolTip="{shuxm:ResourceString Name=RepositoryServerReconnect}"
                             Visibility="{x:Bind DataContext.RepositoryCatalog.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon FontSize="14" Glyph="&#xE72C;"/>
                                 <TextBlock Text="{x:Bind DataContext.RepositoryCatalog.ConnectionStatus, Mode=OneWay}"/>
                             </StackPanel>
-                        </wl:LiquidGlassButton>
-                        <wl:LiquidGlassButton
-                            shuxcth:ControlMaterialState.IsManaged="True"
+                        </Button>
+                        <Button
+                            MinHeight="36"
                             Padding="0"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Stretch"
+                            Background="{ThemeResource M3SurfaceContainerHighBrush}"
+                            BorderThickness="0"
+                            CornerRadius="20"
                             PointerEntered="OnBackgroundActivityButtonPointerEntered"
-                            PointerExited="OnBackgroundActivityButtonPointerExited"
-                            Style="{ThemeResource SettingButtonStyle}">
-                            <wl:LiquidGlassButton.Resources>
+                            PointerExited="OnBackgroundActivityButtonPointerExited">
+                            <Button.Resources>
                                 <SineEase x:Key="EasingFunction" EasingMode="EaseInOut"/>
                                 <Storyboard x:Name="FocusStoryBoard">
                                     <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)">
@@ -151,9 +160,9 @@
                                             Value="{ThemeResource ControlFillColorTransparent}"/>
                                     </ColorAnimationUsingKeyFrames>
                                 </Storyboard>
-                            </wl:LiquidGlassButton.Resources>
-                            <wl:LiquidGlassButton.Content>
-                                <Border Padding="16,6">
+                            </Button.Resources>
+                            <Button.Content>
+                                <Border Padding="16,8">
                                     <Border.Background>
                                         <SolidColorBrush Color="{ThemeResource ControlFillColorTransparent}"/>
                                     </Border.Background>
@@ -161,7 +170,7 @@
                                         <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.NotifyToken, Mode=OneWay}"/>
                                         <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.NotifyToken, Mode=OneWay}"/>
                                     </mxi:Interaction.Behaviors>
-                                    <Grid ColumnSpacing="4">
+                                    <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
@@ -235,8 +244,8 @@
                                         </cwc:SwitchPresenter>
                                     </Grid>
                                 </Border>
-                            </wl:LiquidGlassButton.Content>
-                            <wl:LiquidGlassButton.Flyout>
+                            </Button.Content>
+                            <Button.Flyout>
                                 <Flyout
                                     essential:FlyoutHelper.AcrylicWorkaround="True"
                                     shuxb:FlyoutOpenStateBinding.IsOpen="{x:Bind DataContext.IsFlyoutOpen, Mode=TwoWay}"
@@ -269,8 +278,8 @@
                                             Value="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.ProgressValue, Mode=OneWay}"/>
                                     </StackPanel>
                                 </Flyout>
-                            </wl:LiquidGlassButton.Flyout>
-                        </wl:LiquidGlassButton>
+                            </Button.Flyout>
+                        </Button>
                     </StackPanel>
                 </TitleBar.RightHeader>
             </TitleBar>
@@ -280,12 +289,14 @@
                 Grid.Row="1"
                 Margin="0,0,0,0"
                 shuxc:NavigationViewHelper.PaneCornerRadius="0"
-                CompactPaneLength="45"
+                CompactModeThresholdWidth="640"
+                CompactPaneLength="76"
+                ExpandedModeThresholdWidth="1280"
                 IsBackButtonVisible="Collapsed"
                 IsEnabled="{Binding ElementName=ContentFrame, Path=Content.DataContext.IsInitialized, Mode=OneWay}"
-                IsPaneOpen="True"
+                IsPaneOpen="False"
                 IsPaneToggleButtonVisible="False"
-                OpenPaneLength="205"
+                OpenPaneLength="268"
                 PaneDisplayMode="Auto"
                 UseLayoutRounding="False">
                 <mxi:Interaction.Behaviors>
@@ -386,11 +397,14 @@
 
                 <Frame
                     x:Name="ContentFrame"
+                    Margin="0,4,12,12"
                     x:FieldModifier="Public"
-                    ContentTransitions="{StaticResource NavigationThemeTransitions}"/>
+                    Background="Transparent"
+                    ContentTransitions="{StaticResource NavigationThemeTransitions}"
+                    CornerRadius="24"/>
             </NavigationView>
         </Grid>
 
-        <shuxv:InfoBarView Margin="0,44,0,0" VerticalAlignment="Stretch"/>
+        <shuxv:InfoBarView Margin="0,56,0,0" VerticalAlignment="Stretch"/>
     </Grid>
 </UserControl>

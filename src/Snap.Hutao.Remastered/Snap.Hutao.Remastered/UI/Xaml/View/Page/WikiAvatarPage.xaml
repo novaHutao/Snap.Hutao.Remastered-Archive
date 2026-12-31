@@ -18,14 +18,12 @@
     xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
     xmlns:shuxcp="using:Snap.Hutao.Remastered.UI.Xaml.Control.Panel"
     xmlns:shuxct="using:Snap.Hutao.Remastered.UI.Xaml.Control.TextBlock"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxdc="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter"
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shuxvs="using:Snap.Hutao.Remastered.UI.Xaml.View.Specialized"
     xmlns:shvc="using:Snap.Hutao.Remastered.ViewModel.Complex"
     xmlns:shvw="using:Snap.Hutao.Remastered.ViewModel.Wiki"
-    xmlns:wl="using:WinUI.LiquidGlass"
     x:Name="RootPage"
     d:DataContext="{d:DesignInstance Type=shvw:WikiAvatarViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
@@ -375,7 +373,7 @@
                 <RowDefinition Height="auto"/>
                 <RowDefinition/>
             </Grid.RowDefinitions>
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                     <CommandBar
                         Grid.Row="0"
@@ -421,11 +419,9 @@
                 ContentTransitions="{ThemeResource EntranceThemeTransitions}"
                 Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                 <cwc:Case Value="List">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <SplitView
-                                shuxcth:MaterialBackground.GlassPaneBrush="{ThemeResource HutaoSurfaceBrush}"
-                                shuxcth:MaterialBackground.NativePaneBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                 DisplayMode="Inline"
                                 IsPaneOpen="True"
                                 OpenPaneLength="{StaticResource CompatSplitViewOpenPaneLength}">
@@ -477,7 +473,7 @@
                                                         <ColumnDefinition Width="auto"/>
                                                         <ColumnDefinition/>
                                                     </Grid.ColumnDefinitions>
-                                                    <StackPanel Grid.Column="0" Margin="16">
+                                                    <StackPanel Grid.Column="0" Margin="20">
                                                         <Grid Margin="0,0,0,12" ColumnSpacing="8">
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="auto"/>
@@ -510,7 +506,7 @@
                                                     <StackPanel
                                                         Grid.Row="0"
                                                         Grid.Column="1"
-                                                        Margin="16">
+                                                        Margin="20">
                                                         <StackPanel Margin="0,0,0,2" Orientation="Horizontal">
                                                             <TextBlock
                                                                 VerticalAlignment="Center"
@@ -614,7 +610,7 @@
                                                         Grid.Column="0"
                                                         Grid.ColumnSpan="2">
                                                         <ItemsControl
-                                                            Margin="16,0,16,16"
+                                                            Margin="20,0,20,20"
                                                             ItemTemplate="{StaticResource CultivationItemTemplate}"
                                                             ItemsSource="{x:Bind ViewModel.Avatars.CurrentItem.CultivationItemSource, Mode=OneWay}">
                                                             <ItemsControl.ItemsPanel>
@@ -631,10 +627,9 @@
 
                                                 <!--  攻略  -->
                                                 <shuxcp:EqualPanel Spacing="16">
-                                                    <wl:LiquidGlassButton
+                                                    <Button
                                                         Padding="16,8"
                                                         HorizontalContentAlignment="Stretch"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         Command="{x:Bind ViewModel.StrategyComponent.ChineseStrategyCommand, Mode=OneWay}"
                                                         CommandParameter="{x:Bind ViewModel.Avatars.CurrentItem, Mode=OneWay}"
                                                         Style="{ThemeResource SettingButtonStyle}">
@@ -659,11 +654,10 @@
                                                                 Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarStrategyChineseButtonLabel}"
                                                                 TextWrapping="NoWrap"/>
                                                         </Grid>
-                                                    </wl:LiquidGlassButton>
-                                                    <wl:LiquidGlassButton
+                                                    </Button>
+                                                    <Button
                                                         Padding="16,8"
                                                         HorizontalContentAlignment="Stretch"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         Command="{x:Bind shvw:WikiAvatarStrategyComponent.BilibiliStrategyCommand}"
                                                         CommandParameter="{x:Bind ViewModel.Avatars.CurrentItem, Mode=OneWay}"
                                                         Style="{ThemeResource SettingButtonStyle}"
@@ -689,11 +683,10 @@
                                                                 Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarStrategyBilibiliButtonLabel}"
                                                                 TextWrapping="NoWrap"/>
                                                         </Grid>
-                                                    </wl:LiquidGlassButton>
-                                                    <wl:LiquidGlassButton
+                                                    </Button>
+                                                    <Button
                                                         Padding="16,8"
                                                         HorizontalContentAlignment="Stretch"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         Command="{x:Bind ViewModel.StrategyComponent.OverseaStrategyCommand, Mode=OneWay}"
                                                         CommandParameter="{x:Bind ViewModel.Avatars.CurrentItem, Mode=OneWay}"
                                                         Style="{ThemeResource SettingButtonStyle}">
@@ -718,7 +711,7 @@
                                                                 Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarStrategyOverseaButtonLabel}"
                                                                 TextWrapping="NoWrap"/>
                                                         </Grid>
-                                                    </wl:LiquidGlassButton>
+                                                    </Button>
                                                 </shuxcp:EqualPanel>
 
                                                 <!--  属性  -->
@@ -845,9 +838,7 @@
                                                     </Border.Resources>
                                                     <Expander
                                                         HorizontalAlignment="Stretch"
-                                                        HorizontalContentAlignment="Stretch"
-                                                        shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                        shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                        HorizontalContentAlignment="Stretch" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                         Header="{shuxm:ResourceString Name=ViewPageWiKiAvatarNameCardHeader}"
                                                         IsExpanded="True">
                                                         <Grid DataContext="{x:Bind ViewModel.Avatars.CurrentItem.NameCard, Mode=OneWay}" RowSpacing="16">
@@ -900,7 +891,7 @@
 
                                                             <Grid
                                                                 Grid.Row="1"
-                                                                Margin="16"
+                                                                Margin="20"
                                                                 Padding="16"
                                                                 HorizontalAlignment="Stretch"
                                                                 VerticalAlignment="Bottom"
@@ -946,9 +937,7 @@
                                                     </Border.Resources>
                                                     <Expander
                                                         HorizontalAlignment="Stretch"
-                                                        HorizontalContentAlignment="Stretch"
-                                                        shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                        shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                        HorizontalContentAlignment="Stretch" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                         Header="{shuxm:ResourceString Name=ViewPageWiKiAvatarTraceEffectHeader}"
                                                         IsExpanded="True">
                                                         <Grid DataContext="{x:Bind ViewModel.Avatars.CurrentItem.TraceEffect, Mode=OneWay}">
@@ -983,9 +972,7 @@
                                                     </Border.Resources>
                                                     <Expander
                                                         HorizontalAlignment="Stretch"
-                                                        HorizontalContentAlignment="Stretch"
-                                                        shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                        shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                        HorizontalContentAlignment="Stretch" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                         Header="{shuxm:ResourceString Name=ViewPageWiKiAvatarFoodHeader}"
                                                         IsExpanded="True">
                                                         <Grid DataContext="{x:Bind ViewModel.Avatars.CurrentItem.CookBonusView, Mode=OneWay}">
@@ -1116,7 +1103,7 @@
                     </Border>
                 </cwc:Case>
                 <cwc:Case Value="Grid">
-                    <Border Margin="16,0,16,16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Margin="20,0,20,20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                         <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                             <Grid Padding="16,16,4,-6">
                                 <StackPanel VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Avatars.Count, Converter={StaticResource Int32ToVisibilityRevertConverter}, Mode=OneWay}">

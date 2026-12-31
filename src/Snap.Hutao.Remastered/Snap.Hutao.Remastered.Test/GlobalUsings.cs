@@ -1,3 +1,5 @@
+global using CommunityToolkit.Mvvm.DependencyInjection;
+global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.VisualStudio.TestTools.UnitTesting;
 global using System;
 global using System.Collections.Generic;
@@ -9,6 +11,7 @@ global using System.Text.Json.Serialization;
 global using System.Text.Json;
 global using System.Diagnostics.CodeAnalysis;
 global using Sentry;
+global using SentrySdk = Snap.Hutao.Remastered.Test.RuntimeBehavior.TestTelemetry;
 
 // Linked production sources rely on the app's global usings; Sentry types and SentrySdk are
 // provided by RuntimeBehavior test doubles instead of the real package.

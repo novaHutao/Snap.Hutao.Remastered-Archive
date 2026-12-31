@@ -25,11 +25,9 @@
 
     <shuxcth:MaterialCardButton.Resources>
         <Style x:Key="TravelersDiarySectionBorderStyle" TargetType="Border">
-            <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource ControlAltFillColorSecondaryBrush}"/>
-            <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
-            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+            <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="12"/>
         </Style>
     </shuxcth:MaterialCardButton.Resources>
 
@@ -41,7 +39,7 @@
         <Grid Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
             <Grid Visibility="{x:Bind DataContext.Ledger, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                 <Grid
-                    Margin="12"
+                    Margin="16"
                     DataContext="{x:Bind DataContext.Ledger, Mode=OneWay}"
                     RowSpacing="8">
                     <Grid.RowDefinitions>

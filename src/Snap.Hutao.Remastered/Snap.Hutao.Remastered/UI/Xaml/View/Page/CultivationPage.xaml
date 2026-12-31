@@ -25,7 +25,6 @@
     xmlns:shuxdc="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvcu="using:Snap.Hutao.Remastered.ViewModel.Cultivation"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvcu:CultivationViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -145,9 +144,8 @@
                                 HorizontalAlignment="Right"
                                 Orientation="Horizontal"
                                 Visibility="{x:Bind Avatar.IsPromotionAvailable, Mode=OneWay}">
-                                <wl:LiquidGlassCheckBox
+                                <CheckBox
                                     VerticalAlignment="Center"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Content="{shuxm:ResourceString Name=ViewDialogCultivatePromotionDeltaPromoted}"
                                     IsChecked="{x:Bind Avatar.IsPromoted, Mode=TwoWay}"/>
                             </StackPanel>
@@ -211,9 +209,8 @@
                                 HorizontalAlignment="Right"
                                 Orientation="Horizontal"
                                 Visibility="{x:Bind Weapon.IsPromotionAvailable, Mode=OneWay}">
-                                <wl:LiquidGlassCheckBox
+                                <CheckBox
                                     VerticalAlignment="Center"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Content="{shuxm:ResourceString Name=ViewDialogCultivatePromotionDeltaPromoted}"
                                     IsChecked="{x:Bind Weapon.IsPromoted, Mode=TwoWay}"/>
                             </StackPanel>
@@ -252,10 +249,9 @@
                             <ColumnDefinition/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-                        <wl:LiquidGlassButton
+                        <Button
                             Grid.Column="0"
                             HorizontalAlignment="Stretch"
-                            shuxcth:ControlMaterialState.IsManaged="True"
                             Command="{x:Bind ((shvcu:CultivationViewModel)ViewContent.DataContext).ModifyEntryCommand, Mode=OneWay}"
                             CommandParameter="{x:Bind}"
                             Style="{StaticResource AccentButtonStyle}">
@@ -268,11 +264,10 @@
                                 <FontIcon FontSize="14" Glyph="&#xE73E;"/>
                                 <TextBlock Text="{shuxm:ResourceString Name=ContentDialogConfirmPrimaryButtonText}"/>
                             </StackPanel>
-                        </wl:LiquidGlassButton>
-                        <wl:LiquidGlassButton
+                        </Button>
+                        <Button
                             Grid.Column="1"
                             HorizontalAlignment="Stretch"
-                            shuxcth:ControlMaterialState.IsManaged="True"
                             Style="{StaticResource DefaultButtonStyle}">
                             <mxi:Interaction.Behaviors>
                                 <shuxb:StaticEventTriggerBehavior EventName="Click">
@@ -283,7 +278,7 @@
                                 <FontIcon FontSize="14" Glyph="&#xE711;"/>
                                 <TextBlock Text="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"/>
                             </StackPanel>
-                        </wl:LiquidGlassButton>
+                        </Button>
                     </Grid>
                 </Grid>
             </DataTemplate>
@@ -395,13 +390,12 @@
                             </AnimatedIcon.FallbackIconSource>
                         </AnimatedIcon>
                     </Grid>
-                    <wl:LiquidGlassButton
+                    <Button
                         Grid.Column="1"
                         Height="32"
                         Margin="6,0,0,0"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Stretch"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         Background="{Binding IsToday, Converter={ThemeResource BoolToBrushSelector}, Mode=OneWay}"
                         Command="{x:Bind ((shvcu:CultivationViewModel)ViewContent.DataContext).FinishStateCommand, Mode=OneWay}"
                         CommandParameter="{x:Bind Mode=OneWay}"
@@ -425,7 +419,7 @@
                                 Style="{x:Bind IsToday, Converter={StaticResource BoolToStyleSelector}, Mode=OneWay}"
                                 Text="{x:Bind Entity.Count, Mode=OneWay}"/>
                         </Grid>
-                    </wl:LiquidGlassButton>
+                    </Button>
                 </Grid>
             </DataTemplate>
 
@@ -468,11 +462,10 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                <wl:LiquidGlassButton
+                                <Button
                                     Width="48"
                                     Height="48"
                                     Margin="8,0,0,0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Background="Transparent"
                                     Command="{x:Bind ((shvcu:CultivationViewModel)ViewContent.DataContext).RemoveEntryCommand, Mode=OneWay}"
                                     CommandParameter="{x:Bind Mode=OneWay}"
@@ -539,9 +532,8 @@
             <DataTemplate x:Key="InventoryItemTemplate" x:DataType="shvcu:InventoryItemView">
                 <!--  https://github.com/microsoft/microsoft-ui-xaml/issues/7810 workaround  -->
                 <Grid>
-                    <wl:LiquidGlassButton
+                    <Button
                         Padding="0"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         Background="Transparent"
                         BorderBrush="{x:Null}"
                         BorderThickness="0">
@@ -569,7 +561,7 @@
                                 </Grid>
                             </shuxcc:HorizontalCard.Right>
                         </shuxcc:HorizontalCard>
-                        <wl:LiquidGlassButton.Flyout>
+                        <Button.Flyout>
                             <Flyout essential:FlyoutHelper.AcrylicWorkaround="True">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -588,8 +580,8 @@
                                         Value="{x:Bind Count, Mode=TwoWay}"/>
                                 </Grid>
                             </Flyout>
-                        </wl:LiquidGlassButton.Flyout>
-                    </wl:LiquidGlassButton>
+                        </Button.Flyout>
+                    </Button>
                 </Grid>
             </DataTemplate>
         </ResourceDictionary>
@@ -640,9 +632,8 @@
                 <CommandBar DefaultLabelPosition="Right">
                     <AppBarElementContainer>
                         <shuxc:SizeRestrictedContentControl Margin="6,6,6,6">
-                            <wl:LiquidGlassComboBox
+                            <ComboBox
                                 shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                shuxcth:ControlMaterialState.IsManaged="True"
                                 ItemTemplate="{StaticResource CultivateProjectNameTemplate}"
                                 ItemsSource="{x:Bind ViewModel.Projects, Mode=OneWay}"
                                 SelectedItem="{x:Bind ViewModel.Projects.CurrentItem, Mode=TwoWay}"
@@ -796,9 +787,8 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Center"
                                                             AllowFocusOnInteraction="True">
-                                                            <wl:LiquidGlassComboBox
+                                                            <ComboBox
                                                                 shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                                 ItemTemplate="{StaticResource WorldLevelTemplate}"
                                                                 ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(ViewModel.ResinStatistics.DropDistributions, ViewModel.ResinStatistics.DropDistributions.IsDefaultOrEmpty), Mode=OneWay}"
                                                                 SelectedItem="{x:Bind ViewModel.ResinStatistics.SelectedDropDistribution, Mode=TwoWay}"/>
@@ -855,7 +845,7 @@
                             </CommandBar>
                         </Pivot.RightHeader>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationCultivateEntry}" Tag="Entry">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                     <ScrollViewer Padding="16" HorizontalScrollBarVisibility="Disabled">
                                         <ItemsRepeater ItemTemplate="{StaticResource CultivateEntryTemplate}" ItemsSource="{x:Bind ViewModel.CultivateEntries, Mode=OneWay}">
@@ -864,9 +854,9 @@
                                             </mxi:Interaction.Behaviors>
                                             <ItemsRepeater.Layout>
                                                 <shuxcl:UniformStaggeredLayout
-                                                    MinColumnSpacing="12"
-                                                    MinItemWidth="300"
-                                                    MinRowSpacing="12"/>
+                                                    MinColumnSpacing="16"
+                                                    MinItemWidth="316"
+                                                    MinRowSpacing="16"/>
                                             </ItemsRepeater.Layout>
                                         </ItemsRepeater>
                                     </ScrollViewer>
@@ -874,16 +864,16 @@
                             </Border>
                         </PivotItem>
                         <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationMaterialStatistics}" Tag="Statistics">
-                            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                                     <ScrollViewer Padding="16" HorizontalScrollBarVisibility="Disabled">
                                         <ItemsControl ItemTemplate="{StaticResource StatisticsItemTemplate}" ItemsSource="{x:Bind ViewModel.StatisticsItems, Mode=OneWay}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <shhuxcp:UniformPanel
-                                                        ColumnSpacing="12"
+                                                        ColumnSpacing="16"
                                                         MinItemWidth="240"
-                                                        RowSpacing="12"/>
+                                                        RowSpacing="16"/>
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                         </ItemsControl>
@@ -895,7 +885,7 @@
                 </shuxc:StandardView>
             </PivotItem>
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationInventoryItem}">
-                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                         <GridView
                             Padding="16,16,10,10"

@@ -15,7 +15,6 @@
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvs="using:Snap.Hutao.Remastered.ViewModel.Sign"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Height="{ThemeResource HomeAdaptiveCardHeight}"
     Padding="0"
     HorizontalAlignment="Stretch"
@@ -92,9 +91,9 @@
     <Grid>
         <Grid Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
             <Grid
-                Padding="12"
-                CornerRadius="8"
-                RowSpacing="6">
+                Padding="16"
+                CornerRadius="20"
+                RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition/>
@@ -102,8 +101,8 @@
                 </Grid.RowDefinitions>
                 <Grid
                     Grid.Row="0"
-                    Margin="-12"
-                    Padding="12"
+                    Margin="-16"
+                    Padding="16"
                     Canvas.ZIndex="1"
                     Style="{ThemeResource HomeCardOverlayGridStyle}">
                     <Grid
@@ -200,16 +199,14 @@
                             Glyph="{ThemeResource InfoBarSuccessIconGlyph}"/>
                     </Grid>
 
-                    <wl:LiquidGlassButton
+                    <Button
                         Grid.Column="0"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         Command="{x:Bind DataContext.ClaimSignInRewardCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewCardSignInClaimSignInAction}"
                         IsEnabled="{x:Bind DataContext.IsTodaySigned, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                         Style="{ThemeResource SettingButtonStyle}"/>
-                    <wl:LiquidGlassButton
+                    <Button
                         Grid.Column="1"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         Command="{x:Bind DataContext.ClaimResignInRewardCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewCardSignInClaimReSignInAction}"
                         Style="{ThemeResource SettingButtonStyle}"/>

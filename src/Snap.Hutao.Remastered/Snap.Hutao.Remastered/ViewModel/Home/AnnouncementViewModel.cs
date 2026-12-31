@@ -412,7 +412,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             return true;
         }
 
-        if (await publicHomeDataProvider.GetPublicActCalendarAsync(token).ConfigureAwait(false) is { } publicCalendar)
+        if (await publicHomeDataProvider.GetPublicActCalendarAsync(cultureOptions.LocaleName, token).ConfigureAwait(false) is { } publicCalendar)
         {
             token.ThrowIfCancellationRequested();
             await taskContext.SwitchToMainThreadAsync();
@@ -436,7 +436,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             calendarLoad = new();
             IsActivityCalendarLoading = true;
 
-            ActCalendar? publicCalendar = await publicHomeDataProvider.GetPublicActCalendarAsync(token).ConfigureAwait(false);
+            ActCalendar? publicCalendar = await publicHomeDataProvider.GetPublicActCalendarAsync(cultureOptions.LocaleName, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             await taskContext.SwitchToMainThreadAsync();
             token.ThrowIfCancellationRequested();
@@ -550,6 +550,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             int day = effectiveToday.Day;
 
             HashSet<uint> seenIds = [];
+            HashSet<string> seenNames = new(StringComparer.OrdinalIgnoreCase);
             List<string> birthdayNames = [];
 
             if (metadataService.IsInitialized)
@@ -562,20 +563,32 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
                 {
                     if (avatar.FetterInfo.BirthMonth == month && avatar.FetterInfo.BirthDay == day && seenIds.Add(avatar.Id.Value))
                     {
+                        seenNames.Add(Web.Hutao.PublicData.PublicDataParsers.NormalizeName(avatar.Name));
                         birthdayNames.Add(avatar.Name);
                     }
                 }
             }
 
-            IReadOnlyList<Web.Hutao.PublicData.PublicDataParsers.ParsedYattaAvatar> yattaAvatars = await publicHomeDataProvider
-                .GetYattaAvatarsAsync(cultureOptions.LocaleName, token)
+            IReadOnlyList<PublicHomeDataProvider.PublicBirthdayEntry> publicBirthdays = await publicHomeDataProvider
+                .GetPublicBirthdaysAsync(cultureOptions.LocaleName, token)
                 .ConfigureAwait(false);
 
-            foreach (Web.Hutao.PublicData.PublicDataParsers.ParsedYattaAvatar yAvatar in yattaAvatars)
+            foreach (PublicHomeDataProvider.PublicBirthdayEntry entry in publicBirthdays)
             {
-                if (yAvatar.BirthMonth == month && yAvatar.BirthDay == day && seenIds.Add(yAvatar.Id))
+                if (entry.BirthMonth != month || entry.BirthDay != day)
                 {
-                    birthdayNames.Add(yAvatar.Name);
+                    continue;
+                }
+
+                if (entry.Id is { } id && !seenIds.Add(id))
+                {
+                    continue;
+                }
+
+                string norm = Web.Hutao.PublicData.PublicDataParsers.NormalizeName(entry.Name);
+                if (!string.IsNullOrEmpty(norm) && seenNames.Add(norm))
+                {
+                    birthdayNames.Add(entry.Name);
                 }
             }
 
@@ -584,8 +597,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
                 return;
             }
 
-            bool isChinese = cultureOptions.LocaleName.StartsWith("CH", StringComparison.OrdinalIgnoreCase)
-                || cultureOptions.LocaleName.StartsWith("ZH", StringComparison.OrdinalIgnoreCase);
+            bool isChinese = PublicHomeDataProvider.IsChineseLocale(cultureOptions.LocaleName);
             string joined = string.Join(isChinese ? "、" : ", ", birthdayNames);
             string greeting = isChinese
                 ? $"今天是 {joined} 的生日，祝生日快乐！"

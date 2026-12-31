@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Android Tablet Material Design 3 Shape Scale  -->
+    <CornerRadius x:Key="M3CornerRadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusExtraSmall">4</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusSmall">8</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusMedium">12</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusControl">14</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusLarge">16</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusPane">24</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusExtraLarge">24</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusDialog">28</CornerRadius>
+    <CornerRadius x:Key="M3CornerRadiusFull">999</CornerRadius>
+
+    <!--  M3 Expressive Grouped Card Radii  -->
+    <CornerRadius x:Key="M3GroupedTopCornerRadius">20,20,4,4</CornerRadius>
+    <CornerRadius x:Key="M3GroupedMiddleCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="M3GroupedBottomCornerRadius">4,4,20,20</CornerRadius>
+
+    <!--  WinUI 3 Global CornerRadius Overrides  -->
+    <CornerRadius x:Key="ControlCornerRadius">14</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">20</CornerRadius>
+    <CornerRadius x:Key="ContentDialogCornerRadius">28</CornerRadius>
+    <CornerRadius x:Key="NavigationViewItemCornerRadius">24</CornerRadius>
+</ResourceDictionary>

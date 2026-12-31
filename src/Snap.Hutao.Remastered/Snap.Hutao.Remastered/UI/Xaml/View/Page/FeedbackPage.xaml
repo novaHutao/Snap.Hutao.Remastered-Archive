@@ -13,10 +13,8 @@
     xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior"
     xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control"
     xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvf="using:Snap.Hutao.Remastered.ViewModel.Feedback"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvf:FeedbackViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -40,8 +38,7 @@
                 <TextBlock Text="{shuxm:ResourceString Name=ViewPageFeedbackEnableLoopbackEnabledDescription}"/>
             </cwconv:BoolToObjectConverter.TrueValue>
             <cwconv:BoolToObjectConverter.FalseValue>
-                <wl:LiquidGlassHyperlinkButton
-                    shuxcth:ControlMaterialState.IsManaged="True"
+                <HyperlinkButton
                     Content="{shuxm:ResourceString Name=ViewPageAnnouncementViewDetails}"
                     NavigateUri="{StaticResource DocumentLink_Loopback}"/>
             </cwconv:BoolToObjectConverter.FalseValue>
@@ -57,7 +54,7 @@
             PanePlacement="Right">
             <SplitView.Pane>
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="16">
+                    <StackPanel Margin="20" Spacing="16">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -242,12 +239,7 @@
                                 <RowDefinition Height="auto"/>
                                 <RowDefinition/>
                             </Grid.RowDefinitions>
-                            <shuxcth:MaterialSwap
-                                Grid.Row="0"
-                                Margin="0,0,0,8"
-                                HorizontalAlignment="Stretch">
-                                <shuxcth:MaterialSwap.Native>
-                                    <AutoSuggestBox
+                            <AutoSuggestBox Grid.Row="0" Margin="0,0,0,8"
                                         x:Name="NativeSearch_19969"
                                         Height="36"
                                         HorizontalAlignment="Stretch"
@@ -262,24 +254,6 @@
                                             </shuxb:StaticEventTriggerBehavior>
                                         </mxi:Interaction.Behaviors>
                                     </AutoSuggestBox>
-                                </shuxcth:MaterialSwap.Native>
-                                <shuxcth:MaterialSwap.Glass>
-                                    <wl:LiquidGlassSearchBox
-                                        Height="36"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalContentAlignment="Center"
-                                        shuxcth:ControlMaterialState.IsManaged="True"
-                                        PlaceholderText="{shuxm:ResourceString Name=ViewPageFeedbackAutoSuggestBoxPlaceholder}"
-                                        QueryIcon="{shuxm:FontIcon Glyph=&#xE721;}"
-                                        Text="{x:Bind DataContext.SearchText, Mode=TwoWay}">
-                                        <mxi:Interaction.Behaviors>
-                                            <shuxb:StaticEventTriggerBehavior EventName="QuerySubmitted">
-                                                <mxi:InvokeCommandAction Command="{x:Bind DataContext.SearchDocumentCommand, Mode=OneWay}" CommandParameter="{x:Bind DataContext.SearchText, Mode=OneWay}"/>
-                                            </shuxb:StaticEventTriggerBehavior>
-                                        </mxi:Interaction.Behaviors>
-                                    </wl:LiquidGlassSearchBox>
-                                </shuxcth:MaterialSwap.Glass>
-                            </shuxcth:MaterialSwap>
                             <shuxc:StandardView Grid.Row="1" ShowCondition="{x:Bind DataContext.SearchResults.Count, Converter={StaticResource Int32ToBoolConverter}, Mode=OneWay}">
                                 <shuxc:StandardView.EmptyContent>
                                     <StackPanel VerticalAlignment="Center">
@@ -306,10 +280,9 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hutao.Algolia" x:DataType="aot:AlgoliaHit">
                                                 <Border Style="{ThemeResource BorderCardStyle}">
-                                                    <wl:LiquidGlassHyperlinkButton
+                                                    <HyperlinkButton
                                                         HorizontalAlignment="Stretch"
                                                         HorizontalContentAlignment="Stretch"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         NavigateUri="{x:Bind Url, Mode=OneTime}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
@@ -322,7 +295,7 @@
                                                                 IsHitTestVisible="False"
                                                                 ItemsSource="{x:Bind Hierarchy.DisplayLevels, Mode=OneTime}"/>
                                                         </Grid>
-                                                    </wl:LiquidGlassHyperlinkButton>
+                                                    </HyperlinkButton>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

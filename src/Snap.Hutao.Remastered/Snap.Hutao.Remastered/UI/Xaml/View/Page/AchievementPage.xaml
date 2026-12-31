@@ -16,7 +16,6 @@
     xmlns:shuxd="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shva="using:Snap.Hutao.Remastered.ViewModel.Achievement"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shva:AchievementViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -153,13 +152,12 @@
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
 
-                    <wl:LiquidGlassCheckBox
+                    <CheckBox
                         Grid.Column="0"
                         MinWidth="0"
                         MinHeight="0"
                         Margin="8,0"
                         Padding="0,0,0,0"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         Command="{x:Bind ((shva:AchievementViewModel)ViewContent.DataContext).SaveAchievementCommand, Mode=OneWay}"
                         CommandParameter="{x:Bind Mode=OneWay}"
                         IsChecked="{x:Bind IsChecked, Mode=TwoWay}"/>
@@ -269,11 +267,10 @@
                             HorizontalAlignment="Center"
                             Style="{StaticResource SubtitleTextBlockStyle}"
                             Text="{shuxm:ResourceString Name=ViewPageAchievementAddArchiveHint}"/>
-                        <wl:LiquidGlassButton
+                        <Button
                             Margin="0,16,0,0"
                             Padding="16,8"
                             HorizontalAlignment="Stretch"
-                            shuxcth:ControlMaterialState.IsManaged="True"
                             Command="{x:Bind ViewModel.AddArchiveCommand, Mode=OneWay}"
                             Content="{shuxm:ResourceString Name=ViewPageAchievementAddArchive}"/>
                     </StackPanel>
@@ -286,7 +283,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Grid Style="{ThemeResource AcrylicSecondaryGridCardStyle}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{StaticResource CompatGridLength}"/>
@@ -321,9 +318,7 @@
                         </CommandBar.Resources>
 
                         <CommandBar.Content>
-                            <shuxcth:MaterialSwap Margin="4,6,6,0">
-                                <shuxcth:MaterialSwap.Native>
-                                    <AutoSuggestBox
+                            <AutoSuggestBox Margin="4,6,6,0"
                                         x:Name="NativeSearch_19087"
                                         Width="300"
                                         Height="36"
@@ -344,33 +339,12 @@
                                             </shuxb:StaticEventTriggerBehavior>
                                         </mxi:Interaction.Behaviors>
                                     </AutoSuggestBox>
-                                </shuxcth:MaterialSwap.Native>
-                                <shuxcth:MaterialSwap.Glass>
-                                    <wl:LiquidGlassSearchBox
-                                        Width="300"
-                                        Height="36"
-                                        MinHeight="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalContentAlignment="Center"
-                                        shuxcth:ControlMaterialState.IsManaged="True"
-                                        PlaceholderText="{shuxm:ResourceString Name=ViewPageAchievementSearchPlaceholder}"
-                                        QueryIcon="{shuxm:FontIcon Glyph=&#xE721;}"
-                                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}">
-                                        <mxi:Interaction.Behaviors>
-                                            <shuxb:StaticEventTriggerBehavior EventName="QuerySubmitted">
-                                                <mxi:InvokeCommandAction Command="{x:Bind ViewModel.SearchAchievementCommand, Mode=OneWay}" CommandParameter="{x:Bind ViewModel.SearchText, Mode=OneWay}"/>
-                                            </shuxb:StaticEventTriggerBehavior>
-                                        </mxi:Interaction.Behaviors>
-                                    </wl:LiquidGlassSearchBox>
-                                </shuxcth:MaterialSwap.Glass>
-                            </shuxcth:MaterialSwap>
                         </CommandBar.Content>
 
                         <AppBarElementContainer AllowFocusOnInteraction="True">
                             <shuxc:SizeRestrictedContentControl Margin="2,6,3,6">
-                                <wl:LiquidGlassComboBox
+                                <ComboBox
                                     shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     ItemTemplate="{StaticResource AchievementArchiveNameTemplate}"
                                     ItemsSource="{x:Bind ViewModel.Archives, Mode=OneWay}"
                                     SelectedItem="{x:Bind ViewModel.Archives.CurrentItem, Mode=TwoWay}"
@@ -426,14 +400,12 @@
 
             <Border
                 Grid.Row="1"
-                Margin="16,0,16,16"
+                Margin="20,0,20,20"
                 cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicBorderCardStyle}">
                     <cwc:SwitchPresenter ContentTransitions="{StaticResource EntranceThemeTransitions}" Value="{x:Bind ItemsPanelSelector.Current, Mode=OneWay}">
                         <cwc:Case Value="List">
                             <SplitView
-                                shuxcth:MaterialBackground.GlassPaneBrush="{ThemeResource HutaoSurfaceBrush}"
-                                shuxcth:MaterialBackground.NativePaneBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                 DisplayMode="Inline"
                                 IsPaneOpen="True"
                                 OpenPaneLength="{StaticResource CompatSplitViewOpenPaneLength2}">

@@ -21,7 +21,6 @@
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shva="using:Snap.Hutao.Remastered.ViewModel.AvatarProperty"
-    xmlns:wl="using:WinUI.LiquidGlass"
     x:Name="RootPage"
     d:DataContext="{d:DesignInstance shva:AvatarPropertyViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
@@ -279,13 +278,12 @@
             </DataTemplate>
 
             <DataTemplate x:Key="AvatarConstellationTemplate" x:DataType="shva:ConstellationView">
-                <wl:LiquidGlassButton
+                <Button
                     Margin="0,0,2,0"
                     Padding="2"
-                    shuxcth:ControlMaterialState.IsManaged="True"
                     Background="Transparent"
                     BorderBrush="{x:Null}">
-                    <wl:LiquidGlassButton.Content>
+                    <Button.Content>
                         <Grid>
                             <shuxci:CachedImage
                                 Width="36"
@@ -298,8 +296,8 @@
                                 Source="ms-appx:///Resource/Icon/UI_Icon_Locked.png"
                                 Visibility="{x:Bind IsActivated, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
                         </Grid>
-                    </wl:LiquidGlassButton.Content>
-                    <wl:LiquidGlassButton.Flyout>
+                    </Button.Content>
+                    <Button.Flyout>
                         <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" Placement="Bottom">
                             <StackPanel MaxWidth="320">
                                 <Border
@@ -335,18 +333,17 @@
                                 </Border>
                             </StackPanel>
                         </Flyout>
-                    </wl:LiquidGlassButton.Flyout>
-                </wl:LiquidGlassButton>
+                    </Button.Flyout>
+                </Button>
             </DataTemplate>
 
             <DataTemplate x:Key="AvatarSkillTemplate" x:DataType="shva:SkillView">
-                <wl:LiquidGlassButton
+                <Button
                     Margin="0,2,0,0"
                     Padding="4"
-                    shuxcth:ControlMaterialState.IsManaged="True"
                     Background="Transparent"
                     BorderBrush="{x:Null}">
-                    <wl:LiquidGlassButton.Content>
+                    <Button.Content>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="auto"/>
@@ -366,8 +363,8 @@
                                 Style="{StaticResource BaseTextBlockStyle}"
                                 Text="{x:Bind Level, Mode=OneWay}"/>
                         </Grid>
-                    </wl:LiquidGlassButton.Content>
-                    <wl:LiquidGlassButton.Flyout>
+                    </Button.Content>
+                    <Button.Flyout>
                         <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" Placement="Right">
                             <StackPanel MaxWidth="320">
                                 <StackPanel.Resources>
@@ -424,8 +421,8 @@
                                 </ItemsControl>
                             </StackPanel>
                         </Flyout>
-                    </wl:LiquidGlassButton.Flyout>
-                </wl:LiquidGlassButton>
+                    </Button.Flyout>
+                </Button>
             </DataTemplate>
 
             <DataTemplate x:Key="AvatarPropertyTemplate" x:DataType="shva:AvatarProperty">
@@ -678,7 +675,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <Border Margin="16,16,16,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+            <Border Margin="20,16,20,0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                 <Border Style="{ThemeResource AcrylicSecondaryBorderCardStyle}">
                     <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
                         <CommandBar.Content>
@@ -688,11 +685,10 @@
                                     Margin="4,8,0,0"
                                     LocalSettingKeySuffixForCurrent="AvatarPropertyPage.Summary.Avatars"/>
                                 <shuxc:SizeRestrictedContentControl Margin="8,8,0,0">
-                                    <wl:LiquidGlassComboBox
+                                    <ComboBox
                                         Height="32"
                                         Padding="12,6,0,7"
                                         shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                        shuxcth:ControlMaterialState.IsManaged="True"
                                         ItemTemplate="{StaticResource NameValueItemTemplate}"
                                         ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.SortDescriptionKinds, DataContext.SortDescriptionKinds.IsDefaultOrEmpty), Mode=OneWay}"
                                         SelectedItem="{x:Bind DataContext.SortDescriptionKind, Mode=TwoWay}"
@@ -795,8 +791,6 @@
                         </cwc:Case>
                         <cwc:Case Value="List">
                             <SplitView
-                                shuxcth:MaterialBackground.GlassPaneBrush="{ThemeResource HutaoSurfaceBrush}"
-                                shuxcth:MaterialBackground.NativePaneBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                 DisplayMode="Inline"
                                 IsPaneOpen="True"
                                 OpenPaneLength="{StaticResource CompatSplitViewOpenPaneLength}">
@@ -842,7 +836,7 @@
                                         <ScrollViewer shuxc:ScrollViewerHelper.ScrollToTopAssociatedObject="{x:Bind DataContext.Summary.Avatars.CurrentItem, Mode=OneWay}" Visibility="{x:Bind DataContext.Summary.Avatars.CurrentItem, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                                             <StackPanel
                                                 MaxWidth="800"
-                                                Margin="16"
+                                                Margin="20"
                                                 HorizontalAlignment="Left"
                                                 Spacing="16">
                                                 <StackPanel.ChildrenTransitions>
@@ -888,7 +882,7 @@
                                                         <StackPanel
                                                             Grid.Row="0"
                                                             Grid.Column="0"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             HorizontalAlignment="Left"
                                                             VerticalAlignment="Top">
                                                             <Grid HorizontalAlignment="Left">
@@ -957,16 +951,15 @@
                                                                     <ColumnDefinition/>
                                                                     <ColumnDefinition Width="auto"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <wl:LiquidGlassButton
+                                                                <Button
                                                                     Padding="0"
                                                                     cw:Effects.Shadow="{ThemeResource CompatCardShadow}"
-                                                                    shuxcth:ControlMaterialState.IsManaged="True"
                                                                     BorderBrush="{x:Null}"
                                                                     BorderThickness="0">
-                                                                    <wl:LiquidGlassButton.Content>
+                                                                    <Button.Content>
                                                                         <shuxc:ItemIcon Icon="{x:Bind DataContext.Summary.Avatars.CurrentItem.Weapon.Icon, Mode=OneWay}" Quality="{x:Bind DataContext.Summary.Avatars.CurrentItem.Weapon.Quality, Mode=OneWay}"/>
-                                                                    </wl:LiquidGlassButton.Content>
-                                                                    <wl:LiquidGlassButton.Flyout>
+                                                                    </Button.Content>
+                                                                    <Button.Flyout>
                                                                         <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" Placement="BottomEdgeAlignedLeft">
                                                                             <StackPanel>
                                                                                 <StackPanel.Resources>
@@ -995,8 +988,8 @@
                                                                                     Description="{x:Bind DataContext.Summary.Avatars.CurrentItem.Weapon.AffixDescription, Mode=OneWay}"/>
                                                                             </StackPanel>
                                                                         </Flyout>
-                                                                    </wl:LiquidGlassButton.Flyout>
-                                                                </wl:LiquidGlassButton>
+                                                                    </Button.Flyout>
+                                                                </Button>
                                                                 <StackPanel Grid.Column="1" Margin="16,0,0,0">
                                                                     <TextBlock
                                                                         Foreground="#FFFFFFFF"
@@ -1025,7 +1018,7 @@
                                                             Grid.Row="0"
                                                             Grid.RowSpan="2"
                                                             Grid.Column="1"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             VerticalAlignment="Bottom"
                                                             ItemTemplate="{StaticResource AvatarSkillTemplate}"
                                                             ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Summary.Avatars.CurrentItem.Skills, DataContext.Summary.Avatars.CurrentItem.Skills.IsDefaultOrEmpty), Mode=OneWay}"/>
@@ -1033,7 +1026,7 @@
                                                         <ItemsControl
                                                             Grid.Row="1"
                                                             Grid.Column="0"
-                                                            Margin="16"
+                                                            Margin="20"
                                                             ItemTemplate="{StaticResource AvatarConstellationTemplate}"
                                                             ItemsPanel="{StaticResource HorizontalStackPanelSpacing0Template}"
                                                             ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Summary.Avatars.CurrentItem.Constellations, DataContext.Summary.Avatars.CurrentItem.Constellations.IsDefaultOrEmpty), Mode=OneWay}"/>
@@ -1056,9 +1049,7 @@
                                                         HorizontalContentAlignment="Stretch"
                                                         Header="{shuxm:ResourceString Name=ViewPageAvatarPropertyHeader}">
                                                         <Border
-                                                            Margin="0,-1,0,0"
-                                                            shuxcth:MaterialBackground.GlassBrush="{ThemeResource HutaoSurfaceBrush}"
-                                                            shuxcth:MaterialBackground.NativeBrush="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                                            Margin="0,-1,0,0" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
                                                             BorderThickness="0">
                                                             <ItemsControl ItemTemplate="{StaticResource AvatarPropertyTemplate}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Summary.Avatars.CurrentItem.Properties, DataContext.Summary.Avatars.CurrentItem.Properties.IsDefaultOrEmpty), Mode=OneWay}"/>
                                                         </Border>

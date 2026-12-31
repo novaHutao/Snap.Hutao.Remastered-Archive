@@ -23,7 +23,6 @@
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.Game"
-    xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvg:LaunchGameViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     mc:Ignorable="d">
@@ -62,11 +61,10 @@
                         HorizontalAlignment="Right"
                         Orientation="Horizontal">
                         <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                        <wl:LiquidGlassButton
+                        <Button
                             MinWidth="35.2"
                             Margin="4,8"
                             VerticalAlignment="Stretch"
-                            shuxcth:ControlMaterialState.IsManaged="True"
                             CommandParameter="{x:Bind Mode=OneWay}"
                             Content="&#xE8AC;"
                             FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -75,11 +73,10 @@
                             ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchAccountRenameToolTip}"
                             Unloaded="OnTemplateCommandUnloaded"/>
                         <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                        <wl:LiquidGlassButton
+                        <Button
                             MinWidth="35.2"
                             Margin="4,8,0,8"
                             VerticalAlignment="Stretch"
-                            shuxcth:ControlMaterialState.IsManaged="True"
                             CommandParameter="{x:Bind Mode=OneWay}"
                             Content="&#xE74D;"
                             FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -103,12 +100,11 @@
                         VerticalAlignment="Center"
                         Text="{x:Bind Path, Mode=OneWay}"/>
                     <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                    <wl:LiquidGlassButton
+                    <Button
                         Grid.Column="1"
                         MinWidth="48"
                         Margin="4,8,0,8"
                         VerticalAlignment="Stretch"
-                        shuxcth:ControlMaterialState.IsManaged="True"
                         CommandParameter="{x:Bind Mode=OneWay}"
                         Content="&#xE74D;"
                         FontFamily="{StaticResource SymbolThemeFontFamily}"
@@ -131,13 +127,12 @@
 
                             <TextBlock VerticalAlignment="Center" Text="{x:Bind Mode=OneTime}"/>
                             <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                            <wl:LiquidGlassButton
+                            <Button
                                 Grid.Column="1"
                                 MinWidth="32"
                                 MinHeight="32"
                                 Padding="0"
                                 VerticalAlignment="Center"
-                                shuxcth:ControlMaterialState.IsManaged="True"
                                 CommandParameter="{x:Bind Mode=OneTime}"
                                 Content="&#xE711;"
                                 FontFamily="{ThemeResource SymbolThemeFontFamily}"
@@ -157,8 +152,10 @@
     <shuxc:StandardView ShowCondition="{x:Bind DataContext.GamePathEntryValid.Value, Mode=OneWay}" Style="{ThemeResource DefaultStandardViewStyle}">
         <shuxc:StandardView.EmptyContent>
             <Border
-                Margin="128,0"
-                Padding="16"
+                MaxWidth="640"
+                Margin="24"
+                Padding="28"
+                HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Style="{ThemeResource AcrylicBorderCardStyle}">
                 <StackPanel
@@ -229,10 +226,9 @@
                                 Orientation="Horizontal"
                                 Spacing="6">
                                 <shuxc:SizeRestrictedContentControl VerticalAlignment="Center">
-                                    <wl:LiquidGlassComboBox
+                                    <ComboBox
                                         MinWidth="140"
                                         shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                        shuxcth:ControlMaterialState.IsManaged="True"
                                         ItemTemplate="{StaticResource LaunchGamePresetNameTemplate}"
                                         ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.PresetConfigs, DataContext.PresetConfigs.IsDefaultOrEmpty), Mode=OneWay}"
                                         PlaceholderText="{shuxm:ResourceString Name=ViewPageLaunchGamePresetPlaceholder}"
@@ -240,16 +236,15 @@
                                         Style="{ThemeResource CommandBarComboBoxStyle}"
                                         ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGamePresetHeader}"/>
                                 </shuxc:SizeRestrictedContentControl>
-                                <wl:LiquidGlassButton
+                                <Button
                                     Width="36"
                                     Height="36"
                                     Padding="0"
                                     VerticalAlignment="Center"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Command="{x:Bind DataContext.ConfigureLaunchPresetCommand, Mode=OneWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGamePresetConfigure}">
                                     <FontIcon FontSize="14" Glyph="&#xE70F;"/>
-                                </wl:LiquidGlassButton>
+                                </Button>
                             </StackPanel>
                         </AppBarElementContainer>
                         <AppBarButton
@@ -271,10 +266,11 @@
                         <AppBarSeparator/>
                     </CommandBar>
                     <dev:FillButton
-                        Margin="0,0,2,0"
+                        MinHeight="44"
+                        Margin="4,0,4,0"
                         Command="{x:Bind DataContext.LaunchCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewPageLaunchGameAction}"
-                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        CornerRadius="20"
                         Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
                         IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
                 </StackPanel>
@@ -282,7 +278,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameOptionsHeader}">
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="16">
+                    <StackPanel Margin="20" Spacing="16">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -454,8 +450,7 @@
                                             Header="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchSchemeHeader}"
                                             HeaderIcon="{shuxm:FontIcon Glyph=&#xE8AB;}">
                                             <StackPanel Orientation="Horizontal" Spacing="{ThemeResource SettingsCardContentControlSpacing}">
-                                                <wl:LiquidGlassButton
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                <Button
                                                     Command="{x:Bind DataContext.ConvertCommand, Mode=OneWay}"
                                                     Content="{shuxm:ResourceString Name=ViewPageLaunchGameSwitchSchemeAction}"
                                                     Style="{ThemeResource SettingButtonStyle}"/>
@@ -477,8 +472,7 @@
                                                 Header="{shuxm:ResourceString Name=ViewPageLaunchGameOverlayHeader}"
                                                 HeaderIcon="{shuxm:FontIcon Glyph=&#xEB91;}"
                                                 IsExpanded="True">
-                                                <wl:LiquidGlassToggleSwitch
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                <ToggleSwitch
                                                     IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                                                     IsOn="{x:Bind DataContext.LaunchOptions.UsingOverlay.Value, Mode=TwoWay}"/>
                                                 <cwc:SettingsExpander.Items>
@@ -522,10 +516,9 @@
                                         Header="{shuxm:ResourceString Name=ViewPageLaunchGameUseHoyolabAccountHeader}"
                                         HeaderIcon="{shuxm:FontIcon Glyph=&#xE748;}"
                                         IsEnabled="{x:Bind DataContext.LaunchOptions.AreCommandLineArgumentsEnabled.Value, Mode=OneWay}">
-                                        <wl:LiquidGlassToggleSwitch
+                                        <ToggleSwitch
                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
                                             Margin="0 0 28 0"
-                                            shuxcth:ControlMaterialState.IsManaged="True"
                                             IsOn="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Mode=TwoWay}"/>
                                     </cwc:SettingsCard>
                                     <cwc:SettingsCard
@@ -572,10 +565,9 @@
                                         Description="{shuxm:ResourceString Name=ViewPageLaunchGameWindowsHDRDescription}"
                                         Header="{shuxm:ResourceString Name=ViewPageLaunchGameWindowsHDRHeader}"
                                         HeaderIcon="{shuxm:FontIcon Glyph=&#xE7F7;}">
-                                        <wl:LiquidGlassToggleSwitch
+                                        <ToggleSwitch
                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
                                             Margin="0 0 28 0"
-                                            shuxcth:ControlMaterialState.IsManaged="True"
                                             IsOn="{x:Bind DataContext.LaunchOptions.IsWindowsHDREnabled.Value, Mode=TwoWay}"/>
                                     </cwc:SettingsCard>
                                     <ScrollViewer>
@@ -585,54 +577,47 @@
                                             Header="{shuxm:ResourceString Name=ViewPageLaunchGameArgumentsHeader}"
                                             HeaderIcon="{shuxm:FontIcon Glyph=&#xE943;}"
                                             IsExpanded="True">
-                                            <wl:LiquidGlassToggleSwitch
+                                            <ToggleSwitch
                                                 MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                 IsOn="{x:Bind DataContext.LaunchOptions.AreCommandLineArgumentsEnabled.Value, Mode=TwoWay}"/>
                                             <cwc:SettingsExpander.Items>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceExclusiveDescription}" Header="-window-mode exclusive">
-                                                    <wl:LiquidGlassToggleSwitch
+                                                    <ToggleSwitch
                                                         MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         IsOn="{x:Bind DataContext.LaunchOptions.IsExclusive.Value, Mode=TwoWay}"/>
                                                 </cwc:SettingsCard>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceFullscreenDescription}" Header="-screen-fullscreen">
-                                                    <wl:LiquidGlassToggleSwitch
+                                                    <ToggleSwitch
                                                         MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         IsOn="{x:Bind DataContext.LaunchOptions.IsFullScreen.Value, Mode=TwoWay}"/>
                                                 </cwc:SettingsCard>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceBorderlessDescription}" Header="-popupwindow">
-                                                    <wl:LiquidGlassToggleSwitch
+                                                    <ToggleSwitch
                                                         MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         IsOn="{x:Bind DataContext.LaunchOptions.IsBorderless.Value, Mode=TwoWay}"/>
                                                 </cwc:SettingsCard>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameAppearancePlatformTypeDescription}" Header="-platform_type">
                                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                                         <shuxc:SizeRestrictedContentControl VerticalAlignment="Center">
-                                                            <wl:LiquidGlassComboBox
+                                                            <ComboBox
                                                                 MinWidth="{ThemeResource SettingsCardContentControlMinWidth2}"
                                                                 shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                                 HorizontalAlignment="Right"
                                                                 IsEnabled="{x:Bind DataContext.LaunchOptions.IsPlatformTypeEnabled.Value, Mode=OneWay}"
                                                                 ItemTemplate="{StaticResource NameValueItemTemplate}"
                                                                 ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.LaunchOptions.PlatformTypes, DataContext.LaunchOptions.PlatformTypes.IsDefaultOrEmpty), Mode=OneWay}"
                                                                 SelectedItem="{x:Bind DataContext.SelectedPlatformType.Value, Mode=TwoWay}"/>
                                                         </shuxc:SizeRestrictedContentControl>
-                                                        <wl:LiquidGlassToggleSwitch
+                                                        <ToggleSwitch
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             IsOn="{x:Bind DataContext.LaunchOptions.IsPlatformTypeEnabled.Value, Mode=TwoWay}"/>
                                                     </StackPanel>
                                                 </cwc:SettingsCard>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceAspectRatioDescription}" Header="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceAspectRatioHeader}">
                                                     <shuxc:SizeRestrictedContentControl Margin="0,0,130,0" VerticalAlignment="Center">
-                                                        <wl:LiquidGlassComboBox
+                                                        <ComboBox
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth2}"
                                                             shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             ItemTemplateSelector="{StaticResource AspectRatioComboBoxTemplateSelector}"
                                                             ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.LaunchOptions.AspectRatios.Value, DataContext.LaunchOptions.AspectRatios.Value.IsDefaultOrEmpty), Mode=OneWay}"
                                                             PlaceholderText="{shuxm:ResourceString Name=ViewPageLaunchGameAppearanceAspectRatioPlaceHolder}"
@@ -649,9 +634,8 @@
                                                             essential:NumberBoxHelper.AcrylicWorkaround="True"
                                                             IsEnabled="{x:Bind DataContext.LaunchOptions.IsScreenWidthEnabled.Value, Mode=OneWay}"
                                                             Value="{x:Bind DataContext.LaunchOptions.ScreenWidth.Value, Mode=TwoWay}"/>
-                                                        <wl:LiquidGlassToggleSwitch
+                                                        <ToggleSwitch
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             IsOn="{x:Bind DataContext.LaunchOptions.IsScreenWidthEnabled.Value, Mode=TwoWay}"/>
                                                     </StackPanel>
                                                 </cwc:SettingsCard>
@@ -664,32 +648,28 @@
                                                             essential:NumberBoxHelper.AcrylicWorkaround="True"
                                                             IsEnabled="{x:Bind DataContext.LaunchOptions.IsScreenHeightEnabled.Value, Mode=OneWay}"
                                                             Value="{x:Bind DataContext.LaunchOptions.ScreenHeight.Value, Mode=TwoWay}"/>
-                                                        <wl:LiquidGlassToggleSwitch
+                                                        <ToggleSwitch
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             IsOn="{x:Bind DataContext.LaunchOptions.IsScreenHeightEnabled.Value, Mode=TwoWay}"/>
                                                     </StackPanel>
                                                 </cwc:SettingsCard>
                                                 <cwc:SettingsCard Description="{shuxm:ResourceString Name=ViewPageLaunchGameMonitorsDescription}" Header="-monitor">
                                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <wl:LiquidGlassButton
+                                                        <Button
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             Command="{x:Bind shvg:LaunchGameViewModel.IdentifyMonitorsCommand}"
                                                             Content="{shuxm:ResourceString Name=ViewModelLaunchGameIdentifyMonitorsAction}"/>
                                                         <shuxc:SizeRestrictedContentControl VerticalAlignment="Center">
-                                                            <wl:LiquidGlassComboBox
+                                                            <ComboBox
                                                                 MinWidth="{ThemeResource SettingsCardContentControlMinWidth2}"
                                                                 shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                                 IsEnabled="{x:Bind DataContext.LaunchOptions.IsMonitorEnabled.Value, Mode=OneWay}"
                                                                 ItemTemplate="{StaticResource NameValueItemTemplate}"
                                                                 ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.LaunchOptions.Monitors, DataContext.LaunchOptions.Monitors.IsDefaultOrEmpty), Mode=OneWay}"
                                                                 SelectedItem="{x:Bind DataContext.LaunchOptions.Monitor.Value, Mode=TwoWay}"/>
                                                         </shuxc:SizeRestrictedContentControl>
-                                                        <wl:LiquidGlassToggleSwitch
+                                                        <ToggleSwitch
                                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
                                                             IsOn="{x:Bind DataContext.LaunchOptions.IsMonitorEnabled.Value, Mode=TwoWay}"/>
                                                     </StackPanel>
                                                 </cwc:SettingsCard>
@@ -709,9 +689,8 @@
                                         Description="{shuxm:ResourceString Name=ViewPageLaunchGameBetterGIDescription}"
                                         Header="{shuxm:ResourceString Name=ViewPageLaunchGameBetterGIHeader}"
                                         HeaderIcon="{shuxm:FontIcon Glyph=&#xE961;}">
-                                        <wl:LiquidGlassToggleSwitch
+                                        <ToggleSwitch
                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                            shuxcth:ControlMaterialState.IsManaged="True"
                                             IsOn="{x:Bind DataContext.LaunchOptions.UsingBetterGenshinImpactAutomation.Value, Mode=TwoWay}"/>
                                         <cwc:SettingsExpander.Items>
                                             <cwc:SettingsCard
@@ -720,15 +699,13 @@
                                                 Header="{shuxm:ResourceString Name=ViewPageLaunchGameBetterGIPickPathHeader}"
                                                 HeaderIcon="{shuxm:FontIcon Glyph=&#xE8AC;}">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <wl:LiquidGlassTextBox
+                                                    <TextBox
                                                         Width="320"
                                                         VerticalAlignment="Center"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         Text="{x:Bind DataContext.LaunchOptions.BetterGenshinImpactPath.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    <wl:LiquidGlassButton
+                                                    <Button
                                                         Width="50"
                                                         Height="34"
-                                                        shuxcth:ControlMaterialState.IsManaged="True"
                                                         Command="{x:Bind DataContext.PickBetterGenshinImpactPathCommand, Mode=OneWay}"
                                                         Content="{shuxm:FontIcon Glyph=&#xE8DA;}"/>
                                                 </StackPanel>
@@ -739,10 +716,9 @@
                                         Description="{shuxm:ResourceString Name=ViewPageLaunchGamePlayTimeDescription}"
                                         Header="{shuxm:ResourceString Name=ViewPageLaunchGamePlayTimeHeader}"
                                         HeaderIcon="{shuxm:FontIcon Glyph=&#xEC92;}">
-                                        <wl:LiquidGlassToggleSwitch
+                                        <ToggleSwitch
                                             MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
                                             Margin="0 0 28 0"
-                                            shuxcth:ControlMaterialState.IsManaged="True"
                                             IsOn="{x:Bind DataContext.LaunchOptions.UsingStarwardPlayTimeStatistics.Value, Mode=TwoWay}"/>
                                     </cwc:SettingsCard>
                                     <cwc:SettingsCard
@@ -760,7 +736,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameAdvancedStartOptionsHeader}">
                 <ScrollViewer>
-                    <StackPanel Margin="16" Spacing="8">
+                    <StackPanel Margin="20" Spacing="12">
                         <StackPanel.ChildrenTransitions>
                             <EntranceThemeTransition FromVerticalOffset="50"/>
                             <RepositionThemeTransition IsStaggeringEnabled="False"/>
@@ -880,32 +856,29 @@
                                                 Margin="0,0,16,0"
                                                 Orientation="Horizontal"
                                                 Spacing="8">
-                                                <wl:LiquidGlassButton
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                <Button
                                                     Command="{x:Bind DataContext.AddDelayedProgramCommand, Mode=OneWay}"
                                                     Style="{ThemeResource SettingButtonStyle}">
-                                                    <wl:LiquidGlassButton.Content>
+                                                    <Button.Content>
                                                         <FontIcon Glyph="&#xE710;"/>
-                                                    </wl:LiquidGlassButton.Content>
-                                                </wl:LiquidGlassButton>
-                                                <wl:LiquidGlassButton
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    </Button.Content>
+                                                </Button>
+                                                <Button
                                                     Command="{x:Bind DataContext.EditDelayedProgramCommand, Mode=OneWay}"
                                                     IsEnabled="{x:Bind DataContext.SelectedDelayedProgramEntry, Converter={StaticResource EmptyObjectToBoolConverter}, Mode=OneWay}"
                                                     Style="{ThemeResource SettingButtonStyle}">
-                                                    <wl:LiquidGlassButton.Content>
+                                                    <Button.Content>
                                                         <FontIcon Glyph="&#xE70F;"/>
-                                                    </wl:LiquidGlassButton.Content>
-                                                </wl:LiquidGlassButton>
-                                                <wl:LiquidGlassButton
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
+                                                    </Button.Content>
+                                                </Button>
+                                                <Button
                                                     Command="{x:Bind DataContext.RemoveDelayedProgramCommand, Mode=OneWay}"
                                                     IsEnabled="{x:Bind DataContext.SelectedDelayedProgramEntry, Converter={StaticResource EmptyObjectToBoolConverter}, Mode=OneWay}"
                                                     Style="{ThemeResource SettingButtonStyle}">
-                                                    <wl:LiquidGlassButton.Content>
+                                                    <Button.Content>
                                                         <FontIcon Glyph="&#xE74D;"/>
-                                                    </wl:LiquidGlassButton.Content>
-                                                </wl:LiquidGlassButton>
+                                                    </Button.Content>
+                                                </Button>
                                             </StackPanel>
                                         </shuxcc:TitleCard.TitleContent>
                                         <shuxcc:TitleCard.Content>
@@ -929,39 +902,36 @@
                                                 <ListView.ItemTemplate>
                                                     <DataTemplate x:DataType="shas:AdvancedStartDelayedProgramEntry">
                                                         <cwc:DataRow>
-                                                            <wl:LiquidGlassTextBox
+                                                            <TextBox
                                                                 MinWidth="5"
                                                                 Margin="0,0,30,0"
                                                                 VerticalAlignment="Center"
-                                                                shuxcth:ControlMaterialState.IsManaged="True"
                                                                 Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="Auto"/>
                                                                     <ColumnDefinition Width="Auto"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <wl:LiquidGlassTextBox
+                                                                <TextBox
                                                                     Grid.Column="0"
                                                                     Width="Auto"
                                                                     VerticalAlignment="Center"
-                                                                    shuxcth:ControlMaterialState.IsManaged="True"
                                                                     Text="{x:Bind Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                     TextWrapping="NoWrap"/>
-                                                                <wl:LiquidGlassButton
+                                                                <Button
                                                                     Grid.Column="1"
                                                                     MinWidth="24"
                                                                     Margin="8,0,0,0"
                                                                     VerticalAlignment="Center"
-                                                                    shuxcth:ControlMaterialState.IsManaged="True"
                                                                     CommandParameter="{x:Bind Mode=OneWay}"
                                                                     Loaded="OnTemplateCommandLoaded"
                                                                     Style="{ThemeResource SettingButtonStyle}"
                                                                     Tag="PickDelayedProgramPathCommand"
                                                                     Unloaded="OnTemplateCommandUnloaded">
-                                                                    <wl:LiquidGlassButton.Content>
+                                                                    <Button.Content>
                                                                         <FontIcon Glyph="&#xEC50;"/>
-                                                                    </wl:LiquidGlassButton.Content>
-                                                                </wl:LiquidGlassButton>
+                                                                    </Button.Content>
+                                                                </Button>
                                                             </Grid>
                                                             <NumberBox
                                                                 MinWidth="36"
@@ -991,13 +961,13 @@
                                                 Header="{shuxm:ResourceString Name=ViewPageLaunchGameAdvancedStartCoStartAdvancedHeader}"
                                                 IsActionIconVisible="False"
                                                 IsClickEnabled="False">
-                                                <wl:LiquidGlassToggleSwitch shuxcth:ControlMaterialState.IsManaged="True" IsOn="{x:Bind DataContext.LaunchOptions.AdvancedStartDelayedOnAdvancedStart.Value, Mode=TwoWay}"/>
+                                                <ToggleSwitch IsOn="{x:Bind DataContext.LaunchOptions.AdvancedStartDelayedOnAdvancedStart.Value, Mode=TwoWay}"/>
                                             </cwc:SettingsCard>
                                             <cwc:SettingsCard
                                                 Header="{shuxm:ResourceString Name=ViewPageLaunchGameAdvancedStartCoStartGameHeader}"
                                                 IsActionIconVisible="False"
                                                 IsClickEnabled="False">
-                                                <wl:LiquidGlassToggleSwitch shuxcth:ControlMaterialState.IsManaged="True" IsOn="{x:Bind DataContext.LaunchOptions.AdvancedStartDelayedOnGameLaunch.Value, Mode=TwoWay}"/>
+                                                <ToggleSwitch IsOn="{x:Bind DataContext.LaunchOptions.AdvancedStartDelayedOnGameLaunch.Value, Mode=TwoWay}"/>
                                             </cwc:SettingsCard>
 
                                         </cwc:SettingsExpander.Items>
@@ -1011,7 +981,7 @@
 
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandOptionsHeader}">
                 <Border
-                    Margin="16,16,16,0"
+                    Margin="20,16,20,20"
                     Padding="0"
                     cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Grid x:Name="IslandOptionsGrid" Style="{ThemeResource AcrylicGridCardStyle}">
@@ -1040,10 +1010,9 @@
                                     Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionDescription}"/>
                             </StackPanel>
 
-                            <wl:LiquidGlassToggleSwitch
+                            <ToggleSwitch
                                 Grid.Column="1"
                                 MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
-                                shuxcth:ControlMaterialState.IsManaged="True"
                                 IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                                 IsOn="{x:Bind DataContext.LaunchOptions.IsIslandEnabled.Value, Mode=TwoWay}"/>
                         </Grid>
@@ -1109,10 +1078,9 @@
                                     <RowDefinition Height="auto"/>
                                 </Grid.RowDefinitions>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="0"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFovHotSwitchHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.IsSetFieldOfViewEnabled.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
@@ -1130,10 +1098,9 @@
                                     SpinButtonPlacementMode="Inline"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFovDescription}"
                                     Value="{x:Bind DataContext.LaunchOptions.TargetFov.Value, Mode=TwoWay}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="0"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogHeader}"
                                     IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetFieldOfViewEnabled.Value, Mode=OneWay}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisableFog.Value, Mode=TwoWay}"
@@ -1141,23 +1108,21 @@
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogDescription}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="TargetFpsToggleSwitch"
                                     Grid.Row="1"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     IsOn="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}">
                                     <mxi:Interaction.Behaviors>
                                         <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
                                     </mxi:Interaction.Behaviors>
-                                    <wl:LiquidGlassToggleSwitch.Header>
+                                    <ToggleSwitch.Header>
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHotSwitchHeader}"/>
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Padding="1,1,0.5,0.5"
-                                                VerticalAlignment="Center"
-                                                shuxcth:ControlMaterialState.IsManaged="True">
+                                                VerticalAlignment="Center">
                                                 <mxi:Interaction.Behaviors>
                                                     <shuxb:StaticEventTriggerBehavior EventName="Click">
                                                         <shuxb:StaticEventTriggerBehavior.Actions>
@@ -1169,10 +1134,10 @@
                                                     FontSize="12"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE946;"/>
-                                            </wl:LiquidGlassButton>
+                                            </Button>
                                         </StackPanel>
-                                    </wl:LiquidGlassToggleSwitch.Header>
-                                </wl:LiquidGlassToggleSwitch>
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
                                 <TeachingTip
                                     x:Name="TargetFpsTeachingTip"
                                     Title="帧率限制解除（genshin-fps-unlock v3.6.1）"
@@ -1195,19 +1160,17 @@
                                     SpinButtonPlacementMode="Inline"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameUnlockFpsDescription}"
                                     Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="DisablePlayerPerspectiveToggleSwitch"
                                     Grid.Row="1"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisablePlayerPerspective.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="2"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsToggleHeader}"
                                     IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=TwoWay}"
@@ -1226,11 +1189,10 @@
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"
                                     Value="{x:Bind DataContext.LaunchOptions.BackgroundTargetFps.Value, Mode=TwoWay}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="HideQuestBannerToggleSwitch"
                                     Grid.Row="3"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HideQuestBanner.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
@@ -1238,13 +1200,12 @@
                                     <mxi:Interaction.Behaviors>
                                         <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
                                     </mxi:Interaction.Behaviors>
-                                    <wl:LiquidGlassToggleSwitch.Header>
+                                    <ToggleSwitch.Header>
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameHideQuestBannerHotSwitchHeader}"/>
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Padding="1,1,0.5,0.5"
-                                                VerticalAlignment="Center"
-                                                shuxcth:ControlMaterialState.IsManaged="True">
+                                                VerticalAlignment="Center">
                                                 <mxi:Interaction.Behaviors>
                                                     <shuxb:StaticEventTriggerBehavior EventName="Click">
                                                         <shuxb:StaticEventTriggerBehavior.Actions>
@@ -1256,10 +1217,10 @@
                                                     FontSize="12"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE946;"/>
-                                            </wl:LiquidGlassButton>
+                                            </Button>
                                         </StackPanel>
-                                    </wl:LiquidGlassToggleSwitch.Header>
-                                </wl:LiquidGlassToggleSwitch>
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
                                 <TeachingTip
                                     x:Name="HideQuestBannerTeachingTip"
                                     Title="{shuxm:ResourceString Name=ViewPageLaunchGameHideQuestBannerHotSwitchHeader}"
@@ -1272,59 +1233,53 @@
                                         <Image Source="ms-appx:///Resource/TeachingTip/LaunchGameIslandHideQuestBanner.png"/>
                                     </TeachingTip.HeroContent>
                                 </TeachingTip>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="3"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameRemoveOpenTeamProgressHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.RemoveOpenTeamProgress.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameRemoveOpenTeamProgressDescription}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="3"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerDiveMosaicHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisablePlayerDiveMosaic.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="4"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameEventCameraMoveHotSwitchHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisableEventCameraMove.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="4"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewOverlayDisableShowDamageTextToolTip}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisableShowDamageText.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="RedirectCatherineToggleSwitch"
                                     Grid.Row="4"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     IsOn="{x:Bind DataContext.LaunchOptions.RedirectCatherine.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineDescription}">
                                     <mxi:Interaction.Behaviors>
                                         <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
                                     </mxi:Interaction.Behaviors>
-                                    <wl:LiquidGlassToggleSwitch.Header>
+                                    <ToggleSwitch.Header>
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"/>
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Padding="1,1,0.5,0.5"
-                                                VerticalAlignment="Center"
-                                                shuxcth:ControlMaterialState.IsManaged="True">
+                                                VerticalAlignment="Center">
                                                 <mxi:Interaction.Behaviors>
                                                     <shuxb:StaticEventTriggerBehavior EventName="Click">
                                                         <shuxb:StaticEventTriggerBehavior.Actions>
@@ -1336,10 +1291,10 @@
                                                     FontSize="12"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE946;"/>
-                                            </wl:LiquidGlassButton>
+                                            </Button>
                                         </StackPanel>
-                                    </wl:LiquidGlassToggleSwitch.Header>
-                                </wl:LiquidGlassToggleSwitch>
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
                                 <TeachingTip
                                     x:Name="RedirectCatherineTeachingTip"
                                     Title="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"
@@ -1352,24 +1307,22 @@
                                         <Image Source="ms-appx:///Resource/TeachingTip/LaunchGameIslandRedirectCatherine.gif"/>
                                     </TeachingTip.HeroContent>
                                 </TeachingTip>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="RedirectCombineEntryToggleSwitch"
                                     Grid.Row="5"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     IsOn="{x:Bind DataContext.LaunchOptions.RedirectCombineEntry.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryDescription}">
                                     <mxi:Interaction.Behaviors>
                                         <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
                                     </mxi:Interaction.Behaviors>
-                                    <wl:LiquidGlassToggleSwitch.Header>
+                                    <ToggleSwitch.Header>
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryHeader}"/>
-                                            <wl:LiquidGlassButton
+                                            <Button
                                                 Padding="1,1,0.5,0.5"
                                                 HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                shuxcth:ControlMaterialState.IsManaged="True">
+                                                VerticalAlignment="Center">
                                                 <mxi:Interaction.Behaviors>
                                                     <shuxb:StaticEventTriggerBehavior EventName="Click">
                                                         <shuxb:StaticEventTriggerBehavior.Actions>
@@ -1381,10 +1334,10 @@
                                                     FontSize="12"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Glyph="&#xE946;"/>
-                                            </wl:LiquidGlassButton>
+                                            </Button>
                                         </StackPanel>
-                                    </wl:LiquidGlassToggleSwitch.Header>
-                                </wl:LiquidGlassToggleSwitch>
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
                                 <TeachingTip
                                     x:Name="RedirectCombineEntryTeachingTip"
                                     Title="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryHeader}"
@@ -1407,124 +1360,103 @@
                                     <shuxc:HotKeyEditor SelectedKey="{x:Bind DataContext.LaunchOptions.CombineMenuHotkey.Value, Mode=TwoWay, Converter={StaticResource IntToNameValueVirtualKeyConverter}}"/>
                                 </StackPanel>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="5"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.LegacyPaimonMenu.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuDescription}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="6"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameEnableInLevelClockPageSpeedUpHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.EnableInLevelClockPageSpeedUp.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameEnableInLevelClockPageSpeedUpDescription}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="6"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandWeakMapCheckHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.WeakMapCheck.Value, Mode=TwoWay}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="6"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandUsingTouchScreenHeader}"
                                     IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.UsingTouchScreen.Value, Mode=TwoWay}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="7"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandGamepadHotSwitchEnabledHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.GamepadHotSwitchEnabled.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandGamepadHotSwitchEnabledDescription}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="7"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDisplayPaimonHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisplayPaimon.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDisplayPaimonDescription}"/>
 
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="OriginalResinAllowedToggleSwitch"
                                     Grid.Row="7"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowOriginalResinHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000106Allowed.Value, Mode=TwoWay}"
-                                    Unchecked="ResinListItemToggle_Toggled"/>
-                                <wl:LiquidGlassToggleSwitch
+                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000106Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+                                <ToggleSwitch
                                     x:Name="PrimogemAllowedToggleSwitch"
                                     Grid.Row="8"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowPrimogemHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000201Allowed.Value, Mode=TwoWay}"
-                                    Unchecked="ResinListItemToggle_Toggled"/>
-                                <wl:LiquidGlassToggleSwitch
+                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000201Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+                                <ToggleSwitch
                                     x:Name="FragileResinAllowedToggleSwitch"
                                     Grid.Row="8"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowFragileResinHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107009Allowed.Value, Mode=TwoWay}"
-                                    Unchecked="ResinListItemToggle_Toggled"/>
-                                <wl:LiquidGlassToggleSwitch
+                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107009Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+                                <ToggleSwitch
                                     x:Name="TransientResinAllowedToggleSwitch"
                                     Grid.Row="8"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowTransientResinHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107012Allowed.Value, Mode=TwoWay}"
-                                    Unchecked="ResinListItemToggle_Toggled"/>
-                                <wl:LiquidGlassToggleSwitch
+                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107012Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+                                <ToggleSwitch
                                     x:Name="CondensedResinAllowedToggleSwitch"
                                     Grid.Row="9"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowCondensedResinHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId220007Allowed.Value, Mode=TwoWay}"
-                                    Unchecked="ResinListItemToggle_Toggled"/>
-                                <wl:LiquidGlassToggleSwitch
+                                    IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId220007Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+                                <ToggleSwitch
                                     Grid.Row="9"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHideGrassHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HideGrass.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHideGrassDescription}"/>
                                 <!--  Hidden items should be at the end  -->
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="9"
                                     Grid.Column="2"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDebugModeHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DebugMode.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDebugModeDescription}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     Grid.Row="10"
                                     Grid.Column="0"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHidePlayerInfoHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HidePlayerInfo.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHidePlayerInfoDescription}"
                                     Visibility="{x:Bind DataContext.IsDeveloperAndLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                <wl:LiquidGlassToggleSwitch
+                                <ToggleSwitch
                                     x:Name="FastSkipTalkToggleSwitch"
                                     Grid.Row="10"
                                     Grid.Column="1"
-                                    shuxcth:ControlMaterialState.IsManaged="True"
-                                    Checked="FastSkipTalkToggleSwitch_Toggled"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandFastSkipTalkHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.FastSkipTalk.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandFastSkipTalkDescription}"
-                                    Visibility="{x:Bind DataContext.IsDeveloperAndLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                                    Visibility="{x:Bind DataContext.IsDeveloperAndLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" Toggled="FastSkipTalkToggleSwitch_Toggled"/>
                             </Grid>
                         </ScrollView>
                     </Grid>

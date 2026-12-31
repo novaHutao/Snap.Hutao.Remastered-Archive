@@ -109,13 +109,13 @@ public sealed partial class BackpackReliquaryScoreConfigDialog : ContentDialog
     {
         isUpdating = true;
 
-        SetSliderValue(CritSlider, CritSliderGlass, currentConfig.CritWeight);
-        SetSliderValue(CritHurtSlider, CritHurtSliderGlass, currentConfig.CritHurtWeight);
-        SetSliderValue(AttackPercentSlider, AttackPercentSliderGlass, currentConfig.AttackPercentWeight);
-        SetSliderValue(ChargeEfficiencySlider, ChargeEfficiencySliderGlass, currentConfig.ChargeEfficiencyWeight);
-        SetSliderValue(ElementalMasterySlider, ElementalMasterySliderGlass, currentConfig.ElementalMasteryWeight);
-        SetSliderValue(HpPercentSlider, HpPercentSliderGlass, currentConfig.HpPercentWeight);
-        SetSliderValue(DefensePercentSlider, DefensePercentSliderGlass, currentConfig.DefensePercentWeight);
+        CritSlider.Value = currentConfig.CritWeight;
+        CritHurtSlider.Value = currentConfig.CritHurtWeight;
+        AttackPercentSlider.Value = currentConfig.AttackPercentWeight;
+        ChargeEfficiencySlider.Value = currentConfig.ChargeEfficiencyWeight;
+        ElementalMasterySlider.Value = currentConfig.ElementalMasteryWeight;
+        HpPercentSlider.Value = currentConfig.HpPercentWeight;
+        DefensePercentSlider.Value = currentConfig.DefensePercentWeight;
 
         UpdateAllLabels();
 
@@ -134,12 +134,6 @@ public sealed partial class BackpackReliquaryScoreConfigDialog : ContentDialog
         DeleteButton.Visibility = match?.ConfigId.HasValue == true ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
         PresetComboBox.SelectedItem = match;
         isUpdating = false;
-    }
-
-    private static void SetSliderValue(Slider native, Slider glass, double value)
-    {
-        native.Value = value;
-        glass.Value = value;
     }
 
     /// <summary>
@@ -198,31 +192,9 @@ public sealed partial class BackpackReliquaryScoreConfigDialog : ContentDialog
         }
 
         double value = Math.Round(e.NewValue, 1);
-        (TextBlock label, Action<double> setter, Slider peer) = GetSliderBinding(sender);
+        (TextBlock label, Action<double> setter) = GetSliderBinding(sender);
         label.Text = value.ToString("F1", CultureInfo.CurrentCulture);
         setter(value);
-
-        // MaterialSwap keeps both instances alive but only one is in the visual tree.
-        // Sync the hidden peer so switching material does not reveal a stale value.
-        if (!ReferenceEquals(peer, sender) && peer.Value != value)
-        {
-            isUpdating = true;
-            try
-            {
-                peer.Value = value;
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                // A closing ContentDialog can detach the hidden peer while its value is
-                // still being written. Do not let that escape a UI event handler: it
-                // would leave ContentDialog.ShowAsync pending and block the next dialog.
-                Debug.WriteLine($"Reliquary score slider sync failed: {ex}");
-            }
-            finally
-            {
-                isUpdating = false;
-            }
-        }
 
         currentConfig.PresetKey = ReliquaryScoreConfigPreset.Custom;
     }
@@ -232,24 +204,17 @@ public sealed partial class BackpackReliquaryScoreConfigDialog : ContentDialog
         isClosing = true;
     }
 
-    private (TextBlock Label, Action<double> Setter, Slider Peer) GetSliderBinding(object sender)
+    private (TextBlock Label, Action<double> Setter) GetSliderBinding(object sender)
     {
         return sender switch
         {
-            _ when ReferenceEquals(sender, CritSlider) => (CritLabel, v => currentConfig.CritWeight = v, CritSliderGlass),
-            _ when ReferenceEquals(sender, CritSliderGlass) => (CritLabel, v => currentConfig.CritWeight = v, CritSlider),
-            _ when ReferenceEquals(sender, CritHurtSlider) => (CritHurtLabel, v => currentConfig.CritHurtWeight = v, CritHurtSliderGlass),
-            _ when ReferenceEquals(sender, CritHurtSliderGlass) => (CritHurtLabel, v => currentConfig.CritHurtWeight = v, CritHurtSlider),
-            _ when ReferenceEquals(sender, AttackPercentSlider) => (AttackPercentLabel, v => currentConfig.AttackPercentWeight = v, AttackPercentSliderGlass),
-            _ when ReferenceEquals(sender, AttackPercentSliderGlass) => (AttackPercentLabel, v => currentConfig.AttackPercentWeight = v, AttackPercentSlider),
-            _ when ReferenceEquals(sender, ChargeEfficiencySlider) => (ChargeEfficiencyLabel, v => currentConfig.ChargeEfficiencyWeight = v, ChargeEfficiencySliderGlass),
-            _ when ReferenceEquals(sender, ChargeEfficiencySliderGlass) => (ChargeEfficiencyLabel, v => currentConfig.ChargeEfficiencyWeight = v, ChargeEfficiencySlider),
-            _ when ReferenceEquals(sender, ElementalMasterySlider) => (ElementalMasteryLabel, v => currentConfig.ElementalMasteryWeight = v, ElementalMasterySliderGlass),
-            _ when ReferenceEquals(sender, ElementalMasterySliderGlass) => (ElementalMasteryLabel, v => currentConfig.ElementalMasteryWeight = v, ElementalMasterySlider),
-            _ when ReferenceEquals(sender, HpPercentSlider) => (HpPercentLabel, v => currentConfig.HpPercentWeight = v, HpPercentSliderGlass),
-            _ when ReferenceEquals(sender, HpPercentSliderGlass) => (HpPercentLabel, v => currentConfig.HpPercentWeight = v, HpPercentSlider),
-            _ when ReferenceEquals(sender, DefensePercentSlider) => (DefensePercentLabel, v => currentConfig.DefensePercentWeight = v, DefensePercentSliderGlass),
-            _ when ReferenceEquals(sender, DefensePercentSliderGlass) => (DefensePercentLabel, v => currentConfig.DefensePercentWeight = v, DefensePercentSlider),
+            _ when ReferenceEquals(sender, CritSlider) => (CritLabel, v => currentConfig.CritWeight = v),
+            _ when ReferenceEquals(sender, CritHurtSlider) => (CritHurtLabel, v => currentConfig.CritHurtWeight = v),
+            _ when ReferenceEquals(sender, AttackPercentSlider) => (AttackPercentLabel, v => currentConfig.AttackPercentWeight = v),
+            _ when ReferenceEquals(sender, ChargeEfficiencySlider) => (ChargeEfficiencyLabel, v => currentConfig.ChargeEfficiencyWeight = v),
+            _ when ReferenceEquals(sender, ElementalMasterySlider) => (ElementalMasteryLabel, v => currentConfig.ElementalMasteryWeight = v),
+            _ when ReferenceEquals(sender, HpPercentSlider) => (HpPercentLabel, v => currentConfig.HpPercentWeight = v),
+            _ when ReferenceEquals(sender, DefensePercentSlider) => (DefensePercentLabel, v => currentConfig.DefensePercentWeight = v),
             _ => throw new ArgumentException("Unknown slider", nameof(sender)),
         };
     }

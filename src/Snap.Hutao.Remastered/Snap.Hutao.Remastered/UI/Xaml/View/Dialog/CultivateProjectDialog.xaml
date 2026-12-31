@@ -8,7 +8,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Title="{shuxm:ResourceString Name=ViewDialogCultivateProjectTitle}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
     DefaultButton="Primary"
@@ -17,14 +16,12 @@
     mc:Ignorable="d">
 
     <StackPanel Spacing="16">
-        <wl:LiquidGlassTextBox
+        <TextBox
             VerticalAlignment="Top"
-            shuxcth:ControlMaterialState.IsManaged="True"
             PlaceholderText="{shuxm:ResourceString Name=ViewDialogCultivateProjectInputPlaceholder}"
             Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-        <wl:LiquidGlassComboBox
-            shuxcth:ControlMaterialState.IsManaged="True"
+        <ComboBox
             shuxcth:ComboBoxPopupLifetime.IsManaged="True"
             HorizontalAlignment="Stretch"
             ItemTemplate="{StaticResource NameValueItemTemplate}"

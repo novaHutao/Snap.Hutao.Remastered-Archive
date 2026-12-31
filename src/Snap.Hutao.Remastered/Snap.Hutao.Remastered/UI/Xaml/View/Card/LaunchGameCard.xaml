@@ -13,7 +13,6 @@
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.Game"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Height="{ThemeResource HomeAdaptiveCardHeight}"
     Padding="0"
     HorizontalAlignment="Stretch"
@@ -29,10 +28,10 @@
     <mxi:Interaction.Behaviors>
         <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.LoadCommand, Mode=OneWay}"/>
     </mxi:Interaction.Behaviors>
-    <Grid CornerRadius="{ThemeResource ControlCornerRadius}">
+    <Grid CornerRadius="20">
         <Grid
-            Margin="12"
-            RowSpacing="6"
+            Margin="16"
+            RowSpacing="8"
             Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
 
             <Grid.RowDefinitions>
@@ -114,8 +113,7 @@
                     </cwc:Case>
                 </cwc:SwitchPresenter>
 
-                <wl:LiquidGlassComboBox shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                    shuxcth:ControlMaterialState.IsManaged="True"
+                <ComboBox shuxcth:ComboBoxPopupLifetime.IsManaged="True"
                     Padding="12"
                     ItemTemplate="{StaticResource GameAccountNameTemplate}"
                     ItemsSource="{x:Bind DataContext.CurrentSchemeFilteredGameAccountsView.View, Mode=OneWay}"
@@ -125,10 +123,9 @@
                     Visibility="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
             </StackPanel>
 
-            <wl:LiquidGlassButton
+            <Button
                 Grid.Row="2"
                 VerticalAlignment="Stretch"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 Command="{x:Bind DataContext.LaunchCommand, Mode=OneWay}"
                 IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                 Style="{ThemeResource SettingButtonStyle}">
@@ -145,7 +142,7 @@
                         Text="{x:Bind DataContext.LaunchStatusOptions.LaunchStatus.Description, FallbackValue={x:Null}, Mode=OneWay}"
                         Visibility="{x:Bind DataContext.LaunchStatusOptions.LaunchStatus, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
                 </StackPanel>
-            </wl:LiquidGlassButton>
+            </Button>
         </Grid>
 
         <shuxc:Loading IsLoading="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}" Style="{ThemeResource DefaultLoadingCardStyle}"/>

@@ -6,9 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:essential="using:WinUI3Package"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
-    xmlns:wl="using:WinUI.LiquidGlass"
     Title="{shuxm:ResourceString Name=ViewDialogCultivatePromotionDeltaBatchTitle}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
     DefaultButton="Primary"
@@ -81,17 +79,14 @@
             Margin="0,13,0,0"
             Header="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyHeader}"
             SelectedIndex="0">
-            <wl:LiquidGlassRadioButton
+            <RadioButton
                 x:Name="GlassNative_3863"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 Content="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyPreserveExisting}"/>
-            <wl:LiquidGlassRadioButton
+            <RadioButton
                 x:Name="GlassNative_3989"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 Content="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyOverwriteExisting}"/>
-            <wl:LiquidGlassRadioButton
+            <RadioButton
                 x:Name="GlassNative_4116"
-                shuxcth:ControlMaterialState.IsManaged="True"
                 Content="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyCreateNewEntry}"/>
         </RadioButtons>
     </StackPanel>
