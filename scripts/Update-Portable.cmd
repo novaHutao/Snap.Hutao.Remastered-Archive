@@ -19,8 +19,11 @@ $RepoId = '1512115161'
 $RepoFull = "$RepoOwner/$RepoName"
 $ApiLatestUrl = "https://api.github.com/repos/$RepoFull/releases/latest"
 $ApiRepoIdLatestUrl = "https://api.github.com/repositories/$RepoId/releases/latest"
+$ApiReleasesUrl = "https://api.github.com/repos/$RepoFull/releases?per_page=30"
+$ApiRepoIdReleasesUrl = "https://api.github.com/repositories/$RepoId/releases?per_page=30"
 $WebLatestUrl = "https://github.com/$RepoFull/releases/latest"
-$UserAgent = 'Snap-Hutao-Portable-Updater/1.0'
+$WebReleasesAtomUrl = "https://github.com/$RepoFull/releases.atom"
+$UserAgent = 'Snap-Hutao-Portable-Updater/1.1'
 
 # Parse arguments passed through the batch wrapper (silent & non-interactive by default)
 $checkOnly = $false
@@ -29,6 +32,7 @@ $forceFull = $false
 $noLaunch = $false
 $silent = $true
 $nonInteractive = $true
+$channelOverride = $null
 
 $rawArgs = ''
 if ($null -ne $env:HUTAO_UPDATER_ARGS) {
@@ -36,8 +40,8 @@ if ($null -ne $env:HUTAO_UPDATER_ARGS) {
 }
 if ($rawArgs.Length -gt 0) {
     $tokens = @($rawArgs -split '\s+')
-    foreach ($tok in $tokens) {
-        $t = $tok.Trim('"').Trim("'").ToLowerInvariant()
+    for ($ti = 0; $ti -lt $tokens.Count; $ti++) {
+        $t = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
         switch ($t) {
             '-checkonly'        { $checkOnly = $true }
             '--check-only'      { $checkOnly = $true }
@@ -60,6 +64,18 @@ if ($rawArgs.Length -gt 0) {
             '/y'                { $nonInteractive = $true }
             '-interactive'      { $silent = $false; $nonInteractive = $false }
             '--interactive'     { $silent = $false; $nonInteractive = $false }
+            '-channel'          {
+                if ($ti + 1 -lt $tokens.Count) {
+                    $ti++
+                    $channelOverride = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
+                }
+            }
+            '--channel'         {
+                if ($ti + 1 -lt $tokens.Count) {
+                    $ti++
+                    $channelOverride = $tokens[$ti].Trim('"').Trim("'").ToLowerInvariant()
+                }
+            }
         }
     }
 }
@@ -77,8 +93,7 @@ function Write-UpdaterLog {
             if (-not (Test-Path -LiteralPath $dirPath)) {
                 New-Item -ItemType Directory -Force -Path $dirPath | Out-Null
             }
-            $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message
-"
+            $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message`n"
             [IO.File]::AppendAllText($script:UpdaterLogFile, $line, $utf8NoBom)
         } catch {
         }
@@ -176,7 +191,139 @@ function Test-RemoteAssetUrl {
     return [pscustomobject]@{ Exists = $false; Size = [long]0 }
 }
 
+function Resolve-ReleaseAssetsByTag {
+    param(
+        [string]$CanonicalRepoUrl,
+        [string]$Tag,
+        [string]$VerStr
+    )
+    $baseDl = "$CanonicalRepoUrl/releases/download/$Tag"
+    $assetMap = @{}
+    foreach ($pair in @(
+        @("Snap.Hutao.Remastered-Archive-$VerStr-Portable-Update-win-x64.zip", "Snap.Hutao.Remastered-$VerStr-Portable-Update-win-x64.zip"),
+        @("Snap.Hutao.Remastered-Archive-$VerStr-Portable-Full-win-x64.zip", "Snap.Hutao.Remastered-$VerStr-Portable-Full-win-x64.zip"),
+        @('SHA256SUMS.txt')
+    )) {
+        foreach ($name in $pair) {
+            $url = "$baseDl/$name"
+            $probe = Test-RemoteAssetUrl $url
+            if ($probe.Exists) {
+                $assetMap[$name] = [pscustomobject]@{
+                    Name = $name
+                    Url  = $url
+                    Size = $probe.Size
+                }
+                break
+            }
+        }
+    }
+    return $assetMap
+}
+
+function Get-TrackLatestReleaseInfo {
+    param([int]$ExpectedMajor)
+
+    $apiHeaders = @{
+        'User-Agent' = $UserAgent
+        'Accept'     = 'application/vnd.github+json'
+    }
+    $apiCandidates = @(
+        @{ Source = 'api-list'; Url = $ApiReleasesUrl },
+        @{ Source = 'api-id-list'; Url = $ApiRepoIdReleasesUrl }
+    )
+    $lastApiError = $null
+    foreach ($ep in $apiCandidates) {
+        try {
+            $list = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
+            if ($null -ne $list) {
+                $bestRel = $null
+                $bestVer = $null
+                $bestVerStr = $null
+                foreach ($rel in @($list)) {
+                    if ($null -eq $rel) { continue }
+                    if ($rel.draft -eq $true -or $rel.prerelease -eq $true) { continue }
+                    $verStr = Extract-VersionString $rel.tag_name
+                    if (-not $verStr) { continue }
+                    $parsedVer = [Version]$verStr
+                    if ($parsedVer.Major -ne $ExpectedMajor) { continue }
+                    if ($null -eq $bestVer -or $parsedVer -gt $bestVer) {
+                        $bestRel = $rel
+                        $bestVer = $parsedVer
+                        $bestVerStr = $verStr
+                    }
+                }
+                if ($null -ne $bestRel) {
+                    $assetMap = @{}
+                    if ($null -ne $bestRel.assets) {
+                        foreach ($a in $bestRel.assets) {
+                            $assetMap[$a.name] = [pscustomobject]@{
+                                Name = [string]$a.name
+                                Url  = [string]$a.browser_download_url
+                                Size = [long]$a.size
+                            }
+                        }
+                    }
+                    return [pscustomobject]@{
+                        Source  = [string]$ep.Source
+                        Tag     = [string]$bestRel.tag_name
+                        Version = $bestVerStr
+                        Assets  = $assetMap
+                        HtmlUrl = [string]$bestRel.html_url
+                    }
+                }
+            }
+        } catch {
+            $lastApiError = $_.Exception.Message
+        }
+    }
+    if ($lastApiError) {
+        Write-Host "[提示] GitHub API 暂不可用（$lastApiError），尝试使用 Releases Atom 源检测..." -ForegroundColor Yellow
+    }
+
+    # Zero-rate-limit Atom feed fallback (never falls back to /releases/latest).
+    try {
+        $resp = Invoke-WebRequest -Uri $WebReleasesAtomUrl -UseBasicParsing -TimeoutSec 20 -Headers @{ 'User-Agent' = $UserAgent }
+        $xmlText = [string]$resp.Content
+        $bestTag = $null
+        $bestVer = $null
+        $bestVerStr = $null
+        $matches = [regex]::Matches($xmlText, '/releases/tag/(v?(\d+\.\d+\.\d+(?:\.\d+)?))', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        foreach ($m in $matches) {
+            $tagCandidate = $m.Groups[1].Value
+            $verStrCandidate = $m.Groups[2].Value
+            $parsedVer = [Version]$verStrCandidate
+            if ($parsedVer.Major -ne $ExpectedMajor) { continue }
+            if ($null -eq $bestVer -or $parsedVer -gt $bestVer) {
+                $bestTag = $tagCandidate
+                $bestVer = $parsedVer
+                $bestVerStr = $verStrCandidate
+            }
+        }
+        if ($bestTag) {
+            $canonicalRepoUrl = "https://github.com/$RepoFull"
+            $assetMap = Resolve-ReleaseAssetsByTag -CanonicalRepoUrl $canonicalRepoUrl -Tag $bestTag -VerStr $bestVerStr
+            return [pscustomobject]@{
+                Source  = 'atom'
+                Tag     = $bestTag
+                Version = $bestVerStr
+                Assets  = $assetMap
+                HtmlUrl = "$canonicalRepoUrl/releases/tag/$bestTag"
+            }
+        }
+    } catch {
+        throw "无法从 GitHub Releases 检测该分支轨道的最新版本（$($_.Exception.Message)）。"
+    }
+
+    throw "未找到匹配当前版本轨道（Major=$ExpectedMajor）的已发布版本。"
+}
+
 function Get-LatestReleaseInfo {
+    param([int]$ExpectedMajor = 0)
+
+    if ($ExpectedMajor -ge 1) {
+        return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
+    }
+
     # Primary: GitHub REST API (owner/repo, then permanent repository ID fallback)
     $apiHeaders = @{
         'User-Agent' = $UserAgent
@@ -192,7 +339,7 @@ function Get-LatestReleaseInfo {
             $rel = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
             if ($null -ne $rel -and -not [string]::IsNullOrWhiteSpace($rel.tag_name)) {
                 $verStr = Extract-VersionString $rel.tag_name
-                if ($verStr) {
+                if ($verStr -and ([Version]$verStr).Major -eq 0) {
                     $assetMap = @{}
                     if ($null -ne $rel.assets) {
                         foreach ($a in $rel.assets) {
@@ -293,26 +440,7 @@ function Get-LatestReleaseInfo {
         throw "无法从标签名解析版本号：$tag"
     }
 
-    $baseDl = "$canonicalRepoUrl/releases/download/$tag"
-    $candidates = @(
-        "Snap.Hutao.Remastered-Archive-$verStr-Portable-Update-win-x64.zip",
-        "Snap.Hutao.Remastered-Archive-$verStr-Portable-Full-win-x64.zip",
-        "Snap.Hutao.Remastered-$verStr-Portable-Update-win-x64.zip",
-        "Snap.Hutao.Remastered-$verStr-Portable-Full-win-x64.zip",
-        'SHA256SUMS.txt'
-    )
-    $assetMap = @{}
-    foreach ($name in $candidates) {
-        $url = "$baseDl/$name"
-        $probe = Test-RemoteAssetUrl $url
-        if ($probe.Exists) {
-            $assetMap[$name] = [pscustomobject]@{
-                Name = $name
-                Url  = $url
-                Size = $probe.Size
-            }
-        }
-    }
+    $assetMap = Resolve-ReleaseAssetsByTag -CanonicalRepoUrl $canonicalRepoUrl -Tag $tag -VerStr $verStr
 
     return [pscustomobject]@{
         Source  = 'redirect'
@@ -418,24 +546,31 @@ function Stop-PortableProcesses {
     }
 
     # 2. Force-stop remaining processes strictly inside this portable folder
-    foreach ($exeName in @('Snap.Hutao.Remastered.exe', 'Snap.Hutao.FpsUnlocker.exe', 'Snap.Hutao.Portable.exe')) {
+    $names = @('Snap.Hutao.Remastered.exe', 'Snap.Hutao.Portable.exe', 'Snap.Hutao.FpsUnlocker.exe', 'Snap.Hutao.Remastered.FullTrust.exe')
+    foreach ($name in $names) {
+        $procs = @()
         try {
-            $procs = @(Get-CimInstance Win32_Process -Filter "Name = '$exeName'" -ErrorAction SilentlyContinue |
+            $procs = @(Get-CimInstance Win32_Process -Filter "Name = '$name'" -ErrorAction SilentlyContinue |
                 Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) })
-            foreach ($proc in $procs) {
-                Write-Host "正在结束残留进程 $exeName（PID $($proc.ProcessId)）..."
-                Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
-            }
         } catch {
+        }
+        foreach ($proc in $procs) {
+            try {
+                Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
+            } catch {
+            }
         }
     }
 
-    # 3. Stop WebView2 child processes using this folder's Snap.Hutao.Data
+    # 3. Stop WebView2 helper processes whose profile points to this folder's Snap.Hutao.Data
     try {
-        $wvProcs = @(Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+        $wv2 = @(Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
             Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($dataDir, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
-        foreach ($wp in $wvProcs) {
-            Stop-Process -Id $wp.ProcessId -Force -ErrorAction SilentlyContinue
+        foreach ($w in $wv2) {
+            try {
+                Stop-Process -Id $w.ProcessId -Force -ErrorAction SilentlyContinue
+            } catch {
+            }
         }
     } catch {
     }
@@ -453,37 +588,35 @@ function Expand-ArchiveFast {
     }
     New-Item -ItemType Directory -Force -Path $DestinationDir | Out-Null
 
-    $sevenZip = $null
-    $cmd7z = Get-Command '7z.exe' -ErrorAction SilentlyContinue
-    if ($null -ne $cmd7z) {
-        $sevenZip = $cmd7z.Source
-    } elseif (Test-Path -LiteralPath 'C:\Program Files\7-Zip\7z.exe') {
-        $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-    }
-
-    if ($sevenZip) {
-        Write-Host '使用 7-Zip 解压更新包...'
-        & $sevenZip x -y "-o$DestinationDir" $ZipPath | Out-Host
-        if ($LASTEXITCODE -ne 0) {
-            throw "7-Zip 解压失败（退出码 $LASTEXITCODE）"
+    $sevenZip = Get-Command '7z.exe' -ErrorAction SilentlyContinue
+    if ($null -eq $sevenZip) {
+        foreach ($cand in @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe")) {
+            if (Test-Path -LiteralPath $cand) {
+                $sevenZip = Get-Item -LiteralPath $cand
+                break
+            }
         }
-        return
+    }
+    if ($null -ne $sevenZip) {
+        $exe = if ($sevenZip.PSObject.Properties['Source']) { $sevenZip.Source } else { $sevenZip.FullName }
+        & $exe x $ZipPath "-o$DestinationDir" -y | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            return
+        }
     }
 
     $tarCmd = Get-Command 'tar.exe' -ErrorAction SilentlyContinue
     if ($null -ne $tarCmd) {
-        Write-Host '使用 Windows 内置 tar.exe 解压更新包...'
-        & $tarCmd.Source -xf $ZipPath -C $DestinationDir
+        & $tarCmd.Source -xf $ZipPath -C $DestinationDir 2>$null
         if ($LASTEXITCODE -eq 0) {
             return
         }
-        Write-Host "[提示] tar.exe 解压返回 $LASTEXITCODE，回退使用 Expand-Archive..." -ForegroundColor Yellow
         Remove-Item -LiteralPath $DestinationDir -Recurse -Force -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Force -Path $DestinationDir | Out-Null
     }
 
-    Write-Host '使用 PowerShell Expand-Archive 解压更新包（大文件可能需要几分钟）...'
-    Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestinationDir -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $DestinationDir)
 }
 
 function Test-X64PeFile {
@@ -495,30 +628,33 @@ function Test-X64PeFile {
         if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
             return $false
         }
-        $item = Get-Item -LiteralPath $FilePath -ErrorAction Stop
-        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
-            return $false
-        }
-        if ($item.Length -lt 64) {
-            return $false
-        }
-        $fs = [IO.File]::Open($FilePath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        $fs = [IO.File]::OpenRead($FilePath)
         try {
-            $dos = New-Object byte[] 64
-            if ($fs.Read($dos, 0, 64) -ne 64) { return $false }
-            if ($dos[0] -ne 0x4D -or $dos[1] -ne 0x5A) { return $false }
-            $peOffset = [BitConverter]::ToInt32($dos, 60)
-            if ($peOffset -lt 64 -or $peOffset -gt ($item.Length - 24)) { return $false }
-            $null = $fs.Seek($peOffset, [IO.SeekOrigin]::Begin)
-            $pe = New-Object byte[] 24
-            if ($fs.Read($pe, 0, 24) -ne 24) { return $false }
-            if ($pe[0] -ne 0x50 -or $pe[1] -ne 0x45 -or $pe[2] -ne 0 -or $pe[3] -ne 0) { return $false }
-            $machine = [BitConverter]::ToUInt16($pe, 4)
-            $chars = [BitConverter]::ToUInt16($pe, 22)
+            if ($fs.Length -lt 512) { return $false }
+            $buf = New-Object byte[] 4096
+            $read = $fs.Read($buf, 0, [Math]::Min($buf.Length, [int]$fs.Length))
+            if ($read -lt 64 -or $buf[0] -ne 0x4D -or $buf[1] -ne 0x5A) { return $false }
+            $peOffset = [BitConverter]::ToInt32($buf, 0x3C)
+            if ($peOffset -lt 0 -or ($peOffset + 24) -gt $fs.Length) { return $false }
+            if (($peOffset + 24) -gt $read) {
+                $null = $fs.Seek($peOffset, [IO.SeekOrigin]::Begin)
+                $hdr = New-Object byte[] 24
+                if ($fs.Read($hdr, 0, 24) -lt 24) { return $false }
+                $sig = [BitConverter]::ToUInt32($hdr, 0)
+                $machine = [BitConverter]::ToUInt16($hdr, 4)
+                $chars = [BitConverter]::ToUInt16($hdr, 22)
+            } else {
+                $sig = [BitConverter]::ToUInt32($buf, $peOffset)
+                $machine = [BitConverter]::ToUInt16($buf, $peOffset + 4)
+                $chars = [BitConverter]::ToUInt16($buf, $peOffset + 22)
+            }
+            if ($sig -ne 0x4550 -or $machine -ne 0x8664) { return $false }
             $isDll = (($chars -band 0x2000) -ne 0)
-            return ($machine -eq 0x8664) -and ($isDll -eq $ExpectDll)
+            if ($ExpectDll -and -not $isDll) { return $false }
+            if ((-not $ExpectDll) -and $isDll) { return $false }
+            return $true
         } finally {
-            $fs.Close()
+            $fs.Dispose()
         }
     } catch {
         return $false
@@ -527,10 +663,10 @@ function Test-X64PeFile {
 
 function Test-AllowedContentDeliveryFileName {
     param([string]$FileName)
-    if ($FileName -ieq 'Snap.Hutao.Remastered.FullTrust.exe') {
-        return $true
-    }
-    if ($FileName -match '^Snap\.Hutao\.Remastered\.UnlockerIsland_(\d+\.\d+(?:\.\d+){0,2})\.dll$') {
+    if ([string]::IsNullOrWhiteSpace($FileName)) { return $false }
+    if ($FileName -ieq 'Snap.Hutao.Remastered.FullTrust.exe') { return $true }
+    if ($FileName.StartsWith('Snap.Hutao.Remastered.UnlockerIsland_', [StringComparison]::OrdinalIgnoreCase) -and
+        $FileName.EndsWith('.dll', [StringComparison]::OrdinalIgnoreCase)) {
         return $true
     }
     return $false
@@ -538,21 +674,19 @@ function Test-AllowedContentDeliveryFileName {
 
 function Merge-LocalContentDelivery {
     param([string]$RootDir)
-
     $destDir = Join-Path (Join-Path $RootDir 'App') 'OfflineContentDelivery'
-    $destFull = [IO.Path]::GetFullPath($destDir).TrimEnd('\', '/')
+    $destFull = [IO.Path]::GetFullPath($destDir)
     $destExists = Test-Path -LiteralPath $destFull -PathType Container
 
-    $candidates = New-Object System.Collections.Generic.List[string]
     $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-
+    $candidates = New-Object System.Collections.Generic.List[string]
     function Add-CandidateDir {
-        param([string]$PathToAdd)
-        if ([string]::IsNullOrWhiteSpace($PathToAdd)) { return }
+        param([string]$DirPath)
+        if ([string]::IsNullOrWhiteSpace($DirPath)) { return }
         try {
-            $full = [IO.Path]::GetFullPath($PathToAdd).TrimEnd('\', '/')
+            $full = [IO.Path]::GetFullPath($DirPath)
             if ($full -ieq $destFull) { return }
-            if ($seen.Add($full) -and (Test-Path -LiteralPath $full -PathType Container)) {
+            if ((Test-Path -LiteralPath $full -PathType Container) -and $seen.Add($full)) {
                 $candidates.Add($full)
             }
         } catch {
@@ -560,36 +694,27 @@ function Merge-LocalContentDelivery {
     }
 
     Add-CandidateDir (Join-Path (Join-Path (Join-Path $RootDir 'Snap.Hutao.Data') 'Repository') 'Snap.ContentDelivery')
+    Add-CandidateDir (Join-Path (Join-Path $RootDir 'Repository') 'Snap.ContentDelivery')
 
-    $userProfile = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
-    if (-not [string]::IsNullOrWhiteSpace($userProfile)) {
-        $docs = Join-Path $userProfile 'Documents'
-        foreach ($folder in @('Hutao', 'HutaoAlpha', 'HutaoCanary')) {
-            Add-CandidateDir (Join-Path (Join-Path (Join-Path $docs $folder) 'Repository') 'Snap.ContentDelivery')
-        }
-    }
-
-    $localAppData = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+    $localAppData = $env:LOCALAPPDATA
     if (-not [string]::IsNullOrWhiteSpace($localAppData)) {
-        Add-CandidateDir (Join-Path (Join-Path (Join-Path $localAppData 'SnapHutaoRemastered') 'Repository') 'Snap.ContentDelivery')
         Add-CandidateDir (Join-Path (Join-Path (Join-Path $localAppData 'Hutao') 'Repository') 'Snap.ContentDelivery')
-
         $packagesDir = Join-Path $localAppData 'Packages'
         if (Test-Path -LiteralPath $packagesDir -PathType Container) {
             try {
-                $pkgs = @(Get-ChildItem -LiteralPath $packagesDir -Directory -Filter '*Hutao*' -ErrorAction SilentlyContinue)
-                foreach ($pkg in $pkgs) {
-                    $ls = Join-Path $pkg.FullName 'LocalState'
-                    foreach ($folder in @('Hutao', 'HutaoAlpha', 'HutaoCanary')) {
-                        Add-CandidateDir (Join-Path (Join-Path (Join-Path $ls $folder) 'Repository') 'Snap.ContentDelivery')
-                    }
-                    Add-CandidateDir (Join-Path (Join-Path $ls 'Repository') 'Snap.ContentDelivery')
-                    $lc = Join-Path (Join-Path $pkg.FullName 'LocalCache') 'Local'
-                    Add-CandidateDir (Join-Path (Join-Path (Join-Path $lc 'Hutao') 'Repository') 'Snap.ContentDelivery')
+                $pkgDirs = @(Get-ChildItem -LiteralPath $packagesDir -Directory -Filter '*E8B6E2B3-D2A0-4435-A81D-2A16AAF405C8*' -ErrorAction SilentlyContinue)
+                foreach ($pd in $pkgDirs) {
+                    Add-CandidateDir (Join-Path (Join-Path (Join-Path $pd.FullName 'LocalCache') 'Local\Hutao\Repository') 'Snap.ContentDelivery')
+                    Add-CandidateDir (Join-Path (Join-Path (Join-Path $pd.FullName 'LocalState') 'Repository') 'Snap.ContentDelivery')
                 }
             } catch {
             }
         }
+    }
+
+    $myDocs = [Environment]::GetFolderPath('MyDocuments')
+    if (-not [string]::IsNullOrWhiteSpace($myDocs)) {
+        Add-CandidateDir (Join-Path (Join-Path (Join-Path $myDocs 'Hutao') 'Repository') 'Snap.ContentDelivery')
     }
 
     try {
@@ -702,7 +827,7 @@ try {
             $mutexOwned = $true
         } catch {
         }
-        Write-UpdaterLog "Updater started (silent=$silent, force=$force, baseDir=$baseDir)"
+        Write-UpdaterLog "Updater started (silent=$silent, force=$force, channel=$channelOverride, baseDir=$baseDir)"
     }
 
     Write-Host '============================================================' -ForegroundColor Cyan
@@ -715,8 +840,20 @@ try {
     $currentVer = [Version]$currentVerStr
     Write-Host "当前本地版本: $currentVerStr"
 
+    $expectedMajor = if ($channelOverride -eq 'md3') {
+        1
+    } elseif ($channelOverride -eq 'primary') {
+        0
+    } elseif ($currentVer.Major -ge 1) {
+        $currentVer.Major
+    } else {
+        0
+    }
+    $trackLabel = if ($expectedMajor -ge 1) { 'Material Design 3 重制版' } else { 'WinUI 3 原版主线' }
+    Write-Host "更新轨道    : $trackLabel"
+
     Write-Host '正在检查 GitHub Releases 最新版本...'
-    $release = Get-LatestReleaseInfo
+    $release = Get-LatestReleaseInfo -ExpectedMajor $expectedMajor
     $latestVerStr = $release.Version
     $latestVer = [Version]$latestVerStr
     Write-Host "远端最新版本: $($release.Tag)（来源: $($release.Source)）"
@@ -751,7 +888,7 @@ try {
     }
     $modeLabel = if ($isIncremental) { '增量更新包（保留本地离线元数据与图标资源）' } else { '完整便携包（含全部离线元数据与图标资源）' }
 
-    if (($latestVer -le $currentVer) -and (-not $force)) {
+    if (($latestVer.Major -eq $currentVer.Major) -and ($latestVer -le $currentVer) -and (-not $force)) {
         Write-Host ''
         Write-Host "当前已经是最新版本（$currentVerStr）。" -ForegroundColor Green
         Write-UpdaterLog "Already up to date ($currentVerStr vs $($release.Tag))."
@@ -785,7 +922,7 @@ try {
     $hasExistingInstall = (Test-Path -LiteralPath (Join-Path $baseDir 'Snap.Hutao.Portable.exe')) -or (Test-Path -LiteralPath (Join-Path $appDir 'Snap.Hutao.Remastered.exe'))
     if (-not $hasExistingInstall -and -not $nonInteractive) {
         Write-Host ''
-        Write-Host '提示: 当前目录似乎尚未安装 Snap Hutao Remastered 便携版。' -ForegroundColor Yellow
+        Write-Host '提示: 当前目录似乎尚未安装 Snap.Hutao.Remastered-Archive 便携版。' -ForegroundColor Yellow
         $ans = Read-Host "是否在当前目录下载并解压 $($release.Tag)？[y/N]"
         if (-not $ans -or -not $ans.Trim().StartsWith('y', [StringComparison]::OrdinalIgnoreCase)) {
             Write-Host '已取消。'
@@ -914,7 +1051,19 @@ try {
         }
 
         $verFile = Join-Path $baseDir 'portable-version.txt'
-        [IO.File]::WriteAllText($verFile, $latestVerStr, $utf8NoBom)
+        $keepStageVer = $false
+        if (Test-Path -LiteralPath $verFile) {
+            $copiedVerStr = Extract-VersionString ([IO.File]::ReadAllText($verFile, $utf8NoBom))
+            if ($copiedVerStr) {
+                $copiedVer = [Version]$copiedVerStr
+                if ($copiedVer.Major -eq $latestVer.Major -and $copiedVer.Minor -eq $latestVer.Minor -and $copiedVer.Build -eq $latestVer.Build -and $copiedVer -ge $latestVer) {
+                    $keepStageVer = $true
+                }
+            }
+        }
+        if (-not $keepStageVer) {
+            [IO.File]::WriteAllText($verFile, $latestVerStr, $utf8NoBom)
+        }
     } catch {
         Write-Host "[错误] 替换文件失败，正在自动回滚: $($_.Exception.Message)" -ForegroundColor Red
         try {

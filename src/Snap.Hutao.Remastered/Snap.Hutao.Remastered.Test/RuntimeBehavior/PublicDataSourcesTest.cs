@@ -276,10 +276,144 @@ public sealed class PublicDataSourcesTest
         Assert.AreEqual(12, signIn!.Month);
         Assert.AreEqual(1, signIn.Awards.Count);
 
-        const string ghJson = """{ "tag_name": "0.1.2", "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.2" }""";
+        const string ghJson = """{ "tag_name": "0.1.3", "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.3" }""";
         Assert.IsTrue(PublicDataParsers.TryParseGitHubReleaseVersion(ghJson, out Version? version, out string? url));
-        Assert.AreEqual(new Version(0, 1, 2), version);
-        Assert.AreEqual("https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.2", url);
+        Assert.AreEqual(new Version(0, 1, 3), version);
+        Assert.AreEqual("https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.3", url);
         Assert.AreEqual("UI_AvatarIcon_Sucrose", PublicDataParsers.ExtractAvatarIconKey("https://upload-bbs.mihoyo.com/game_record/genshin/character_icon/UI_AvatarIcon_Sucrose.png"));
+    }
+
+    [TestMethod]
+    public void TryParseObcCalendarBirthdays_ExtractsChineseNamesAndDeduplicates()
+    {
+        const string obcJson = """
+        {
+          "retcode": 0,
+          "data": {
+            "list": [
+              { "kind": "4", "title": "今天是提纳里的生日哦～", "start_time": "1798473600", "img_url": "https://uploadstatic.mihoyo.com/tighnari.png" },
+              { "kind": "4", "title": "今天是提纳里的生日！", "start_time": "1766937600", "img_url": "" },
+              { "kind": "4", "title": "今天是钟离的生日哦～", "start_time": "1798646400", "img_url": "https://uploadstatic.mihoyo.com/zhongli.png" },
+              { "kind": "2", "title": "非生日条目", "start_time": "1798473600", "img_url": "" }
+            ]
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseObcCalendarBirthdays(obcJson, out IReadOnlyList<PublicDataParsers.ParsedObcBirthday> list));
+        Assert.AreEqual(2, list.Count);
+        PublicDataParsers.ParsedObcBirthday tighnari = list.Single(b => b.Name == "提纳里");
+        Assert.AreEqual(12, tighnari.BirthMonth);
+        Assert.AreEqual(29, tighnari.BirthDay);
+        Assert.AreEqual("https://uploadstatic.mihoyo.com/tighnari.png", tighnari.IconUrl);
+
+        PublicDataParsers.ParsedObcBirthday zhongli = list.Single(b => b.Name == "钟离");
+        Assert.AreEqual(12, zhongli.BirthMonth);
+        Assert.AreEqual(31, zhongli.BirthDay);
+    }
+
+    [TestMethod]
+    public void TryParseOfficialAnnCalendarItems_ClassifiesChineseWishesAndEvents()
+    {
+        const string annJson = """
+        {
+          "retcode": 0,
+          "data": {
+            "list": [
+              {
+                "type_id": 1,
+                "list": [
+                  { "ann_id": 22037, "subtitle": "「极夜初晓时」祈愿", "title": "「极夜初晓时」祈愿：「霜冕昭苏·安娜丝塔夏(冰)」概率UP！", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2027-01-05 17:59:00" },
+                  { "ann_id": 22043, "subtitle": "「神铸赋形」祈愿", "title": "「神铸赋形」祈愿：「弓·银昼」概率UP！", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2027-01-05 17:59:00" },
+                  { "ann_id": 22045, "subtitle": "「风之歌与花之名」", "title": "「风之歌与花之名」活动说明", "banner": "", "start_time": "2026-12-29 12:00:00", "end_time": "2027-01-18 03:59:59" },
+                  { "ann_id": 22041, "subtitle": "「冒险助力礼包」", "title": "「冒险助力礼包」限时上架", "banner": "", "start_time": "2026-12-14 12:00:00", "end_time": "2026-12-30 23:59:59" }
+                ]
+              }
+            ]
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseOfficialAnnCalendarItems(annJson, out IReadOnlyList<PublicDataParsers.ParsedAnnCalendarItem> items));
+        Assert.AreEqual(4, items.Count);
+        Assert.IsTrue(items[0].IsWishBanner && !items[0].IsWeaponWish);
+        Assert.IsTrue(items[1].IsWishBanner && items[1].IsWeaponWish);
+        Assert.IsTrue(!items[2].IsWishBanner && !items[2].IsShopOrMeta);
+        Assert.IsTrue(items[3].IsShopOrMeta);
+        Assert.IsTrue(items[2].EndUnix > items[2].StartUnix);
+    }
+
+    [TestMethod]
+    public void TryParseGitHubLatestVersionForMajor_IsolatesPrimaryAndMd3Tracks()
+    {
+        const string releasesJson = """
+        [
+          { "tag_name": "0.1.3", "draft": false, "prerelease": false, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.3" },
+          { "tag_name": "1.0.999", "draft": true, "prerelease": false, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.999" },
+          { "tag_name": "1.0.200", "draft": false, "prerelease": true, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.200" },
+          { "tag_name": "1.0.1", "draft": false, "prerelease": false, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.1" },
+          { "tag_name": "1.0.0", "draft": false, "prerelease": false, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.0" },
+          { "tag_name": "0.1.2", "draft": false, "prerelease": false, "html_url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.2" }
+        ]
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubLatestVersionForMajor(releasesJson, 1, out Version? md3Version, out string? md3Url));
+        Assert.AreEqual(new Version(1, 0, 1), md3Version);
+        Assert.AreEqual("https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.1", md3Url);
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubLatestVersionForMajor(releasesJson, 0, out Version? primaryVersion, out string? primaryUrl));
+        Assert.AreEqual(new Version(0, 1, 3), primaryVersion);
+        Assert.AreEqual("https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.3", primaryUrl);
+    }
+
+    [TestMethod]
+    public void TryParseGitHubAtomLatestVersionForMajor_ExtractsTrackVersion()
+    {
+        const string atomXml = """
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry><link rel="alternate" href="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.3"/></entry>
+          <entry><link rel="alternate" href="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.1"/></entry>
+          <entry><link rel="alternate" href="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.0"/></entry>
+        </feed>
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubAtomLatestVersionForMajor(atomXml, 1, out Version? md3Version));
+        Assert.AreEqual(new Version(1, 0, 1), md3Version);
+
+        Assert.IsTrue(PublicDataParsers.TryParseGitHubAtomLatestVersionForMajor(atomXml, 0, out Version? primaryVersion));
+        Assert.AreEqual(new Version(0, 1, 3), primaryVersion);
+    }
+
+    [TestMethod]
+    public void TryParseDownstreamNotice_SelectsPrimaryAndMd3Channels()
+    {
+        const string noticeJson = """
+        {
+          "primary": {
+            "id": 900010301,
+            "unixTime": 1798691400,
+            "title": "Primary Title",
+            "content": "Primary Content",
+            "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
+          },
+          "md3": {
+            "id": 900010302,
+            "unixTime": 1798691500,
+            "title": "MD3 Title",
+            "content": "MD3 Content",
+            "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
+          }
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "primary", out PublicDataParsers.ParsedDownstreamNotice primary));
+        Assert.AreEqual(900010301L, primary.Id);
+        Assert.AreEqual("Primary Title", primary.Title);
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "md3", out PublicDataParsers.ParsedDownstreamNotice md3));
+        Assert.AreEqual(900010302L, md3.Id);
+        Assert.AreEqual("MD3 Content", md3.Content);
+
+        Assert.IsFalse(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "unknown", out _));
     }
 }

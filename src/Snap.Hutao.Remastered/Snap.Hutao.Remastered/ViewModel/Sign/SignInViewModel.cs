@@ -102,7 +102,7 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
         {
             await taskContext.SwitchToBackgroundAsync();
             PublicDataParsers.ParsedSignInHome? home = await publicHomeDataProvider
-                .GetPublicSignInHomeAsync(cultureOptions.LanguageCode)
+                .GetPublicSignInHomeAsync(cultureOptions.LocaleName, cultureOptions.LanguageCode)
                 .ConfigureAwait(false);
 
             if (home is null || home.Awards.Count == 0)

@@ -36,7 +36,10 @@ public sealed partial class UpdateService : IUpdateService
     private const string GitHubReleasesUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases";
     private const string GitHubLatestApiUrl = "https://api.github.com/repos/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
     private const string GitHubRepoIdLatestApiUrl = "https://api.github.com/repositories/1512115161/releases/latest";
+    private const string GitHubReleasesApiUrl = "https://api.github.com/repos/novaHutao/Snap.Hutao.Remastered-Archive/releases?per_page=30";
+    private const string GitHubRepoIdReleasesApiUrl = "https://api.github.com/repositories/1512115161/releases?per_page=30";
     private const string GitHubLatestRedirectUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/latest";
+    private const string GitHubReleasesAtomUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases.atom";
     private const string PublishPackageName = "E8B6E2B3-D2A0-4435-A81D-2A16AAF405C8";
     private const string AlphaPackageName = "7f0db578-026f-4e0b-a75b-d5d06bb0a74c";
     private const string UpdaterFilename = "Snap.Hutao.Remastered.Deployment.exe";
@@ -618,9 +621,61 @@ public sealed partial class UpdateService : IUpdateService
 
     private static async ValueTask<Version?> TryResolveGitHubLatestVersionAsync(CancellationToken token)
     {
+        int expectedMajor = HutaoRuntime.Version.Major;
+        string userAgent = $"Snap.Hutao.Remastered-Archive/{HutaoRuntime.Version}";
+
+        if (expectedMajor >= 1)
+        {
+            using HttpClientHandler trackHandler = new() { AllowAutoRedirect = true };
+            using HttpClient trackClient = new(trackHandler) { Timeout = TimeSpan.FromSeconds(10) };
+            trackClient.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
+            trackClient.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+
+            foreach (string apiUrl in (string[])[GitHubReleasesApiUrl, GitHubRepoIdReleasesApiUrl])
+            {
+                try
+                {
+                    using HttpResponseMessage response = await trackClient.GetAsync(apiUrl, token).ConfigureAwait(false);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+                        if (PublicDataParsers.TryParseGitHubLatestVersionForMajor(json, expectedMajor, out Version? v, out _) && v is not null)
+                        {
+                            return v;
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+                {
+                }
+            }
+
+            // Atom feed fallback for MD3 track (never fall back to /releases/latest which is 0.1.x).
+            try
+            {
+                using HttpRequestMessage request = new(HttpMethod.Get, GitHubReleasesAtomUrl);
+                request.Headers.Accept.Clear();
+                request.Headers.Accept.ParseAdd("application/atom+xml, application/xml, text/xml");
+                using HttpResponseMessage response = await trackClient.SendAsync(request, token).ConfigureAwait(false);
+                if (response.IsSuccessStatusCode)
+                {
+                    string atom = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+                    if (PublicDataParsers.TryParseGitHubAtomLatestVersionForMajor(atom, expectedMajor, out Version? v) && v is not null)
+                    {
+                        return v;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+            {
+            }
+
+            return null;
+        }
+
         using HttpClientHandler handler = new() { AllowAutoRedirect = false };
         using HttpClient client = new(handler) { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Snap.Hutao.Remastered-Archive/0.1.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 
         foreach (string apiUrl in (string[])[GitHubLatestApiUrl, GitHubRepoIdLatestApiUrl])
@@ -631,7 +686,7 @@ public sealed partial class UpdateService : IUpdateService
                 if (response.IsSuccessStatusCode)
                 {
                     string json = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-                    if (PublicDataParsers.TryParseGitHubReleaseVersion(json, out Version? v, out _) && v is not null)
+                    if (PublicDataParsers.TryParseGitHubReleaseVersion(json, out Version? v, out _) && v is not null && v.Major == 0)
                     {
                         return v;
                     }
@@ -661,7 +716,7 @@ public sealed partial class UpdateService : IUpdateService
                 if (tagIndex >= 0)
                 {
                     string tag = path[(tagIndex + "/releases/tag/".Length)..].Trim('/');
-                    if (PublicDataParsers.TryParseVersionFromTag(tag, out Version? v) && v is not null)
+                    if (PublicDataParsers.TryParseVersionFromTag(tag, out Version? v) && v is not null && v.Major == 0)
                     {
                         return v;
                     }
