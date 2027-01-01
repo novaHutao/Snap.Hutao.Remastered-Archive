@@ -1,0 +1,98 @@
+{
+  "enabled": true,
+  "announcements": [
+    {
+      "id": "new-year-2027",
+      "enabled": true,
+      "target": "all",
+      "type": "celebration",
+      "title": {
+        "ja": "旅人さん、2027年もよろしくお願いします！",
+        "en": "Happy New Year 2027, Traveler!",
+        "de": "Frohes neues Jahr 2027!",
+        "es": "¡Feliz 2027, viajero!",
+        "fr": "Bonne année 2027 !",
+        "id": "Selamat Tahun Baru 2027, Traveler!",
+        "it": "Buon 2027, viaggiatore!",
+        "ko": "여행자님, 2027년 새해 복 많이 받으세요!",
+        "pt": "Feliz 2027, viajante!",
+        "ru": "С Новым 2027 годом, Путешественник!",
+        "th": "สวัสดีปีใหม่ 2027 นักเดินทาง!",
+        "tr": "Mutlu yıllar, Gezgin!",
+        "vi": "Chúc mừng năm mới 2027, Nhà Lữ Hành!"
+      },
+      "message": {
+        "ja": "いつもご利用ありがとうございます。今年も素敵な出会いに恵まれますように。",
+        "en": "Thanks for traveling with us. May your next ten wishes bring two five-stars!",
+        "de": "Danke, dass du dabei bist. Viel Glück bei deinen nächsten Gebeten!",
+        "es": "Gracias por acompañarnos. ¡Que tengas suerte en tus próximos deseos!",
+        "fr": "Merci de voyager avec nous. Bonne chance pour tes prochains vœux !",
+        "id": "Terima kasih sudah menemani kami. Semoga beruntung di permohonan berikutnya!",
+        "it": "Grazie per essere con noi. In bocca al lupo per i prossimi desideri!",
+        "ko": "함께해 주셔서 감사합니다. 올해도 기원에 행운이 가득하길 바라요!",
+        "pt": "Agradecemos por viajar conosco. Boa sorte nos próximos desejos!",
+        "ru": "Спасибо, что вы с нами. Желаем удачи в молитвах!",
+        "th": "ขอบคุณที่ร่วมเดินทางกับเรา ขอให้โชคดีกับการอธิษฐานครั้งต่อไป!",
+        "tr": "2027'de de bizimle olduğun için teşekkürler. Dileklerinde bol şans!",
+        "vi": "Cảm ơn bạn đã đồng hành. Chúc bạn gặp nhiều may mắn khi cầu nguyện!"
+      },
+      "buttonText": {
+        "ja": "リリース一覧",
+        "en": "View releases",
+        "de": "Alle Versionen",
+        "es": "Ver versiones",
+        "fr": "Voir les versions",
+        "id": "Lihat rilis",
+        "it": "Vedi versioni",
+        "ko": "버전 보기",
+        "pt": "Ver versões",
+        "ru": "Все версии",
+        "th": "ดูทุกเวอร์ชัน",
+        "tr": "Sürümleri gör",
+        "vi": "Xem các bản"
+      },
+      "url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases",
+      "startTime": "2027-01-01T00:00:00+08:00",
+      "endTime": "2027-01-08T00:00:00+08:00",
+      "dismissible": true
+    },
+    {
+      "id": "md3-welcome",
+      "enabled": true,
+      "target": "md3",
+      "type": "info",
+      "message": {
+        "ja": "Snap.Hutao.Remastered-Archive MD3 へようこそ。「設定 → 外観」から壁紙を変更できます。",
+        "en": "Welcome to Snap.Hutao.Remastered-Archive MD3. Choose your wallpaper in Settings → Appearance.",
+        "de": "Willkommen bei Snap.Hutao.Remastered-Archive MD3. Dein Hintergrundbild kannst du unter „Darstellung“ ändern.",
+        "es": "Te damos la bienvenida a Snap.Hutao.Remastered-Archive MD3. Cambia el fondo en Ajustes → Apariencia.",
+        "fr": "Bienvenue dans Snap.Hutao.Remastered-Archive MD3. Choisissez votre fond dans Paramètres → Apparence.",
+        "id": "Selamat datang di Snap.Hutao.Remastered-Archive MD3. Ganti wallpaper di Pengaturan → Tampilan.",
+        "it": "Benvenuto in Snap.Hutao.Remastered-Archive MD3. Scegli lo sfondo in Impostazioni → Aspetto.",
+        "ko": "Snap.Hutao.Remastered-Archive MD3에 오신 것을 환영합니다. 설정 → 모양에서 배경 화면을 바꿀 수 있어요.",
+        "pt": "Boas-vindas ao Snap.Hutao.Remastered-Archive MD3. Altere o papel de parede em Configurações → Aparência.",
+        "ru": "Добро пожаловать в Snap.Hutao.Remastered-Archive MD3! Выберите обои в разделе «Настройки → Внешний вид».",
+        "th": "ยินดีต้อนรับสู่ Snap.Hutao.Remastered-Archive MD3 เปลี่ยนภาพพื้นหลังได้ที่ การตั้งค่า → ลักษณะที่ปรากฏ",
+        "tr": "Snap.Hutao.Remastered-Archive MD3'e hoş geldin. Duvar kâğıdını Ayarlar → Görünüm bölümünden değiştirebilirsin.",
+        "vi": "Chào mừng bạn đến với Snap.Hutao.Remastered-Archive MD3. Bạn có thể đổi hình nền trong Cài đặt → Giao diện."
+      },
+      "buttonText": {
+        "ja": "使い方",
+        "en": "Quick start",
+        "de": "Anleitung",
+        "es": "Guía rápida",
+        "fr": "Guide rapide",
+        "id": "Panduan",
+        "it": "Guida rapida",
+        "ko": "사용 안내",
+        "pt": "Guia rápido",
+        "ru": "Руководство",
+        "th": "คู่มือ",
+        "tr": "Hızlı kılavuz",
+        "vi": "Hướng dẫn"
+      },
+      "url": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive#readme",
+      "dismissible": true
+    }
+  ]
+}
