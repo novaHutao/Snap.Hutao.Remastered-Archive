@@ -416,4 +416,80 @@ public sealed class PublicDataSourcesTest
 
         Assert.IsFalse(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "unknown", out _));
     }
+
+    [TestMethod]
+    public void TryParseDownstreamNotices_SupportsItemsSeverityVersionRangeAndLegacyFallback()
+    {
+        const string upgradedJson = """
+        {
+          "primary": {
+            "id": 900010301,
+            "unixTime": 1798691400,
+            "title": "Legacy Primary Notice",
+            "content": "Legacy Content",
+            "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
+          },
+          "md3": {
+            "id": 900010302,
+            "unixTime": 1798691500,
+            "title": "Legacy Fallback For Old Clients",
+            "content": "Fallback content",
+            "items": [
+              {
+                "id": 900010302,
+                "unixTime": 1798691500,
+                "title": "General Info",
+                "content": "Applies to all 1.x",
+                "severity": "Info"
+              },
+              {
+                "id": 900010303,
+                "unixTime": 1798692000,
+                "title": "Upgrade Reminder",
+                "content": "Only for 1.0.0 to 1.0.1",
+                "severity": "Warning",
+                "minVersion": "1.0.0",
+                "maxVersion": "1.0.1"
+              },
+              {
+                "id": 900010304,
+                "unixTime": 1798692500,
+                "title": "1.0.2 Hotfix Notice",
+                "content": "Matches 1.0.2.102 inclusive",
+                "severity": "Success",
+                "minVersion": "1.0.2",
+                "maxVersion": "1.0.2"
+              }
+            ]
+          },
+          "all": [
+            {
+              "id": 900010999,
+              "unixTime": 1798693000,
+              "title": "Global Alert",
+              "content": "Shown on all tracks",
+              "severity": "Error"
+            }
+          ]
+        }
+        """;
+
+        // Legacy single-object channel + global "all" notice
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(upgradedJson, "primary", new Version(0, 1, 3, 0), out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> primaryList));
+        Assert.AreEqual(2, primaryList.Count);
+        Assert.AreEqual(900010301L, primaryList[0].Id);
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Informational, primaryList[0].Severity);
+        Assert.AreEqual(900010999L, primaryList[1].Id);
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Error, primaryList[1].Severity);
+
+        // Version 1.0.1.101 receives General Info + Upgrade Reminder + Global Alert (excludes 1.0.2 notice)
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(upgradedJson, "md3", new Version(1, 0, 1, 101), out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> v101List));
+        CollectionAssert.AreEqual(new[] { 900010302L, 900010303L, 900010999L }, v101List.Select(static n => n.Id).ToArray());
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Warning, v101List[1].Severity);
+
+        // Version 1.0.2.102 receives General Info + 1.0.2 Hotfix Notice + Global Alert (excludes 1.0.0..1.0.1 notice)
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(upgradedJson, "md3", new Version(1, 0, 2, 102), out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> v102List));
+        CollectionAssert.AreEqual(new[] { 900010302L, 900010304L, 900010999L }, v102List.Select(static n => n.Id).ToArray());
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Success, v102List[1].Severity);
+    }
 }

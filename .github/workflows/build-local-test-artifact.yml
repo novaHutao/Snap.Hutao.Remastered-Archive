@@ -1,0 +1,67 @@
+name: Build Local Test Hotfix Artifact (No Release)
+
+on:
+  push:
+    branches: [fix/1.0.2-local-test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-artifact-only:
+    if: github.repository == 'novaHutao/Snap.Hutao.Remastered-Archive'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout temporary test branch
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11'
+
+      - name: Run Release unit tests
+        shell: pwsh
+        run: |
+          dotnet test src/Snap.Hutao.Remastered/Snap.Hutao.Remastered.Test -c Release -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/Test-ViewModelBindingDeclarations.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Native AOT x64 application (Artifact Only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tool restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet cake publish_signpath.cake --publishAot=true --target=BuildAndZip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/Test-XamlCollectionBoundaries.ps1 -GeneratedDirectory 'src/Snap.Hutao.Remastered/Snap.Hutao.Remastered/obj'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $stageApp = Join-Path $env:RUNNER_TEMP 'hotfix-app'
+          $artifactOut = Join-Path $env:RUNNER_TEMP 'hotfix-artifact'
+          if (Test-Path $stageApp) { Remove-Item -Recurse -Force $stageApp }
+          if (Test-Path $artifactOut) { Remove-Item -Recurse -Force $artifactOut }
+          New-Item -ItemType Directory -Force -Path $stageApp, $artifactOut | Out-Null
+
+          $zips = @(Get-ChildItem src/output -File -Filter '*-unsigned.zip')
+          if ($zips.Count -ne 1) { throw "Expected exactly one *-unsigned.zip, found $($zips.Count)" }
+          Expand-Archive -LiteralPath $zips[0].FullName -DestinationPath $stageApp -Force
+
+          ./scripts/Test-NativePublish.ps1 -PublishDirectory $stageApp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Get-ChildItem -LiteralPath $stageApp -Recurse -Filter '*.pdb' -File | Remove-Item -Force
+          Compress-Archive -Path (Join-Path $stageApp '*') -DestinationPath (Join-Path $artifactOut 'App-hotfix-win-x64.zip') -CompressionLevel Optimal -Force
+
+      - name: Upload local-test App artifact (No Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-hotfix-app-win-x64
+          path: ${{ runner.temp }}/hotfix-artifact/App-hotfix-win-x64.zip
+          retention-days: 1

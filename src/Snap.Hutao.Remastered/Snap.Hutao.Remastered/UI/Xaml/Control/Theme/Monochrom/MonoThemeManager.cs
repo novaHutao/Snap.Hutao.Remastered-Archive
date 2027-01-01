@@ -1,11 +1,13 @@
 // Copyright (c) Snap Hutao Remastered-Archive. All rights reserved.
 // Licensed under the MIT license.
 
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
+using System.Runtime.InteropServices;
 using Windows.UI;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
@@ -17,6 +19,7 @@ namespace Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
 public static class MonoThemeManager
 {
     private static AppOptions? boundOptions;
+    private static DispatcherQueue? uiDispatcher;
 
     public static void Initialize(AppOptions appOptions)
     {
@@ -25,6 +28,7 @@ public static class MonoThemeManager
             Detach(boundOptions);
         }
 
+        uiDispatcher = DispatcherQueue.GetForCurrentThread();
         boundOptions = appOptions;
         appOptions.MonoFinishPreset.PropertyChanged += OnThemeOptionChanged;
         appOptions.MonoWallpaperSurfaceBlend.PropertyChanged += OnThemeOptionChanged;
@@ -38,15 +42,38 @@ public static class MonoThemeManager
 
     public static void Apply(MonoFinishPreset finish, bool wallpaperBlend, double cardOpacity = MonoColorEngine.DefaultWallpaperCardOpacity)
     {
+        if (XamlApplicationLifetime.Exiting)
+        {
+            return;
+        }
+
+        if (uiDispatcher is { } dispatcher && !dispatcher.HasThreadAccess)
+        {
+            dispatcher.TryEnqueue(() => ApplyOnUiThread(finish, wallpaperBlend, cardOpacity));
+            return;
+        }
+
+        ApplyOnUiThread(finish, wallpaperBlend, cardOpacity);
+    }
+
+    private static void ApplyOnUiThread(MonoFinishPreset finish, bool wallpaperBlend, double cardOpacity)
+    {
         if (XamlApplicationLifetime.Exiting || Application.Current is not { } app)
         {
             return;
         }
 
-        MonoColorScheme lightScheme = MonoColorEngine.CreateScheme(finish, isDark: false, wallpaperBlend, cardOpacity);
-        MonoColorScheme darkScheme = MonoColorEngine.CreateScheme(finish, isDark: true, wallpaperBlend, cardOpacity);
+        try
+        {
+            MonoColorScheme lightScheme = MonoColorEngine.CreateScheme(finish, isDark: false, wallpaperBlend, cardOpacity);
+            MonoColorScheme darkScheme = MonoColorEngine.CreateScheme(finish, isDark: true, wallpaperBlend, cardOpacity);
 
-        UpdateDictionaries(app.Resources, lightScheme, darkScheme);
+            UpdateDictionaries(app.Resources, lightScheme, darkScheme);
+        }
+        catch (COMException)
+        {
+            // Ignore shutdown/detached-dispatcher races.
+        }
     }
 
     private static void ApplyFromOptions(AppOptions options)
@@ -144,8 +171,17 @@ public static class MonoThemeManager
             && topPlateObj is LinearGradientBrush topPlate
             && topPlate.GradientStops.Count >= 2)
         {
-            topPlate.GradientStops[0].Color = ToColor(scheme.PaintHi);
-            topPlate.GradientStops[1].Color = ToColor(scheme.Paint);
+            Color hiColor = ToColor(scheme.PaintHi);
+            Color loColor = ToColor(scheme.Paint);
+            if (topPlate.GradientStops[0].Color != hiColor)
+            {
+                topPlate.GradientStops[0].Color = hiColor;
+            }
+
+            if (topPlate.GradientStops[1].Color != loColor)
+            {
+                topPlate.GradientStops[1].Color = loColor;
+            }
         }
 
         // Keep WinUI 3 & CommunityToolkit semantic bridge brushes synchronized in-place
@@ -207,23 +243,33 @@ public static class MonoThemeManager
         string colorKey = rolePrefix + "Color";
         string brushKey = rolePrefix + "Brush";
 
-        if (dict.ContainsKey(colorKey))
-        {
-            dict[colorKey] = color;
-        }
-
+        bool changed = false;
         if (dict.TryGetValue(brushKey, out object? existing) && existing is SolidColorBrush brush)
         {
-            brush.Color = color;
+            if (brush.Color != color)
+            {
+                brush.Color = color;
+                changed = true;
+            }
+        }
+        else
+        {
+            changed = true;
+        }
+
+        if (changed && dict.ContainsKey(colorKey))
+        {
+            dict[colorKey] = color;
         }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(global::Microsoft.UI.Xaml.Media.SolidColorBrush))]
     private static void SetBrushOnly(ResourceDictionary dict, string brushKey, MonoArgb argb)
     {
-        if (dict.TryGetValue(brushKey, out object? existing) && existing is SolidColorBrush brush)
+        Color color = ToColor(argb);
+        if (dict.TryGetValue(brushKey, out object? existing) && existing is SolidColorBrush brush && brush.Color != color)
         {
-            brush.Color = ToColor(argb);
+            brush.Color = color;
         }
     }
 
