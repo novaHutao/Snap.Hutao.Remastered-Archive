@@ -546,7 +546,7 @@ function Stop-PortableProcesses {
     }
 
     # 2. Force-stop remaining processes strictly inside this portable folder
-    $names = @('Snap.Hutao.Remastered.exe', 'Snap.Hutao.Portable.exe', 'Snap.Hutao.FpsUnlocker.exe', 'Snap.Hutao.Remastered.FullTrust.exe')
+    $names = @('Snap.Hutao.Remastered.exe', 'Snap.Hutao.Portable.exe', 'Snap.Hutao.FpsUnlocker.exe', 'Snap.Hutao.IslandLauncher.exe', 'Snap.Hutao.Remastered.FullTrust.exe')
     foreach ($name in $names) {
         $procs = @()
         try {

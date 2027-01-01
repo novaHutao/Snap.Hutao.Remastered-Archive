@@ -5,6 +5,7 @@ on:
     branches-ignore:
       - main
       - release
+      - 'release/**'
       - dependabot/**
     paths-ignore:
       - '.gitattributes'

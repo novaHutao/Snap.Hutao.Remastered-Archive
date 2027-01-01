@@ -10,6 +10,7 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Service.Abstraction;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
+using Snap.Hutao.Remastered.Service.Game.Island;
 using Snap.Hutao.Remastered.Service.Game.Launching.Handler;
 using Snap.Hutao.Remastered.Service.Game.PathAbstraction;
 using Snap.Hutao.Remastered.Win32.UI.Input.KeyboardAndMouse;
@@ -245,6 +246,49 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
             fastSkipTalk: FastSkipTalk.Value,
             redirectCatherine: RedirectCatherine.Value,
             legacyPaimonMenu: LegacyPaimonMenu.Value);
+    }
+
+    public ImmutableArray<string> EnabledOpenIslandFeatures
+    {
+        get => FufuIslandConfigFormatter.GetEnabledSupportedFeatures(
+            isIslandEnabled: IsIslandEnabled.Value,
+            isSetFieldOfViewEnabled: IsSetFieldOfViewEnabled.Value,
+            disablePlayerPerspective: DisablePlayerPerspective.Value,
+            disablePlayerDiveMosaic: DisablePlayerDiveMosaic.Value,
+            disableFog: DisableFog.Value,
+            removeOpenTeamProgress: RemoveOpenTeamProgress.Value,
+            hideQuestBanner: HideQuestBanner.Value,
+            disableEventCameraMove: DisableEventCameraMove.Value,
+            disableShowDamageText: DisableShowDamageText.Value,
+            redirectCombineEntry: RedirectCombineEntry.Value,
+            displayPaimon: DisplayPaimon.Value,
+            hideGrass: HideGrass.Value,
+            debugMode: DebugMode.Value,
+            hidePlayerInfo: HidePlayerInfo.Value,
+            usingTouchScreen: UsingTouchScreen.Value,
+            forceUsingTouchScreen: LocalSetting.Get(SettingKeys.LaunchForceUsingTouchScreen, false),
+            enableInLevelClockPageSpeedUp: EnableInLevelClockPageSpeedUp.Value,
+            weakMapCheck: WeakMapCheck.Value,
+            resinListItemId000106Allowed: ResinListItemId000106Allowed.Value,
+            resinListItemId000201Allowed: ResinListItemId000201Allowed.Value,
+            resinListItemId107009Allowed: ResinListItemId107009Allowed.Value,
+            resinListItemId107012Allowed: ResinListItemId107012Allowed.Value,
+            resinListItemId220007Allowed: ResinListItemId220007Allowed.Value);
+    }
+
+    public ImmutableArray<string> UnsupportedLegacyIslandFeatures
+    {
+        get => FufuIslandConfigFormatter.GetUnsupportedLegacyFeatures(
+            isIslandEnabled: IsIslandEnabled.Value,
+            gamepadHotSwitchEnabled: GamepadHotSwitchEnabled.Value,
+            fastSkipTalk: FastSkipTalk.Value,
+            redirectCatherine: RedirectCatherine.Value,
+            legacyPaimonMenu: LegacyPaimonMenu.Value);
+    }
+
+    public bool RequiresOpenIslandInjection
+    {
+        get => EnabledOpenIslandFeatures.Length > 0;
     }
 
     public bool RequiresLegacyIslandInjection

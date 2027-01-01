@@ -1,6 +1,7 @@
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Core;
+using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Service.Game.Launching;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
@@ -64,7 +65,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
 
     public override ValueTask ExecuteAsync(LaunchExecutionContext context)
     {
-        if (!context.LaunchOptions.UsesExternalFpsUnlocker)
+        if (!context.LaunchOptions.UsesExternalFpsUnlocker || !context.Process.IsRunning)
         {
             return ValueTask.CompletedTask;
         }
@@ -75,7 +76,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
 
     private async ValueTask ExecuteCoreAsync(LaunchExecutionContext context)
     {
-        bool managesConnectionState = !context.LaunchOptions.RequiresLegacyIslandInjection;
+        bool managesConnectionState = !context.LaunchOptions.RequiresOpenIslandInjection;
         string dataDir = HutaoRuntime.DataDirectory;
         string statePath = Path.Combine(dataDir, StateFileName);
         string statusPath = Path.Combine(dataDir, StatusFileName);

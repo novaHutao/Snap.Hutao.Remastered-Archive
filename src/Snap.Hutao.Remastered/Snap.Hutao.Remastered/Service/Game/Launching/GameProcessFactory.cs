@@ -5,7 +5,10 @@ using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
+using Snap.Hutao.Remastered.Service.Game.Island;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
+using System.Collections.Immutable;
+using System.IO;
 
 namespace Snap.Hutao.Remastered.Service.Game.Launching;
 
@@ -45,9 +48,23 @@ public sealed class GameProcessFactory
         string gameFilePath = context.FileSystem.GameFilePath;
         string gameDirectory = context.FileSystem.GameDirectory;
 
-        return launchOptions.RequiresLegacyIslandInjection
-            ? ProcessFactory.CreateUsingFullTrustSuspended(commandLine, gameFilePath, gameDirectory)
-            : ProcessFactory.CreateUsingShellExecuteRunAs(commandLine, gameFilePath, gameDirectory);
+        if (launchOptions.RequiresOpenIslandInjection)
+        {
+            string runtimeDir = Path.Combine(HutaoRuntime.DataDirectory, FufuIslandConfigFormatter.FolderName);
+            string launcherPath = context.TryGetOption(LaunchExecutionOptionsKey.FufuIslandLauncherPath, out string? resolvedLauncher) && !string.IsNullOrEmpty(resolvedLauncher)
+                ? resolvedLauncher
+                : Path.Combine(InstalledLocation.GetAbsolutePath(FufuIslandConfigFormatter.FolderName), FufuIslandConfigFormatter.LauncherFileName);
+            string dllPath = context.TryGetOption(LaunchExecutionOptionsKey.FufuIslandDllPath, out string? resolvedDll) && !string.IsNullOrEmpty(resolvedDll)
+                ? resolvedDll
+                : Path.Combine(runtimeDir, FufuIslandConfigFormatter.DllFileName);
+            ImmutableArray<string> pluginDlls = context.TryGetOption(LaunchExecutionOptionsKey.FufuIslandPluginDllPaths, out ImmutableArray<string> resolvedPlugins) && !resolvedPlugins.IsDefault
+                ? resolvedPlugins
+                : [];
+
+            return new FufuIslandProcess(launcherPath, gameFilePath, gameDirectory, commandLine, dllPath, pluginDlls, runtimeDir);
+        }
+
+        return ProcessFactory.CreateUsingShellExecuteRunAs(commandLine, gameFilePath, gameDirectory);
     }
 
     public static IProcess CreateForEmbeddedYae(BeforeLaunchExecutionContext context)

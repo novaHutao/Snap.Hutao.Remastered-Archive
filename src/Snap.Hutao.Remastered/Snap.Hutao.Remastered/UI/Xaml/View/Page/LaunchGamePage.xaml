@@ -1144,7 +1144,7 @@
                                     Grid.Row="1"
                                     Grid.Column="0"
                                     IsLightDismissEnabled="True"
-                                    Subtitle="使用开源 34736384/genshin-fps-unlock（MIT）。前台默认 120 FPS，前后台均可设置 10–240 FPS（后台限帧默认关闭，启用未设值时为 10 FPS）。仅开启帧率功能时不加载 FullTrust.exe、Snap.ContentDelivery 或 UnlockerIsland_*.dll。使用第三方工具仍有风险。"
+                                    Subtitle="帧率解锁继续使用开源 34736384/genshin-fps-unlock（MIT），前台默认 120 FPS，前后台均可设置 10–240 FPS（后台限帧默认关闭，启用未设值时为 10 FPS）。其余注入功能由内置开源去遥测模块 LOKOP10/FufuLauncher.UnlockerIsland-Lite（AGPL-3.0）驱动，仅开启帧率解锁时不加载该模块。使用第三方工具仍有风险。"
                                     Target="{x:Bind TargetFpsToggleSwitch}"/>
 
                                 <NumberBox
