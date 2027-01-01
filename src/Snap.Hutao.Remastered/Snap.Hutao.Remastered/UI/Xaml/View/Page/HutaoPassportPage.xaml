@@ -89,7 +89,7 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom"
                             Style="{StaticResource MonoMicroLabelTextBlockStyle}"
-                            Text="1 : 1.0 · NR. 102"/>
+                            Text="1 : 1.0 · NR. 103"/>
                     </Grid>
 
                     <StackPanel

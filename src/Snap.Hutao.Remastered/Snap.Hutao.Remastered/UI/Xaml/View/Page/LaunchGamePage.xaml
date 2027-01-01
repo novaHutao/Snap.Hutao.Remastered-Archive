@@ -981,6 +981,228 @@
                 </ScrollViewer>
             </PivotItem>
 
+            <PivotItem Header="帧率解锁">
+                <ScrollViewer>
+                    <StackPanel Margin="20,16,20,24" Spacing="16">
+                        <!--  Independent GFU Frame-Rate Instrument Hero  -->
+                        <ContentControl Style="{StaticResource RangefinderFrameStyle}" Tag="№ 01 · FRAME RATE · GFU v3.6.1">
+                            <StackPanel Margin="0,16,0,2" Spacing="14">
+                                <Grid ColumnSpacing="20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                                        <TextBlock Style="{StaticResource MonoHeadlineTextBlockStyle}" Text="独立帧率解锁"/>
+                                        <TextBlock
+                                            Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                            Text="基于开源 34736384/genshin-fps-unlock v3.6.1（MIT）独立驱动，完全脱离「注入选项」总开关运行。仅开启帧率解锁时，不会加载 FufuLauncher.UnlockerIsland-Lite 注入模块。"/>
+                                    </StackPanel>
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <Border
+                                            Padding="14,8"
+                                            Background="{ThemeResource MonoPaintBrush}"
+                                            BorderBrush="{ThemeResource MonoRuleBrush}"
+                                            BorderThickness="1">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock
+                                                    VerticalAlignment="Bottom"
+                                                    Style="{StaticResource MonoKpiNumericTextBlockStyle}"
+                                                    Text="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=OneWay}"/>
+                                                <TextBlock
+                                                    Margin="0,0,0,5"
+                                                    VerticalAlignment="Bottom"
+                                                    Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                                                    Text="FPS"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Button
+                                            x:Name="TargetFpsHelpButton"
+                                            MinWidth="34"
+                                            MinHeight="34"
+                                            Padding="8"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsTeachingTipTitle}"
+                                            Style="{ThemeResource SettingButtonStyle}"
+                                            ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsTeachingTipTitle}">
+                                            <mxi:Interaction.Behaviors>
+                                                <shuxb:StaticEventTriggerBehavior EventName="Click">
+                                                    <shuxb:StaticEventTriggerBehavior.Actions>
+                                                        <shuxba:ShowTeachingTipAction TeachingTip="{x:Bind TargetFpsTeachingTip}"/>
+                                                    </shuxb:StaticEventTriggerBehavior.Actions>
+                                                </shuxb:StaticEventTriggerBehavior>
+                                            </mxi:Interaction.Behaviors>
+                                            <FontIcon FontSize="14" Glyph="&#xE946;"/>
+                                        </Button>
+                                        <TeachingTip
+                                            x:Name="TargetFpsTeachingTip"
+                                            Title="帧率限制解除（genshin-fps-unlock v3.6.1）"
+                                            IsLightDismissEnabled="True"
+                                            Subtitle="独立帧率解锁由开源 34736384/genshin-fps-unlock（MIT）驱动，独立于「注入选项」总开关运行。前台默认 120 FPS，前后台均可设置 10–240 FPS（后台限帧默认关闭，启用未设值时为 10 FPS）。若开启后帧率仍被限制在 60 或显示器刷新率，请排查游戏内垂直同步、显卡驱动限帧以及远程控制软件。使用第三方工具仍有风险。"
+                                            Target="{x:Bind TargetFpsHelpButton}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Height="1" Background="{ThemeResource MonoRuleBrush}"/>
+
+                                <!--  Independent GFU live connection indicator  -->
+                                <Border
+                                    Padding="12,8"
+                                    Background="{ThemeResource InfoBarSuccessSeverityBackgroundBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    Visibility="{x:Bind DataContext.IsFpsUnlockerConnected.Value, Mode=OneWay}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="独立帧率解锁器已连接到游戏（genshin-fps-unlock v3.6.1），前后台目标帧率支持运行期热调节"/>
+                                </Border>
+
+                                <!--  Risk & elevation notice  -->
+                                <Border
+                                    Padding="12,8"
+                                    Background="{ThemeResource MonoPaintBrush}"
+                                    BorderBrush="{ThemeResource MonoRuleBrush}"
+                                    BorderThickness="1">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            Foreground="{ThemeResource MonoEngrave2Brush}"
+                                            Glyph="&#xE7BA;"/>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                            Text="请在启动游戏前开启「帧率热开关」以附加独立 GFU 驱动（非管理员运行时会自动请求 UAC 提权）；游戏运行期间可随时调整前后台帧率或热关闭。第三方工具存在一定风险，请自行评估。"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ContentControl>
+
+                        <!--  Two Core Frame-Rate Unlock Settings (Completely Independent of IsIslandEnabled)  -->
+                        <Border Padding="0" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                            <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
+                                <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
+                                    <TextBlock
+                                        Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                                        Text="FRAME RATE CONTROLS · FOREGROUND &amp; BACKGROUND · 10 — 240 FPS"/>
+
+                                    <!--  Setting 1: Foreground Target Frame Rate Unlock  -->
+                                    <cwc:SettingsCard
+                                        Description="{shuxm:ResourceString Name=ViewPageLaunchGameUnlockFpsDescription}"
+                                        Header="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHotSwitchHeader}"
+                                        HeaderIcon="{shuxm:FontIcon Glyph=&#xE945;}">
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <NumberBox
+                                                MinWidth="136"
+                                                Padding="10,8,6,6"
+                                                VerticalAlignment="Center"
+                                                essential:NumberBoxHelper.AcrylicWorkaround="True"
+                                                IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}"
+                                                Maximum="240"
+                                                Minimum="10"
+                                                SpinButtonPlacementMode="Inline"
+                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}"
+                                                ValidationMode="InvalidInputOverwritten"
+                                                Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
+                                            <ToggleSwitch
+                                                x:Name="TargetFpsToggleSwitch"
+                                                MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
+                                                IsOn="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
+                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
+                                        </StackPanel>
+                                    </cwc:SettingsCard>
+
+                                    <!--  Setting 2: Background Frame Rate Limit  -->
+                                    <cwc:SettingsCard
+                                        Description="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"
+                                        Header="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsToggleHeader}"
+                                        HeaderIcon="{shuxm:FontIcon Glyph=&#xE708;}"
+                                        IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}">
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <NumberBox
+                                                MinWidth="136"
+                                                Padding="10,8,6,6"
+                                                VerticalAlignment="Center"
+                                                essential:NumberBoxHelper.AcrylicWorkaround="True"
+                                                IsEnabled="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=OneWay}"
+                                                Maximum="240"
+                                                Minimum="10"
+                                                SpinButtonPlacementMode="Inline"
+                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsHeader}"
+                                                ValidationMode="InvalidInputOverwritten"
+                                                Value="{x:Bind DataContext.LaunchOptions.BackgroundTargetFps.Value, Mode=TwoWay}"/>
+                                            <ToggleSwitch
+                                                MinWidth="{ThemeResource SettingsCardContentControlMinWidth}"
+                                                IsOn="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=TwoWay}"
+                                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"/>
+                                        </StackPanel>
+                                    </cwc:SettingsCard>
+                                </StackPanel>
+                            </Border>
+                        </Border>
+
+                        <!--  Technical Spec Footer Strip  -->
+                        <Border
+                            Padding="16,12"
+                            Background="{ThemeResource MonoPaintDeepBrush}"
+                            BorderBrush="{ThemeResource MonoRuleBrush}"
+                            BorderThickness="1">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Style="{StaticResource MonoMicroLabelTextBlockStyle}" Text="DRIVER"/>
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoTechnicalFontFamily}"
+                                        Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                        Text="genshin-fps-unlock v3.6.1 · MIT"/>
+                                </StackPanel>
+
+                                <Border Grid.Column="1" Width="1" Background="{ThemeResource MonoRuleBrush}"/>
+
+                                <StackPanel Grid.Column="2" Spacing="2">
+                                    <TextBlock Style="{StaticResource MonoMicroLabelTextBlockStyle}" Text="ISOLATION"/>
+                                    <TextBlock
+                                        Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                        Text="独立于注入总开关 · 零 UnlockerIsland 加载"/>
+                                </StackPanel>
+
+                                <Border Grid.Column="3" Width="1" Background="{ThemeResource MonoRuleBrush}"/>
+
+                                <StackPanel Grid.Column="4" Spacing="2">
+                                    <TextBlock Style="{StaticResource MonoMicroLabelTextBlockStyle}" Text="RANGE · HOT UPDATE"/>
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoTechnicalFontFamily}"
+                                        Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                        Text="10 — 240 FPS · 250ms SYNC"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandOptionsHeader}">
                 <Border
                     Margin="20,16,20,20"
@@ -1007,12 +1229,12 @@
                             <StackPanel VerticalAlignment="Center" Spacing="3">
                                 <TextBlock
                                     Style="{StaticResource MonoMicroLabelTextBlockStyle}"
-                                    Text="№ 02 · MODULE CONSOLE · GFU v3.6.1 · FUFU UNLOCKERISLAND-LITE"/>
+                                    Text="№ 02 · MODULE CONSOLE · FUFU UNLOCKERISLAND-LITE"/>
                                 <TextBlock Style="{StaticResource MonoTitleMediumTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionHeader}"/>
                                 <TextBlock
                                     Foreground="{ThemeResource MonoEngrave2Brush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionDescription}"/>
+                                    Text="由开源去遥测模块 FufuLauncher.UnlockerIsland-Lite（AGPL-3.0）驱动；基于 GFU 的帧率解锁已独立至「帧率解锁」标签页，不再受此总开关控制。"/>
                             </StackPanel>
 
                             <ToggleSwitch
@@ -1078,9 +1300,6 @@
                                     <RowDefinition Height="auto"/>
                                     <RowDefinition Height="auto"/>
                                     <RowDefinition Height="auto"/>
-                                    <RowDefinition Height="auto"/>
-                                    <RowDefinition Height="auto"/>
-                                    <RowDefinition Height="auto"/>
                                 </Grid.RowDefinitions>
 
                                 <ToggleSwitch
@@ -1114,89 +1333,8 @@
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogDescription}"/>
 
                                 <ToggleSwitch
-                                    x:Name="TargetFpsToggleSwitch"
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}">
-                                    <mxi:Interaction.Behaviors>
-                                        <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
-                                    </mxi:Interaction.Behaviors>
-                                    <ToggleSwitch.Header>
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHotSwitchHeader}"/>
-                                            <Button
-                                                Padding="1,1,0.5,0.5"
-                                                VerticalAlignment="Center">
-                                                <mxi:Interaction.Behaviors>
-                                                    <shuxb:StaticEventTriggerBehavior EventName="Click">
-                                                        <shuxb:StaticEventTriggerBehavior.Actions>
-                                                            <shuxba:ShowTeachingTipAction TeachingTip="{x:Bind TargetFpsTeachingTip}"/>
-                                                        </shuxb:StaticEventTriggerBehavior.Actions>
-                                                    </shuxb:StaticEventTriggerBehavior>
-                                                </mxi:Interaction.Behaviors>
-                                                <FontIcon
-                                                    FontSize="12"
-                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                    Glyph="&#xE946;"/>
-                                            </Button>
-                                        </StackPanel>
-                                    </ToggleSwitch.Header>
-                                </ToggleSwitch>
-                                <TeachingTip
-                                    x:Name="TargetFpsTeachingTip"
-                                    Title="帧率限制解除（genshin-fps-unlock v3.6.1）"
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    IsLightDismissEnabled="True"
-                                    Subtitle="帧率解锁继续使用开源 34736384/genshin-fps-unlock（MIT），前台默认 120 FPS，前后台均可设置 10–240 FPS（后台限帧默认关闭，启用未设值时为 10 FPS）。其余注入功能由内置开源去遥测模块 LOKOP10/FufuLauncher.UnlockerIsland-Lite（AGPL-3.0）驱动，仅开启帧率解锁时不加载该模块。使用第三方工具仍有风险。"
-                                    Target="{x:Bind TargetFpsToggleSwitch}"/>
-
-                                <NumberBox
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    Padding="10,8,6,6"
-                                    essential:NumberBoxHelper.AcrylicWorkaround="True"
-                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}"
-                                    IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}"
-                                    Maximum="240"
-                                    Minimum="10"
-                                    ValidationMode="InvalidInputOverwritten"
-                                    SpinButtonPlacementMode="Inline"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameUnlockFpsDescription}"
-                                    Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
-                                <ToggleSwitch
-                                    x:Name="DisablePlayerPerspectiveToggleSwitch"
-                                    Grid.Row="1"
-                                    Grid.Column="2"
-                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.DisablePlayerPerspective.Value, Mode=TwoWay}"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"/>
-
-                                <ToggleSwitch
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsToggleHeader}"
-                                    IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=TwoWay}"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"/>
-                                <NumberBox
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    Padding="10,8,6,6"
-                                    essential:NumberBoxHelper.AcrylicWorkaround="True"
-                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsHeader}"
-                                    IsEnabled="{x:Bind DataContext.LaunchOptions.IsBackgroundFrameRateEnabled.Value, Mode=OneWay}"
-                                    Maximum="240"
-                                    Minimum="10"
-                                    ValidationMode="InvalidInputOverwritten"
-                                    SpinButtonPlacementMode="Inline"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameBackgroundFpsDescription}"
-                                    Value="{x:Bind DataContext.LaunchOptions.BackgroundTargetFps.Value, Mode=TwoWay}"/>
-
-                                <ToggleSwitch
                                     x:Name="HideQuestBannerToggleSwitch"
-                                    Grid.Row="3"
+                                    Grid.Row="1"
                                     Grid.Column="0"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HideQuestBanner.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
@@ -1229,7 +1367,7 @@
                                 <TeachingTip
                                     x:Name="HideQuestBannerTeachingTip"
                                     Title="{shuxm:ResourceString Name=ViewPageLaunchGameHideQuestBannerHotSwitchHeader}"
-                                    Grid.Row="3"
+                                    Grid.Row="1"
                                     Grid.Column="0"
                                     IsLightDismissEnabled="True"
                                     Subtitle="{shuxm:ResourceString Name=ViewPageLaunchGameHideQuestBannerHotSwitchDescription}"
@@ -1239,7 +1377,7 @@
                                     </TeachingTip.HeroContent>
                                 </TeachingTip>
                                 <ToggleSwitch
-                                    Grid.Row="3"
+                                    Grid.Row="1"
                                     Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameRemoveOpenTeamProgressHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.RemoveOpenTeamProgress.Value, Mode=TwoWay}"
@@ -1247,23 +1385,31 @@
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameRemoveOpenTeamProgressDescription}"/>
                                 <ToggleSwitch
-                                    Grid.Row="3"
+                                    x:Name="DisablePlayerPerspectiveToggleSwitch"
+                                    Grid.Row="1"
                                     Grid.Column="2"
+                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"
+                                    IsOn="{x:Bind DataContext.LaunchOptions.DisablePlayerPerspective.Value, Mode=TwoWay}"
+                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerPerspectiveDescription}"/>
+
+                                <ToggleSwitch
+                                    Grid.Row="2"
+                                    Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameDisablePlayerDiveMosaicHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisablePlayerDiveMosaic.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"/>
                                 <ToggleSwitch
-                                    Grid.Row="4"
-                                    Grid.Column="0"
+                                    Grid.Row="2"
+                                    Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameEventCameraMoveHotSwitchHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisableEventCameraMove.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
                                 <ToggleSwitch
-                                    Grid.Row="4"
-                                    Grid.Column="1"
+                                    Grid.Row="2"
+                                    Grid.Column="2"
                                     Header="{shuxm:ResourceString Name=ViewOverlayDisableShowDamageTextToolTip}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisableShowDamageText.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
@@ -1271,50 +1417,8 @@
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameHotSwitchDescription}"/>
 
                                 <ToggleSwitch
-                                    x:Name="RedirectCatherineToggleSwitch"
-                                    Grid.Row="4"
-                                    Grid.Column="2"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.RedirectCatherine.Value, Mode=TwoWay}"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineDescription}">
-                                    <mxi:Interaction.Behaviors>
-                                        <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
-                                    </mxi:Interaction.Behaviors>
-                                    <ToggleSwitch.Header>
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"/>
-                                            <Button
-                                                Padding="1,1,0.5,0.5"
-                                                VerticalAlignment="Center">
-                                                <mxi:Interaction.Behaviors>
-                                                    <shuxb:StaticEventTriggerBehavior EventName="Click">
-                                                        <shuxb:StaticEventTriggerBehavior.Actions>
-                                                            <shuxba:ShowTeachingTipAction TeachingTip="{x:Bind RedirectCatherineTeachingTip}"/>
-                                                        </shuxb:StaticEventTriggerBehavior.Actions>
-                                                    </shuxb:StaticEventTriggerBehavior>
-                                                </mxi:Interaction.Behaviors>
-                                                <FontIcon
-                                                    FontSize="12"
-                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                    Glyph="&#xE946;"/>
-                                            </Button>
-                                        </StackPanel>
-                                    </ToggleSwitch.Header>
-                                </ToggleSwitch>
-                                <TeachingTip
-                                    x:Name="RedirectCatherineTeachingTip"
-                                    Title="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"
-                                    Grid.Row="4"
-                                    Grid.Column="2"
-                                    IsLightDismissEnabled="True"
-                                    Subtitle="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineTeachingTipSubtitle}"
-                                    Target="{x:Bind RedirectCatherineToggleSwitch}">
-                                    <TeachingTip.HeroContent>
-                                        <Image Source="ms-appx:///Resource/TeachingTip/LaunchGameIslandRedirectCatherine.gif"/>
-                                    </TeachingTip.HeroContent>
-                                </TeachingTip>
-                                <ToggleSwitch
                                     x:Name="RedirectCombineEntryToggleSwitch"
-                                    Grid.Row="5"
+                                    Grid.Row="3"
                                     Grid.Column="0"
                                     IsOn="{x:Bind DataContext.LaunchOptions.RedirectCombineEntry.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryDescription}">
@@ -1346,7 +1450,7 @@
                                 <TeachingTip
                                     x:Name="RedirectCombineEntryTeachingTip"
                                     Title="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryHeader}"
-                                    Grid.Row="5"
+                                    Grid.Row="3"
                                     Grid.Column="0"
                                     IsLightDismissEnabled="True"
                                     Subtitle="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCombineEntryDescription}"
@@ -1356,7 +1460,7 @@
                                     </TeachingTip.HeroContent>
                                 </TeachingTip>
                                 <StackPanel
-                                    Grid.Row="5"
+                                    Grid.Row="3"
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
                                     Spacing="4"
@@ -1364,100 +1468,144 @@
                                     <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameIslandCombineMenuHotkeyHeader}"/>
                                     <shuxc:HotKeyEditor SelectedKey="{x:Bind DataContext.LaunchOptions.CombineMenuHotkey.Value, Mode=TwoWay, Converter={StaticResource IntToNameValueVirtualKeyConverter}}"/>
                                 </StackPanel>
+                                <ToggleSwitch
+                                    x:Name="RedirectCatherineToggleSwitch"
+                                    Grid.Row="3"
+                                    Grid.Column="2"
+                                    IsOn="{x:Bind DataContext.LaunchOptions.RedirectCatherine.Value, Mode=TwoWay}"
+                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineDescription}">
+                                    <mxi:Interaction.Behaviors>
+                                        <shuxb:ToggleSwitchHeaderHitTestVisibleBehavior/>
+                                    </mxi:Interaction.Behaviors>
+                                    <ToggleSwitch.Header>
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"/>
+                                            <Button
+                                                Padding="1,1,0.5,0.5"
+                                                VerticalAlignment="Center">
+                                                <mxi:Interaction.Behaviors>
+                                                    <shuxb:StaticEventTriggerBehavior EventName="Click">
+                                                        <shuxb:StaticEventTriggerBehavior.Actions>
+                                                            <shuxba:ShowTeachingTipAction TeachingTip="{x:Bind RedirectCatherineTeachingTip}"/>
+                                                        </shuxb:StaticEventTriggerBehavior.Actions>
+                                                    </shuxb:StaticEventTriggerBehavior>
+                                                </mxi:Interaction.Behaviors>
+                                                <FontIcon
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE946;"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
+                                <TeachingTip
+                                    x:Name="RedirectCatherineTeachingTip"
+                                    Title="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineHeader}"
+                                    Grid.Row="3"
+                                    Grid.Column="2"
+                                    IsLightDismissEnabled="True"
+                                    Subtitle="{shuxm:ResourceString Name=ViewPageLaunchGameIslandRedirectCatherineTeachingTipSubtitle}"
+                                    Target="{x:Bind RedirectCatherineToggleSwitch}">
+                                    <TeachingTip.HeroContent>
+                                        <Image Source="ms-appx:///Resource/TeachingTip/LaunchGameIslandRedirectCatherine.gif"/>
+                                    </TeachingTip.HeroContent>
+                                </TeachingTip>
 
                                 <ToggleSwitch
-                                    Grid.Row="5"
-                                    Grid.Column="2"
-                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuHeader}"
-                                    IsOn="{x:Bind DataContext.LaunchOptions.LegacyPaimonMenu.Value, Mode=TwoWay}"
-                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuDescription}"/>
-                                <ToggleSwitch
-                                    Grid.Row="6"
+                                    Grid.Row="4"
                                     Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameEnableInLevelClockPageSpeedUpHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.EnableInLevelClockPageSpeedUp.Value, Mode=TwoWay}"
                                     OffContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOff}"
                                     OnContent="{shuxm:ResourceString Name=ViewPageLaunchGameDisableFogOn}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameEnableInLevelClockPageSpeedUpDescription}"/>
-
                                 <ToggleSwitch
-                                    Grid.Row="6"
+                                    Grid.Row="4"
                                     Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandWeakMapCheckHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.WeakMapCheck.Value, Mode=TwoWay}"/>
                                 <ToggleSwitch
-                                    Grid.Row="6"
+                                    Grid.Row="4"
                                     Grid.Column="2"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandUsingTouchScreenHeader}"
                                     IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.UsingTouchScreen.Value, Mode=TwoWay}"/>
+
                                 <ToggleSwitch
-                                    Grid.Row="7"
+                                    Grid.Row="5"
                                     Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandGamepadHotSwitchEnabledHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.GamepadHotSwitchEnabled.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandGamepadHotSwitchEnabledDescription}"/>
                                 <ToggleSwitch
-                                    Grid.Row="7"
+                                    Grid.Row="5"
                                     Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDisplayPaimonHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DisplayPaimon.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDisplayPaimonDescription}"/>
+                                <ToggleSwitch
+                                    Grid.Row="5"
+                                    Grid.Column="2"
+                                    Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuHeader}"
+                                    IsOn="{x:Bind DataContext.LaunchOptions.LegacyPaimonMenu.Value, Mode=TwoWay}"
+                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandLegacyPaimonMenuDescription}"/>
 
                                 <ToggleSwitch
                                     x:Name="OriginalResinAllowedToggleSwitch"
-                                    Grid.Row="7"
-                                    Grid.Column="2"
+                                    Grid.Row="6"
+                                    Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowOriginalResinHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000106Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
                                 <ToggleSwitch
                                     x:Name="PrimogemAllowedToggleSwitch"
-                                    Grid.Row="8"
-                                    Grid.Column="0"
+                                    Grid.Row="6"
+                                    Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowPrimogemHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId000201Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
                                 <ToggleSwitch
                                     x:Name="FragileResinAllowedToggleSwitch"
-                                    Grid.Row="8"
-                                    Grid.Column="1"
+                                    Grid.Row="6"
+                                    Grid.Column="2"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowFragileResinHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107009Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
+
                                 <ToggleSwitch
                                     x:Name="TransientResinAllowedToggleSwitch"
-                                    Grid.Row="8"
-                                    Grid.Column="2"
+                                    Grid.Row="7"
+                                    Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowTransientResinHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId107012Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
                                 <ToggleSwitch
                                     x:Name="CondensedResinAllowedToggleSwitch"
-                                    Grid.Row="9"
-                                    Grid.Column="0"
+                                    Grid.Row="7"
+                                    Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandResinListItemAllowCondensedResinHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.ResinListItemId220007Allowed.Value, Mode=TwoWay}" Toggled="ResinListItemToggle_Toggled"/>
                                 <ToggleSwitch
-                                    Grid.Row="9"
-                                    Grid.Column="1"
+                                    Grid.Row="7"
+                                    Grid.Column="2"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHideGrassHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HideGrass.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHideGrassDescription}"/>
+
                                 <!--  Hidden items should be at the end  -->
                                 <ToggleSwitch
-                                    Grid.Row="9"
-                                    Grid.Column="2"
+                                    Grid.Row="8"
+                                    Grid.Column="0"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDebugModeHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.DebugMode.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandDebugModeDescription}"/>
                                 <ToggleSwitch
-                                    Grid.Row="10"
-                                    Grid.Column="0"
+                                    Grid.Row="8"
+                                    Grid.Column="1"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHidePlayerInfoHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.HidePlayerInfo.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandHidePlayerInfoDescription}"
                                     Visibility="{x:Bind DataContext.IsDeveloperAndLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
                                 <ToggleSwitch
                                     x:Name="FastSkipTalkToggleSwitch"
-                                    Grid.Row="10"
-                                    Grid.Column="1"
+                                    Grid.Row="8"
+                                    Grid.Column="2"
                                     Header="{shuxm:ResourceString Name=ViewPageLaunchGameIslandFastSkipTalkHeader}"
                                     IsOn="{x:Bind DataContext.LaunchOptions.FastSkipTalk.Value, Mode=TwoWay}"
                                     ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameIslandFastSkipTalkDescription}"

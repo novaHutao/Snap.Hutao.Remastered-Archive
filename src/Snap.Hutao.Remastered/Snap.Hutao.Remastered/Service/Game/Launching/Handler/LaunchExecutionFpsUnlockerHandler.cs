@@ -14,7 +14,8 @@ namespace Snap.Hutao.Remastered.Service.Game.Launching.Handler;
 
 /// <summary>
 /// Manages the standalone MIT-licensed 34736384/genshin-fps-unlock (v3.6.1) helper process.
-/// When only FPS unlock is enabled, FullTrust / Snap.ContentDelivery / UnlockerIsland are never loaded.
+/// Operates independently of the Island injection master switch; when only FPS unlock is enabled,
+/// FullTrust / Snap.ContentDelivery / UnlockerIsland are never loaded.
 /// </summary>
 public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionHandler
 {
@@ -46,7 +47,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                 + "常见原因与解决方式：\n"
                 + "1. 请检查压缩包是否完整解压，或是否被杀毒软件 / Windows 安全中心拦截隔离。\n"
                 + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
-                + "3. 若暂不需要解锁帧率，请在「启动游戏」注入面板关闭「帧率限制解除」。");
+                + "3. 若暂不需要解锁帧率，请在「启动游戏」的「帧率解锁」页面关闭「目标帧率」开关。");
         }
 
         if (!File.Exists(stubPath))
@@ -57,7 +58,7 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                 + "常见原因与解决方式：\n"
                 + "1. 请检查压缩包是否完整解压，或是否被杀毒软件 / Windows 安全中心误报隔离（若已隔离可恢复并添加信任）。\n"
                 + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
-                + "3. 若暂不需要解锁帧率，请在「启动游戏」注入面板关闭「帧率限制解除」。");
+                + "3. 若暂不需要解锁帧率，请在「启动游戏」的「帧率解锁」页面关闭「目标帧率」开关。");
         }
 
         return ValueTask.CompletedTask;
@@ -76,7 +77,6 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
 
     private async ValueTask ExecuteCoreAsync(LaunchExecutionContext context)
     {
-        bool managesConnectionState = !context.LaunchOptions.RequiresOpenIslandInjection;
         string dataDir = HutaoRuntime.DataDirectory;
         string statePath = Path.Combine(dataDir, StateFileName);
         string statusPath = Path.Combine(dataDir, StatusFileName);
@@ -87,10 +87,11 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
         try
         {
             TryDeleteFile(statusPath);
+            bool initialEnabled = FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(context.LaunchOptions.IsSetTargetFrameRateEnabled.Value);
             string lastState = FpsUnlockerStateFormatter.FormatState(
-                enabled: context.LaunchOptions.IsSetTargetFrameRateEnabled.Value,
+                enabled: initialEnabled,
                 targetFps: context.LaunchOptions.TargetFps.Value,
-                bgEnabled: context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
+                bgEnabled: initialEnabled && context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
                 bgFps: context.LaunchOptions.BackgroundTargetFps.Value);
             WriteStateAtomic(statePath, lastState);
 
@@ -132,10 +133,11 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                     break;
                 }
 
+                bool nextEnabled = FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(context.LaunchOptions.IsSetTargetFrameRateEnabled.Value);
                 string nextState = FpsUnlockerStateFormatter.FormatState(
-                    enabled: context.LaunchOptions.IsIslandEnabled.Value && context.LaunchOptions.IsSetTargetFrameRateEnabled.Value,
+                    enabled: nextEnabled,
                     targetFps: context.LaunchOptions.TargetFps.Value,
-                    bgEnabled: context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
+                    bgEnabled: nextEnabled && context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
                     bgFps: context.LaunchOptions.BackgroundTargetFps.Value);
                 if (!string.Equals(nextState, lastState, StringComparison.Ordinal))
                 {
@@ -149,11 +151,8 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                     lastStatus = currentStatus;
                     if (string.Equals(currentStatus, "ready", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (managesConnectionState)
-                        {
-                            await context.TaskContext.SwitchToMainThreadAsync();
-                            GameLifeCycle.IsIslandConnected.Value = true;
-                        }
+                        await context.TaskContext.SwitchToMainThreadAsync();
+                        GameLifeCycle.IsFpsUnlockerConnected.Value = true;
                     }
                     else if (currentStatus.StartsWith("error:", StringComparison.OrdinalIgnoreCase))
                     {
@@ -184,11 +183,8 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                 // Best-effort shutdown signal
             }
 
-            if (managesConnectionState)
-            {
-                await context.TaskContext.SwitchToMainThreadAsync();
-                GameLifeCycle.IsIslandConnected.Value = false;
-            }
+            await context.TaskContext.SwitchToMainThreadAsync();
+            GameLifeCycle.IsFpsUnlockerConnected.Value = false;
         }
     }
 

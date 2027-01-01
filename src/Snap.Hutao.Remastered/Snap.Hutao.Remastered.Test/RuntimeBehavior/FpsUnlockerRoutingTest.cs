@@ -27,6 +27,42 @@ public sealed class FpsUnlockerRoutingTest
     }
 
     [TestMethod]
+    public void ExternalFpsUnlockerActivationIsIndependentOfIslandMasterSwitch()
+    {
+        Assert.IsTrue(FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(isSetTargetFrameRateEnabled: true));
+        Assert.IsFalse(FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(isSetTargetFrameRateEnabled: false));
+
+        // Even when Island master switch is OFF, enabling FPS unlock must activate GFU
+        // while keeping Fufu/Legacy Island injection strictly disabled.
+        bool requiresIslandWhenMasterOff = FpsUnlockerStateFormatter.RequiresLegacyIslandInjection(
+            isIslandEnabled: false,
+            isSetFieldOfViewEnabled: true,
+            disablePlayerPerspective: false,
+            disablePlayerDiveMosaic: false,
+            disableFog: false,
+            removeOpenTeamProgress: false,
+            hideQuestBanner: false,
+            disableEventCameraMove: false,
+            disableShowDamageText: false,
+            redirectCombineEntry: false,
+            displayPaimon: false,
+            hideGrass: false,
+            debugMode: false,
+            hidePlayerInfo: false,
+            usingTouchScreen: false,
+            forceUsingTouchScreen: false,
+            gamepadHotSwitchEnabled: false,
+            enableInLevelClockPageSpeedUp: false,
+            weakMapCheck: false,
+            fastSkipTalk: false,
+            redirectCatherine: false,
+            legacyPaimonMenu: false);
+
+        Assert.IsTrue(FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(true));
+        Assert.IsFalse(requiresIslandWhenMasterOff);
+    }
+
+    [TestMethod]
     public void FpsOnlyConfigurationDoesNotRequireLegacyIslandInjection()
     {
         bool requiresLegacy = FpsUnlockerStateFormatter.RequiresLegacyIslandInjection(

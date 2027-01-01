@@ -320,135 +320,7 @@ function Get-TrackLatestReleaseInfo {
 function Get-LatestReleaseInfo {
     param([int]$ExpectedMajor = 0)
 
-    if ($ExpectedMajor -ge 1) {
-        return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
-    }
-
-    # Primary: GitHub REST API (owner/repo, then permanent repository ID fallback)
-    $apiHeaders = @{
-        'User-Agent' = $UserAgent
-        'Accept'     = 'application/vnd.github+json'
-    }
-    $apiCandidates = @(
-        @{ Source = 'api'; Url = $ApiLatestUrl },
-        @{ Source = 'api-id'; Url = $ApiRepoIdLatestUrl }
-    )
-    $lastApiError = $null
-    foreach ($ep in $apiCandidates) {
-        try {
-            $rel = Invoke-RestMethod -Uri $ep.Url -Headers $apiHeaders -TimeoutSec 20
-            if ($null -ne $rel -and -not [string]::IsNullOrWhiteSpace($rel.tag_name)) {
-                $verStr = Extract-VersionString $rel.tag_name
-                if ($verStr -and ([Version]$verStr).Major -eq 0) {
-                    $assetMap = @{}
-                    if ($null -ne $rel.assets) {
-                        foreach ($a in $rel.assets) {
-                            $assetMap[$a.name] = [pscustomobject]@{
-                                Name = [string]$a.name
-                                Url  = [string]$a.browser_download_url
-                                Size = [long]$a.size
-                            }
-                        }
-                    }
-                    return [pscustomobject]@{
-                        Source  = [string]$ep.Source
-                        Tag     = [string]$rel.tag_name
-                        Version = $verStr
-                        Assets  = $assetMap
-                        HtmlUrl = [string]$rel.html_url
-                    }
-                }
-            }
-        } catch {
-            $lastApiError = $_.Exception.Message
-        }
-    }
-    if ($lastApiError) {
-        Write-Host "[提示] GitHub API 暂不可用（$lastApiError），尝试使用 Releases 重定向方式检测..." -ForegroundColor Yellow
-    }
-
-    # Fallback: HEAD redirect on releases/latest (avoids API rate limits; follows repo rename redirects)
-    $currentUrl = $WebLatestUrl
-    $canonicalRepoUrl = "https://github.com/$RepoFull"
-    $tag = $null
-    for ($hop = 0; $hop -lt 5; $hop++) {
-        $statusCode = 0
-        $location = $null
-        try {
-            $req = [Net.HttpWebRequest]::Create($currentUrl)
-            $req.Method = 'HEAD'
-            $req.AllowAutoRedirect = $false
-            $req.Timeout = 20000
-            $req.UserAgent = $UserAgent
-            $resp = $req.GetResponse()
-            try {
-                $statusCode = [int]$resp.StatusCode
-                $location = $resp.Headers['Location']
-            } finally {
-                $resp.Close()
-            }
-        } catch {
-            $errResp = $_.Exception.Response
-            if ($null -ne $errResp) {
-                try {
-                    $statusCode = [int]$errResp.StatusCode
-                    $location = $errResp.Headers['Location']
-                } finally {
-                    try { $errResp.Close() } catch {}
-                }
-            }
-            if (-not $location) {
-                throw "无法连接 GitHub Releases（$($_.Exception.Message)）。"
-            }
-        }
-
-        if ($statusCode -notin @(301, 302, 303, 307, 308) -or [string]::IsNullOrWhiteSpace($location)) {
-            break
-        }
-
-        $nextUri = New-Object System.Uri ([Uri]$currentUrl, $location)
-        if ($nextUri.Scheme -ine 'https' -or $nextUri.Host -ine 'github.com') {
-            throw "GitHub Releases 返回了不受信任的跳转地址：$($nextUri.AbsoluteUri)"
-        }
-
-        $absPath = $nextUri.AbsolutePath
-        $marker = '/releases/tag/'
-        $markerIdx = $absPath.IndexOf($marker, [StringComparison]::OrdinalIgnoreCase)
-        if ($markerIdx -ge 0) {
-            $repoPath = $absPath.Substring(0, $markerIdx).TrimEnd('/')
-            if (-not [string]::IsNullOrWhiteSpace($repoPath)) {
-                $canonicalRepoUrl = "https://github.com$repoPath"
-            }
-            $rawTag = $absPath.Substring($markerIdx + $marker.Length)
-            $nextSlash = $rawTag.IndexOf('/')
-            if ($nextSlash -ge 0) {
-                $rawTag = $rawTag.Substring(0, $nextSlash)
-            }
-            $tag = [Uri]::UnescapeDataString($rawTag).Trim()
-            break
-        }
-
-        $currentUrl = $nextUri.AbsoluteUri
-    }
-
-    if ([string]::IsNullOrWhiteSpace($tag)) {
-        throw 'GitHub Releases 未返回最新版本跳转地址。'
-    }
-
-    $verStr = Extract-VersionString $tag
-    if (-not $verStr) {
-        throw "无法从标签名解析版本号：$tag"
-    }
-
-    $assetMap = Resolve-ReleaseAssetsByTag -CanonicalRepoUrl $canonicalRepoUrl -Tag $tag -VerStr $verStr
-
-    return [pscustomobject]@{
-        Source  = 'redirect'
-        Tag     = $tag
-        Version = $verStr
-        Assets  = $assetMap
-        HtmlUrl = "$canonicalRepoUrl/releases/tag/$tag"
-    }
+    return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
 }
 
 function Get-AssetByPattern {
@@ -849,7 +721,7 @@ try {
     } else {
         0
     }
-    $trackLabel = if ($expectedMajor -ge 1) { 'Material Design 3 重制版' } else { 'WinUI 3 原版主线' }
+    $trackLabel = if ($expectedMajor -ge 1) { 'Monochrom 精密单色重制版 (1.0.x)' } else { 'WinUI 3 原版主线 (0.1.x)' }
     Write-Host "更新轨道    : $trackLabel"
 
     Write-Host '正在检查 GitHub Releases 最新版本...'

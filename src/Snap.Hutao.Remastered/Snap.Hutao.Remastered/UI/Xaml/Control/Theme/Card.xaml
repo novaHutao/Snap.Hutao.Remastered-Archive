@@ -39,11 +39,7 @@
                 Background="{ThemeResource MonoHoverLayerBrush}"
                 CornerRadius="0"
                 IsHitTestVisible="False"
-                Opacity="0">
-                <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.08"/>
-                </Border.OpacityTransition>
-            </Border>
+                Opacity="0"/>
             <ContentPresenter
                 x:Name="ContentPresenter"
                 Padding="{TemplateBinding Padding}"
@@ -97,7 +93,7 @@
 
     <cwm:AttachedCardShadow
         x:Key="CompatCardShadow"
-        BlurRadius="0"
+        BlurRadius="4"
         Opacity="0"
         Offset="0,0,0"/>
 

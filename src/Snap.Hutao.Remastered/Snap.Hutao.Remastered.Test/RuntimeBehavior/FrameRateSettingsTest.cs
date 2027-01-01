@@ -15,7 +15,7 @@ public sealed class FrameRateSettingsTest
         LaunchGamePresetSettings preset = JsonSerializer.Deserialize<LaunchGamePresetSettings>("{}")!;
         Assert.AreEqual(120, FpsUnlockerStateFormatter.ReadFps(null, FpsUnlockerStateFormatter.DefaultFps));
         Assert.AreEqual(120, preset.TargetFps);
-        Assert.IsTrue(preset.IsSetTargetFrameRateEnabled);
+        Assert.IsFalse(preset.IsSetTargetFrameRateEnabled);
         Assert.AreEqual(10, preset.BackgroundTargetFps);
         Assert.IsFalse(preset.IsBackgroundFrameRateEnabled);
         Assert.IsFalse(preset.IsSetFieldOfViewEnabled);
@@ -25,11 +25,11 @@ public sealed class FrameRateSettingsTest
     [TestMethod]
     public void ExistingPresetKeepsValidChoices()
     {
-        const string json = """{"TargetFps":144,"BackgroundTargetFps":30,"IsSetTargetFrameRateEnabled":false,"IsBackgroundFrameRateEnabled":true,"IsSetFieldOfViewEnabled":true,"DisablePlayerPerspective":true}""";
+        const string json = """{"TargetFps":144,"BackgroundTargetFps":30,"IsSetTargetFrameRateEnabled":true,"IsBackgroundFrameRateEnabled":true,"IsSetFieldOfViewEnabled":true,"DisablePlayerPerspective":true}""";
         LaunchGamePresetSettings preset = JsonSerializer.Deserialize<LaunchGamePresetSettings>(json)!;
         Assert.AreEqual(144, preset.TargetFps);
         Assert.AreEqual(30, preset.BackgroundTargetFps);
-        Assert.IsFalse(preset.IsSetTargetFrameRateEnabled);
+        Assert.IsTrue(preset.IsSetTargetFrameRateEnabled);
         Assert.IsTrue(preset.IsBackgroundFrameRateEnabled);
         Assert.IsTrue(preset.IsSetFieldOfViewEnabled);
         Assert.IsTrue(preset.DisablePlayerPerspective);

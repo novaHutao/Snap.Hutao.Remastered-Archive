@@ -101,6 +101,8 @@ public sealed partial class LaunchGameViewModel : Abstraction.ViewModel, IViewMo
 
     public IReadOnlyObservableProperty<bool> IsIslandConnected { get => GameLifeCycle.IsIslandConnected.AsReadOnly(); }
 
+    public IReadOnlyObservableProperty<bool> IsFpsUnlockerConnected { get => GameLifeCycle.IsFpsUnlockerConnected.AsReadOnly(); }
+
     [ObservableProperty]
     public partial ImmutableArray<LaunchGamePresetConfig> PresetConfigs { get; private set; } = [];
 

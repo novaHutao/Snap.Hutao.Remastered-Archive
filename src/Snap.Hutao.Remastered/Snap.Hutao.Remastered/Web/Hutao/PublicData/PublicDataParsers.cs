@@ -1320,7 +1320,23 @@ public static partial class PublicDataParsers
         return 0;
     }
 
-    public readonly record struct ParsedDownstreamNotice(long Id, long UnixTime, string Title, string Content, string Link);
+    public enum DownstreamNoticeSeverity
+    {
+        Informational = 0,
+        Success = 1,
+        Warning = 2,
+        Error = 3,
+    }
+
+    public readonly record struct ParsedDownstreamNotice(
+        long Id,
+        long UnixTime,
+        string Title,
+        string Content,
+        string Link,
+        DownstreamNoticeSeverity Severity = DownstreamNoticeSeverity.Informational,
+        string? MinVersion = null,
+        string? MaxVersion = null);
 
     public static bool TryParseGitHubReleaseVersion(string json, out Version? version, out string? htmlUrl)
     {
@@ -1427,6 +1443,23 @@ public static partial class PublicDataParsers
     public static bool TryParseDownstreamNotice(string json, string channel, out ParsedDownstreamNotice notice)
     {
         notice = default;
+        if (TryParseDownstreamNotices(json, channel, currentVersion: null, out IReadOnlyList<ParsedDownstreamNotice> notices)
+            && notices.Count > 0)
+        {
+            notice = notices[0];
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool TryParseDownstreamNotices(
+        string json,
+        string channel,
+        Version? currentVersion,
+        out IReadOnlyList<ParsedDownstreamNotice> notices)
+    {
+        notices = [];
         if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(channel))
         {
             return false;
@@ -1435,31 +1468,250 @@ public static partial class PublicDataParsers
         try
         {
             using JsonDocument doc = JsonDocument.Parse(json);
-            if (doc.RootElement.ValueKind != JsonValueKind.Object
-                || !doc.RootElement.TryGetProperty(channel, out JsonElement entry)
-                || entry.ValueKind != JsonValueKind.Object)
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return false;
             }
 
-            long id = GetInt64(entry, "id");
-            long unixTime = GetInt64(entry, "unixTime");
-            string title = GetString(entry, "title");
-            string content = GetString(entry, "content");
-            string link = GetString(entry, "link");
+            List<ParsedDownstreamNotice> collected = [];
+            HashSet<long> seenIds = [];
+            bool matchedAnySection = false;
 
-            if (id <= 0 || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+            if (doc.RootElement.TryGetProperty(channel, out JsonElement channelElement))
+            {
+                if (TryCollectChannelNotices(channelElement, currentVersion, collected, seenIds))
+                {
+                    matchedAnySection = true;
+                }
+            }
+
+            if (!string.Equals(channel, "all", StringComparison.OrdinalIgnoreCase)
+                && doc.RootElement.TryGetProperty("all", out JsonElement globalElement))
+            {
+                if (TryCollectChannelNotices(globalElement, currentVersion, collected, seenIds))
+                {
+                    matchedAnySection = true;
+                }
+            }
+
+            if (!matchedAnySection)
             {
                 return false;
             }
 
-            notice = new ParsedDownstreamNotice(id, unixTime, title, content, link);
+            notices = collected;
             return true;
         }
         catch (JsonException)
         {
             return false;
         }
+    }
+
+    private static bool TryCollectChannelNotices(
+        JsonElement section,
+        Version? currentVersion,
+        List<ParsedDownstreamNotice> output,
+        HashSet<long> seenIds)
+    {
+        if (section.ValueKind == JsonValueKind.Array)
+        {
+            bool anyValid = false;
+            foreach (JsonElement item in section.EnumerateArray())
+            {
+                if (TryParseSingleNoticeObject(item, out ParsedDownstreamNotice parsed))
+                {
+                    anyValid = true;
+                    if (MatchesNoticeVersionRange(currentVersion, parsed.MinVersion, parsed.MaxVersion) && seenIds.Add(parsed.Id))
+                    {
+                        output.Add(parsed);
+                    }
+                }
+            }
+
+            return anyValid || section.GetArrayLength() == 0;
+        }
+
+        if (section.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (section.TryGetProperty("items", out JsonElement items) && items.ValueKind == JsonValueKind.Array)
+        {
+            bool anyValid = false;
+            foreach (JsonElement item in items.EnumerateArray())
+            {
+                if (TryParseSingleNoticeObject(item, out ParsedDownstreamNotice parsed))
+                {
+                    anyValid = true;
+                    if (MatchesNoticeVersionRange(currentVersion, parsed.MinVersion, parsed.MaxVersion) && seenIds.Add(parsed.Id))
+                    {
+                        output.Add(parsed);
+                    }
+                }
+            }
+
+            if (anyValid || items.GetArrayLength() == 0)
+            {
+                return true;
+            }
+        }
+
+        if (TryParseSingleNoticeObject(section, out ParsedDownstreamNotice single))
+        {
+            if (MatchesNoticeVersionRange(currentVersion, single.MinVersion, single.MaxVersion) && seenIds.Add(single.Id))
+            {
+                output.Add(single);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryParseSingleNoticeObject(JsonElement entry, out ParsedDownstreamNotice notice)
+    {
+        notice = default;
+        if (entry.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        long id = GetInt64(entry, "id");
+        long unixTime = GetInt64(entry, "unixTime");
+        string title = GetString(entry, "title");
+        string content = GetString(entry, "content");
+        string link = GetString(entry, "link");
+
+        if (id <= 0 || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+        {
+            return false;
+        }
+
+        DownstreamNoticeSeverity severity = ParseNoticeSeverity(entry);
+        string? minVersion = GetOptionalTrimmedString(entry, "minVersion");
+        string? maxVersion = GetOptionalTrimmedString(entry, "maxVersion");
+
+        notice = new ParsedDownstreamNotice(id, unixTime, title, content, link, severity, minVersion, maxVersion);
+        return true;
+    }
+
+    private static DownstreamNoticeSeverity ParseNoticeSeverity(JsonElement entry)
+    {
+        if (!entry.TryGetProperty("severity", out JsonElement prop))
+        {
+            return DownstreamNoticeSeverity.Informational;
+        }
+
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt32(out int num))
+        {
+            return num switch
+            {
+                1 => DownstreamNoticeSeverity.Success,
+                2 => DownstreamNoticeSeverity.Warning,
+                3 => DownstreamNoticeSeverity.Error,
+                _ => DownstreamNoticeSeverity.Informational,
+            };
+        }
+
+        if (prop.ValueKind == JsonValueKind.String)
+        {
+            string? raw = prop.GetString()?.Trim();
+            if (string.IsNullOrEmpty(raw))
+            {
+                return DownstreamNoticeSeverity.Informational;
+            }
+
+            if (raw.Equals("success", StringComparison.OrdinalIgnoreCase))
+            {
+                return DownstreamNoticeSeverity.Success;
+            }
+
+            if (raw.Equals("warning", StringComparison.OrdinalIgnoreCase)
+                || raw.Equals("warn", StringComparison.OrdinalIgnoreCase))
+            {
+                return DownstreamNoticeSeverity.Warning;
+            }
+
+            if (raw.Equals("error", StringComparison.OrdinalIgnoreCase)
+                || raw.Equals("critical", StringComparison.OrdinalIgnoreCase))
+            {
+                return DownstreamNoticeSeverity.Error;
+            }
+        }
+
+        return DownstreamNoticeSeverity.Informational;
+    }
+
+    private static string? GetOptionalTrimmedString(JsonElement obj, string name)
+    {
+        string value = GetString(obj, name).Trim();
+        return value.Length > 0 ? value : null;
+    }
+
+    private static bool MatchesNoticeVersionRange(Version? currentVersion, string? minVersionRaw, string? maxVersionRaw)
+    {
+        if (currentVersion is null)
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(minVersionRaw)
+            && TryParseVersionFromTag(minVersionRaw, out Version? minVersion)
+            && minVersion is not null
+            && CompareVersionAgainstBound(currentVersion, minVersion) < 0)
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(maxVersionRaw)
+            && TryParseVersionFromTag(maxVersionRaw, out Version? maxVersion)
+            && maxVersion is not null
+            && CompareVersionAgainstBound(currentVersion, maxVersion) > 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static int CompareVersionAgainstBound(Version current, Version bound)
+    {
+        int cmp = current.Major.CompareTo(bound.Major);
+        if (cmp != 0)
+        {
+            return cmp;
+        }
+
+        cmp = current.Minor.CompareTo(bound.Minor);
+        if (cmp != 0)
+        {
+            return cmp;
+        }
+
+        if (bound.Build >= 0)
+        {
+            int currentBuild = current.Build >= 0 ? current.Build : 0;
+            cmp = currentBuild.CompareTo(bound.Build);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+        }
+
+        if (bound.Revision >= 0)
+        {
+            int currentRevision = current.Revision >= 0 ? current.Revision : 0;
+            cmp = currentRevision.CompareTo(bound.Revision);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+        }
+
+        return 0;
     }
 
     public static bool TryParseVersionFromTag(string? tag, out Version? version)

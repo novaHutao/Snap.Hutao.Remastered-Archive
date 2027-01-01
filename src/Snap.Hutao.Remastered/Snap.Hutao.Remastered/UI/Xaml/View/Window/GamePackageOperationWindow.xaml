@@ -26,11 +26,7 @@
             Grid.Row="0"
             Grid.RowSpan="3"
             Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
-            Opacity="{x:Bind GetBackdropOpacity(ViewModel.AppOptions.BackdropType.Value), Mode=OneWay}">
-            <Border.OpacityTransition>
-                <ScalarTransition Duration="0:0:1"/>
-            </Border.OpacityTransition>
-        </Border>
+            Opacity="{x:Bind GetBackdropOpacity(ViewModel.AppOptions.BackdropType.Value), Mode=OneWay}"/>
 
         <Grid
             x:Name="DraggableGrid"

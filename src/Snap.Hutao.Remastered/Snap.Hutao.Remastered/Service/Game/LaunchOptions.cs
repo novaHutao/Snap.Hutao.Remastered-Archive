@@ -114,7 +114,7 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     public IObservableProperty<bool> DisableFog { get => field ??= CreateProperty(SettingKeys.LaunchDisableFogRendering, false); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, true); }
+    public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, false); }
 
     [field: MaybeNull]
     public IObservableProperty<int> TargetFps { get => field ??= CreateFpsProperty(SettingKeys.LaunchTargetFps, FpsUnlockerStateFormatter.DefaultFps); }
@@ -218,7 +218,7 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
 
     public bool UsesExternalFpsUnlocker
     {
-        get => IsIslandEnabled.Value && IsSetTargetFrameRateEnabled.Value;
+        get => FpsUnlockerStateFormatter.ShouldUseExternalFpsUnlocker(IsSetTargetFrameRateEnabled.Value);
     }
 
     public ImmutableArray<string> EnabledLegacyIslandFeatures

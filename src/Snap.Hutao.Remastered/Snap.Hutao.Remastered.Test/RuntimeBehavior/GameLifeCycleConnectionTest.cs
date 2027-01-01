@@ -71,8 +71,26 @@ public sealed class GameLifeCycleConnectionTest
         ProcessFactory.Current = null;
         GameLifeCycle.IsGameRunningProperty.Value = false;
         GameLifeCycle.IsIslandConnected.Value = true;
+        GameLifeCycle.IsFpsUnlockerConnected.Value = true;
         Assert.IsFalse(GameLifeCycle.IsGameRunningRequiresMainThread());
         Assert.IsFalse(GameLifeCycle.IsIslandConnected.Value);
+        Assert.IsFalse(GameLifeCycle.IsFpsUnlockerConnected.Value);
+    }
+
+    [TestMethod]
+    public async Task RunningGameKeepsIslandAndFpsUnlockerConnectionsIndependent()
+    {
+        ProcessFactory.Current = new FakeProcess();
+        GameLifeCycle.IsIslandConnected.Value = false;
+        GameLifeCycle.IsFpsUnlockerConnected.Value = true;
+        Assert.IsTrue(await GameLifeCycle.IsGameRunningAsync(new TaskContext()));
+        Assert.IsFalse(GameLifeCycle.IsIslandConnected.Value);
+        Assert.IsTrue(GameLifeCycle.IsFpsUnlockerConnected.Value);
+        GameLifeCycle.IsFpsUnlockerConnected.Value = false;
+        GameLifeCycle.IsIslandConnected.Value = true;
+        Assert.IsTrue(GameLifeCycle.IsGameRunningRequiresMainThread());
+        Assert.IsTrue(GameLifeCycle.IsIslandConnected.Value);
+        Assert.IsFalse(GameLifeCycle.IsFpsUnlockerConnected.Value);
     }
 
     [TestMethod]

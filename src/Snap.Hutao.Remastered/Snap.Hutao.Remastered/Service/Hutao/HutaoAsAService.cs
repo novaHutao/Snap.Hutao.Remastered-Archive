@@ -52,31 +52,34 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             bool isMonochromTrack = HutaoRuntime.Version.Major >= 1;
             string channel = isMonochromTrack ? "md3" : "primary";
 
-            PublicDataParsers.ParsedDownstreamNotice notice = await TryFetchRemoteNoticeAsync(channel, token).ConfigureAwait(false)
-                ?? (isMonochromTrack
+            IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> notices = await TryFetchRemoteNoticesAsync(channel, HutaoRuntime.Version, token).ConfigureAwait(false)
+                ?? [isMonochromTrack
                     ? new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, MonochromFallbackTitle, MonochromFallbackContent, DefaultNoticeLink)
-                    : new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, PrimaryFallbackTitle, PrimaryFallbackContent, DefaultNoticeLink));
+                    : new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, PrimaryFallbackTitle, PrimaryFallbackContent, DefaultNoticeLink)];
 
             ApplicationDataCompositeValue excludedIds = LocalSetting.Get<ApplicationDataCompositeValue>(SettingKeys.ExcludedAnnouncementIds, []);
-            string noticeKey = notice.Id.ToString(CultureInfo.InvariantCulture);
-            bool isDismissed = excludedIds.TryGetValue(noticeKey, out object? expireValue)
-                && expireValue is DateTimeOffset expireAt
-                && expireAt > DateTimeOffset.UtcNow;
-
             ObservableCollection<HutaoAnnouncement> collection = [];
-            if (!isDismissed)
+            foreach (PublicDataParsers.ParsedDownstreamNotice notice in notices)
             {
-                collection.Add(new HutaoAnnouncement
+                string noticeKey = notice.Id.ToString(CultureInfo.InvariantCulture);
+                bool isDismissed = excludedIds.TryGetValue(noticeKey, out object? expireValue)
+                    && expireValue is DateTimeOffset expireAt
+                    && expireAt > DateTimeOffset.UtcNow;
+
+                if (!isDismissed)
                 {
-                    Id = notice.Id,
-                    Locale = "zh-CN",
-                    LastUpdateTime = notice.UnixTime > 0 ? notice.UnixTime : FallbackNoticeUnixTime,
-                    Title = notice.Title,
-                    Content = notice.Content,
-                    Severity = InfoBarSeverity.Informational,
-                    Link = string.IsNullOrWhiteSpace(notice.Link) ? DefaultNoticeLink : notice.Link,
-                    DismissCommand = dismissCommand,
-                });
+                    collection.Add(new HutaoAnnouncement
+                    {
+                        Id = notice.Id,
+                        Locale = "zh-CN",
+                        LastUpdateTime = notice.UnixTime > 0 ? notice.UnixTime : FallbackNoticeUnixTime,
+                        Title = notice.Title,
+                        Content = notice.Content,
+                        Severity = MapSeverity(notice.Severity),
+                        Link = string.IsNullOrWhiteSpace(notice.Link) ? DefaultNoticeLink : notice.Link,
+                        DismissCommand = dismissCommand,
+                    });
+                }
             }
 
             announcements = collection;
@@ -85,7 +88,18 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
         return announcements;
     }
 
-    private static async ValueTask<PublicDataParsers.ParsedDownstreamNotice?> TryFetchRemoteNoticeAsync(string channel, CancellationToken token)
+    private static InfoBarSeverity MapSeverity(PublicDataParsers.DownstreamNoticeSeverity severity)
+    {
+        return severity switch
+        {
+            PublicDataParsers.DownstreamNoticeSeverity.Success => InfoBarSeverity.Success,
+            PublicDataParsers.DownstreamNoticeSeverity.Warning => InfoBarSeverity.Warning,
+            PublicDataParsers.DownstreamNoticeSeverity.Error => InfoBarSeverity.Error,
+            _ => InfoBarSeverity.Informational,
+        };
+    }
+
+    private static async ValueTask<IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice>?> TryFetchRemoteNoticesAsync(string channel, Version currentVersion, CancellationToken token)
     {
         using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(3) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"Snap.Hutao.Remastered-Archive/{HutaoRuntime.Version}");
@@ -103,7 +117,7 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
                 }
 
                 string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
-                if (PublicDataParsers.TryParseDownstreamNotice(json, channel, out PublicDataParsers.ParsedDownstreamNotice parsed))
+                if (PublicDataParsers.TryParseDownstreamNotices(json, channel, currentVersion, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> parsed))
                 {
                     return parsed;
                 }

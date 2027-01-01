@@ -1,13 +1,13 @@
 ---
 name: monochrom-precision-v1
-version: 1.0.2
+version: 1.0.3
 appearance: dark
 platform: windows-winui3-desktop
 ---
 
 ## Project overrides
 
-- **Target product**: `Snap.Hutao.Remastered-Archive` (`1.0.2`, Windows x64 Native AOT, WinUI 3 Desktop).
+- **Target product**: `Snap.Hutao.Remastered-Archive` (`1.0.3`, Windows x64 Native AOT, WinUI 3 Desktop).
 - **Strict IP & brand boundary**: Uses only the monochrome precision-instrument visual design language (glossy black-paint top plate, tactile matte leather body, warm-white engraved typography, rangefinder bright-line framing, engraved ruler ticks, single crimson identity dot). Contains zero third-party camera trademarks, logos, or original reference business assets.
 - **Full functional preservation**: Retains 100% of existing Snap.Hutao capabilities, navigation routes, bindings, presets, wallpapers, plugins, local launch, standalone MIT `34736384/genshin-fps-unlock` (`v3.6.1`) FPS driver, and open-source telemetry-free `LOKOP10/FufuLauncher.UnlockerIsland-Lite` injection module.
 - **Complete MD3 replacement**: Removes Material Design 3 pill buttons, rounded 20–28px card shadows, dynamic rainbow color seeds, and tonal container blobs across the entire shell, controls, pages, dialogs, and onboarding guide.

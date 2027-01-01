@@ -12,7 +12,7 @@ public sealed partial class LaunchGamePresetSettings
 
     public bool DisablePlayerPerspective { get; set; }
 
-    public bool IsSetTargetFrameRateEnabled { get; set; } = true;
+    public bool IsSetTargetFrameRateEnabled { get; set; }
 
     public int TargetFps
     {

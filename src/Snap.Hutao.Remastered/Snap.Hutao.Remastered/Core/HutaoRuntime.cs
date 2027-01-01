@@ -19,7 +19,7 @@ namespace Snap.Hutao.Remastered.Core;
 
 public static class HutaoRuntime
 {
-    public static Version Version { get; } = RuntimeEnvironment.IsPackaged ? Package.Current.Id.Version.ToVersion() : new Version(1, 0, 2, 102);
+    public static Version Version { get; } = RuntimeEnvironment.IsPackaged ? Package.Current.Id.Version.ToVersion() : new Version(1, 0, 3, 103);
 
     public static string UserAgent { get; } = $"Snap Hutao/{Version}";
 

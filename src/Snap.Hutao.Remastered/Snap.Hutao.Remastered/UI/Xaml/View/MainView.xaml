@@ -36,12 +36,8 @@
     </UserControl.Resources>
 
     <!--  Chassis Body: Matte Leather (#0B0B0B) + Subtle Micro-Grain  -->
-    <Grid Background="{ThemeResource MonoLeatherBrush}">
-        <Border Background="{ThemeResource MonoLeatherBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}">
-            <Border.OpacityTransition>
-                <ScalarTransition Duration="0:0:1"/>
-            </Border.OpacityTransition>
-        </Border>
+    <Grid Background="Transparent">
+        <Border Background="{ThemeResource MonoLeatherBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}"/>
 
         <!--  Tactile matte leather micro-grain texture  -->
         <Image

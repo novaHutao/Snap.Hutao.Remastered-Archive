@@ -98,21 +98,13 @@
                 Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="0">
-                <Border.BackgroundTransition>
-                    <BrushTransition Duration="0:0:0.10"/>
-                </Border.BackgroundTransition>
-            </Border>
+                CornerRadius="0"/>
             <Border
                 x:Name="StateLayer"
                 Background="{ThemeResource MonoHoverLayerBrush}"
                 CornerRadius="0"
                 IsHitTestVisible="False"
-                Opacity="0">
-                <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.08"/>
-                </Border.OpacityTransition>
-            </Border>
+                Opacity="0"/>
             <ContentPresenter
                 x:Name="ContentPresenter"
                 Padding="{TemplateBinding Padding}"

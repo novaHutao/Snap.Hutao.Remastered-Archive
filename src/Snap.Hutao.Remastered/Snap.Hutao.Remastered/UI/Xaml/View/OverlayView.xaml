@@ -192,51 +192,53 @@
                 </Grid>
             </cwc:Case>
             <cwc:Case Value="Island">
-                <ContentControl
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    VerticalContentAlignment="Stretch"
-                    IsEnabled="{x:Bind DataContext.LaunchOptions.IsIslandEnabled.Value, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ToggleSplitButton
-                            Padding="4,2"
-                            VerticalAlignment="Stretch"
-                            BorderThickness="0"
-                            IsChecked="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
-                            ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}">
-                            <ToggleSplitButton.Flyout>
-                                <Flyout
-                                    essential:FlyoutHelper.AcrylicWorkaround="True"
-                                    FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding4Style}"
-                                    ShouldConstrainToRootBounds="False">
-                                    <ContentControl IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}">
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <Slider Margin="12,0"
-                                                        Width="240"
-                                                        VerticalAlignment="Center"
-                                                        LargeChange="10"
-                                                        Maximum="240"
-                                                        Minimum="10"
-                                                        SmallChange="1"
-                                                        Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
-                                        </StackPanel>
-                                    </ContentControl>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ToggleSplitButton
+                        Padding="4,2"
+                        VerticalAlignment="Stretch"
+                        BorderThickness="0"
+                        IsChecked="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
+                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}">
+                        <ToggleSplitButton.Flyout>
+                            <Flyout
+                                essential:FlyoutHelper.AcrylicWorkaround="True"
+                                FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding4Style}"
+                                ShouldConstrainToRootBounds="False">
+                                <ContentControl IsEnabled="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Slider Margin="12,0"
+                                                    Width="240"
+                                                    VerticalAlignment="Center"
+                                                    LargeChange="10"
+                                                    Maximum="240"
+                                                    Minimum="10"
+                                                    SmallChange="1"
+                                                    Value="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                </ContentControl>
 
-                                </Flyout>
-                            </ToggleSplitButton.Flyout>
-                            <StackPanel Spacing="4">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    FontWeight="Bold"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="FPS"/>
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Converter={StaticResource FrameRateStringConverter}, Mode=OneWay}"/>
-                            </StackPanel>
-                        </ToggleSplitButton>
+                            </Flyout>
+                        </ToggleSplitButton.Flyout>
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontWeight="Bold"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="FPS"/>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind DataContext.LaunchOptions.TargetFps.Value, Converter={StaticResource FrameRateStringConverter}, Mode=OneWay}"/>
+                        </StackPanel>
+                    </ToggleSplitButton>
+
+                    <ContentControl
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        IsEnabled="{x:Bind DataContext.LaunchOptions.IsIslandEnabled.Value, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
 
                         <ToggleSplitButton
                             Padding="4,2"
@@ -366,8 +368,9 @@
                                 <FontIcon FontSize="26" Glyph="&#xE894;"/>
                             </Grid>
                         </ToggleButton>
-                    </StackPanel>
-                </ContentControl>
+                        </StackPanel>
+                    </ContentControl>
+                </StackPanel>
             </cwc:Case>
         </cwc:SwitchPresenter>
     </Grid>

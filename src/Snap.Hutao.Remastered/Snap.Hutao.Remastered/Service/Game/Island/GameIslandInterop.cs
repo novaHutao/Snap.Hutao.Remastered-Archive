@@ -58,7 +58,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 + "常见原因与解决方式：\n"
                 + "1. 请检查压缩包是否完整解压，或是否被 Windows 安全中心 / 杀毒软件误报隔离（若已隔离请恢复并添加信任）。\n"
                 + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
-                + "3. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的其他注入开关（帧率解锁由独立 genshin-fps-unlock 驱动）。");
+                + "3. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关（帧率解锁已独立至「帧率解锁」页面，由 genshin-fps-unlock 驱动）。");
         }
 
         if (!File.Exists(sourceDllPath) || !OfflineContentDelivery.IsValidX64Pe(sourceDllPath, expectDll: true))
@@ -70,7 +70,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 + "常见原因与解决方式：\n"
                 + "1. 请检查压缩包是否完整解压，或是否被 Windows 安全中心 / 杀毒软件误报隔离（若已隔离请恢复并添加信任）。\n"
                 + "2. 可运行根目录 Update-Portable.cmd -Force 重新修复补全组件。\n"
-                + "3. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的其他注入开关（帧率解锁由独立 genshin-fps-unlock 驱动）。");
+                + "3. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关（帧率解锁已独立至「帧率解锁」页面，由 genshin-fps-unlock 驱动）。");
         }
 
         Directory.CreateDirectory(runtimeDir);

@@ -23,6 +23,11 @@ public static class FpsUnlockerStateFormatter
             : ClampFps(fallback);
     }
 
+    public static bool ShouldUseExternalFpsUnlocker(bool isSetTargetFrameRateEnabled)
+    {
+        return isSetTargetFrameRateEnabled;
+    }
+
     public static string FormatState(bool enabled, int targetFps, bool bgEnabled, int bgFps, bool stop = false)
     {
         int clampedTarget = ClampFps(targetFps);
