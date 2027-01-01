@@ -266,11 +266,13 @@
                         <AppBarSeparator/>
                     </CommandBar>
                     <dev:FillButton
-                        MinHeight="44"
+                        MinHeight="40"
                         Margin="4,0,4,0"
+                        BorderBrush="{ThemeResource MonoEngraveBrush}"
+                        BorderThickness="1"
                         Command="{x:Bind DataContext.LaunchCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewPageLaunchGameAction}"
-                        CornerRadius="20"
+                        CornerRadius="0"
                         Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
                         IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
                 </StackPanel>
@@ -850,7 +852,7 @@
                                     <shuxcc:TitleCard
                                         Title="{shuxm:ResourceString Name=ViewPageLaunchGameAdvancedStartDelayedStartList}"
                                         Grid.Row="2"
-                                        CornerRadius="4">
+                                        CornerRadius="0">
                                         <shuxcc:TitleCard.TitleContent>
                                             <StackPanel
                                                 Margin="0,0,16,0"
@@ -993,19 +995,22 @@
                         </Grid.RowDefinitions>
                         <Grid
                             Grid.Row="0"
-                            Padding="16,8"
-                            Background="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Padding="16,12"
+                            Background="{ThemeResource MonoPaintBrush}"
+                            BorderBrush="{ThemeResource MonoRuleBrush}"
                             BorderThickness="0,0,0,1"
                             RowSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionHeader}"/>
+                            <StackPanel VerticalAlignment="Center" Spacing="3">
                                 <TextBlock
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                                    Text="№ 02 · MODULE CONSOLE · GFU v3.6.1 · FUFU UNLOCKERISLAND-LITE"/>
+                                <TextBlock Style="{StaticResource MonoTitleMediumTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionHeader}"/>
+                                <TextBlock
+                                    Foreground="{ThemeResource MonoEngrave2Brush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     Text="{shuxm:ResourceString Name=ViewPageLaunchGameInjectionDescription}"/>
                             </StackPanel>

@@ -2,8 +2,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cw="using:CommunityToolkit.WinUI">
-    <x:Double x:Key="PivotHeaderItemFontSize">16</x:Double>
-    <Thickness x:Key="PivotHeaderItemMargin">20,0,0,0</Thickness>
+    <x:Double x:Key="PivotHeaderItemFontSize">15</x:Double>
+    <Thickness x:Key="PivotHeaderItemMargin">0,0,20,0</Thickness>
     <Thickness x:Key="PivotItemMargin">0</Thickness>
 
     <Style x:Key="CardPivotStyle" TargetType="Pivot">
@@ -195,15 +195,14 @@
 
                                         <Border
                                             Grid.Row="0"
-                                            Margin="20,16,20,0"
-                                            cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                                            Margin="0">
                                             <Grid
-                                                MinHeight="56"
-                                                Padding="8,4"
-                                                Background="{ThemeResource M3SurfaceContainerBrush}"
-                                                BorderBrush="{ThemeResource M3CardBorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="24">
+                                                MinHeight="48"
+                                                Padding="20,0,20,0"
+                                                Background="{ThemeResource MonoPaintBrush}"
+                                                BorderBrush="{ThemeResource MonoRuleBrush}"
+                                                BorderThickness="0,0,0,1"
+                                                CornerRadius="0">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
@@ -574,15 +573,14 @@
 
                                         <Border
                                             Grid.Row="0"
-                                            Margin="20,16,20,0"
-                                            cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                                            Margin="0">
                                             <Grid
-                                                MinHeight="56"
-                                                Padding="8,4"
-                                                Background="{ThemeResource M3SurfaceContainerBrush}"
-                                                BorderBrush="{ThemeResource M3CardBorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="24">
+                                                MinHeight="48"
+                                                Padding="20,0,20,0"
+                                                Background="{ThemeResource MonoPaintBrush}"
+                                                BorderBrush="{ThemeResource MonoRuleBrush}"
+                                                BorderThickness="0,0,0,1"
+                                                CornerRadius="0">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>

@@ -12,7 +12,7 @@
     <Style x:Key="BaseTextBlockStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource MiSans}"/>
         <Setter Property="FontSize" Value="{StaticResource BodyTextBlockFontSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="LineStackingStrategy" Value="MaxHeight"/>
         <Setter Property="TextLineBounds" Value="Full"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -22,7 +22,7 @@
         x:Key="HeaderTextBlockStyle"
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
-        <Setter Property="FontSize" Value="46"/>
+        <Setter Property="FontSize" Value="42"/>
         <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
@@ -30,7 +30,7 @@
         x:Key="SubheaderTextBlockStyle"
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
-        <Setter Property="FontSize" Value="34"/>
+        <Setter Property="FontSize" Value="30"/>
         <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
@@ -39,6 +39,7 @@
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource TitleTextBlockFontSize}"/>
+        <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
     <Style
@@ -46,6 +47,7 @@
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource SubtitleTextBlockFontSize}"/>
+        <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
     <Style
@@ -67,12 +69,14 @@
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource BodyStrongTextBlockFontSize}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
     </Style>
     <Style
         x:Key="TitleLargeTextBlockStyle"
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource TitleLargeTextBlockFontSize}"/>
+        <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
     <Style
@@ -80,6 +84,7 @@
         BasedOn="{StaticResource BaseTextBlockStyle}"
         TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource DisplayTextBlockFontSize}"/>
+        <Setter Property="FontWeight" Value="Light"/>
         <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings"/>
     </Style>
 

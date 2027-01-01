@@ -9,7 +9,7 @@ using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.UI.Content;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Animation;
 using System.Runtime.InteropServices;
 
@@ -125,11 +125,7 @@ public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : g
                     bool isDark = ThemeHelper.IsDarkMode(backgroundImagePresenter.ActualTheme);
                     double targetOpacity = backgroundImage is null
                         ? 0
-                        : M3HctColorEngine.ComputeBalancedWallpaperOpacity(backgroundImage.Luminance, isDark);
-
-                    M3ThemeManager.UpdateWallpaperAccentColor(backgroundImage is null
-                        ? null
-                        : M3Argb.FromRgb(backgroundImage.AccentColor.R, backgroundImage.AccentColor.G, backgroundImage.AccentColor.B));
+                        : MonoColorEngine.ComputeBalancedWallpaperOpacity(backgroundImage.Luminance, isDark);
 
                     await OpacityTransition.StartAsync(backgroundImagePresenter, targetOpacity, Constants.ImageOpacityFadeInOut, token)
                         .ConfigureAwait(false);

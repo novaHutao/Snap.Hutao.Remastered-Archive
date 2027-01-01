@@ -9,10 +9,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.101</AssemblyVersion>
-    <FileVersion>1.0.1.101</FileVersion>
-    <InformationalVersion>1.0.1.101</InformationalVersion>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.102</AssemblyVersion>
+    <FileVersion>1.0.2.102</FileVersion>
+    <InformationalVersion>1.0.2.102</InformationalVersion>
     <Product>Snap.Hutao.Remastered-Archive</Product>
     <AssemblyTitle>Snap.Hutao.Remastered-Archive</AssemblyTitle>
     <UseWinUI>true</UseWinUI>
@@ -306,6 +306,7 @@
     <Content Include="Resource\ThirdParty\bilibili128.png" />
     <Content Include="Resource\ThirdParty\hoyolab128.png" />
     <Content Include="Resource\ThirdParty\miyoushe128.png" />
+    <Content Include="Resource\Theme\MonoLeatherGrain.png" />
     <Content Include="Resource\WelcomeView_Background.png" />
   </ItemGroup>
 

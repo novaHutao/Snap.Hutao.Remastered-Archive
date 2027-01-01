@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Monochrom Precision Instrument Geometry: strictly 0px right-angle edges (circles reserved for optical lenses/dot)  -->
+    <CornerRadius x:Key="MonoCornerRadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="MonoCornerRadiusCircle">999</CornerRadius>
+
+    <!--  Global WinUI 3 & CommunityToolkit CornerRadius Overrides  -->
+    <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="ContentDialogCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="NavigationViewItemCornerRadius">0</CornerRadius>
+    <CornerRadius x:Key="SettingsCardCornerRadius">0</CornerRadius>
+</ResourceDictionary>

@@ -4,22 +4,22 @@
     xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F24B1D1B"/>
-            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F2453214"/>
-            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F2243B27"/>
-            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F2352624"/>
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F21B1212"/>
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F21A1811"/>
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F2111813"/>
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F2141414"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F5FDE7E9"/>
-            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F5FFF0D1"/>
-            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F5DFF4E0"/>
-            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F5FCEAE6"/>
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F5F5ECEC"/>
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F5F5F1E6"/>
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F5ECF3EE"/>
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F5F7F6F2"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F24B1D1B"/>
-            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F2453214"/>
-            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F2243B27"/>
-            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F2352624"/>
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#F21B1212"/>
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#F21A1811"/>
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#F2111813"/>
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#F2141414"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}"/>
@@ -44,10 +44,10 @@
         <Setter Property="AutomationProperties.IsDialog" Value="True"/>
         <Setter Property="AutomationProperties.LandmarkType" Value="Custom"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3CardBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CloseButtonStyle" Value="{StaticResource InfoBarCloseButtonStyle}"/>
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="FontFamily" Value="{StaticResource MiSans}"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template">

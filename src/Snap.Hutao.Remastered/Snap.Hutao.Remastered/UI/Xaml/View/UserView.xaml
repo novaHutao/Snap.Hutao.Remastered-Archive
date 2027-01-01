@@ -273,15 +273,24 @@
                         <ColumnDefinition/>
                         <ColumnDefinition Width="auto"/>
                     </Grid.ColumnDefinitions>
-                    <PersonPicture
+                    <Border
                         Width="36"
                         Height="36"
-                        Margin="1,1,6,1"
-                        HorizontalAlignment="Left">
-                        <PersonPicture.ProfilePicture>
-                            <BitmapImage UriSource="{x:Bind ViewModel.Users.CurrentItem.UserInfo.AvatarUri, Mode=OneWay}"/>
-                        </PersonPicture.ProfilePicture>
-                    </PersonPicture>
+                        Margin="0,0,8,0"
+                        HorizontalAlignment="Left"
+                        BorderBrush="{ThemeResource MonoChromeRingBrush}"
+                        BorderThickness="1"
+                        CornerRadius="999">
+                        <PersonPicture
+                            Width="32"
+                            Height="32"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                            <PersonPicture.ProfilePicture>
+                                <BitmapImage UriSource="{x:Bind ViewModel.Users.CurrentItem.UserInfo.AvatarUri, Mode=OneWay}"/>
+                            </PersonPicture.ProfilePicture>
+                        </PersonPicture>
+                    </Border>
                     <TextBlock
                         Grid.Column="1"
                         Margin="1,0,0,0"
@@ -493,15 +502,16 @@
             </Button.Flyout>
             <Button.Style>
                 <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">
-                    <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-                    <Setter Property="BorderThickness" Value="0"/>
-                    <Setter Property="CornerRadius" Value="20"/>
+                    <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+                    <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+                    <Setter Property="BorderThickness" Value="0,1,0,1"/>
+                    <Setter Property="CornerRadius" Value="0"/>
                     <Setter Property="HorizontalAlignment" Value="Stretch"/>
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                    <Setter Property="Margin" Value="10,6"/>
+                    <Setter Property="Margin" Value="0,4,0,0"/>
                     <Setter Property="MinHeight" Value="48"/>
-                    <Setter Property="Padding" Value="6"/>
-                    <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
+                    <Setter Property="Padding" Value="10,6"/>
+                    <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
                 </Style>
             </Button.Style>
         </Button>

@@ -7,7 +7,7 @@ using XamlControl = Microsoft.UI.Xaml.Controls.Control;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
 
-/// <summary>A home card owns one Material Design 3 surface button and one body without a clipping UserControl host.</summary>
+/// <summary>A home card owns one Monochrom precision hairline surface button and one body without a clipping UserControl host.</summary>
 [Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Body))]
 public partial class MaterialCardButton : ContentControl
 {

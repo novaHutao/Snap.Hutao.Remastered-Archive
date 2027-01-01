@@ -76,9 +76,11 @@
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             cw:TransitionHelper.Id="Body"
-            Background="{ThemeResource M3SurfaceContainerHighestBrush}"
-            CornerRadius="20">
-            <Button>
+            Background="{ThemeResource MonoPaintPopupBrush}"
+            BorderBrush="{ThemeResource MonoChamferBrush}"
+            BorderThickness="1"
+            CornerRadius="0">
+            <Button BorderThickness="0">
                 <mxi:Interaction.Behaviors>
                     <shuxb:StaticEventTriggerBehavior EventName="Click">
                         <cw:StartTransitionAction
@@ -90,15 +92,27 @@
                 <Grid cw:TransitionHelper.Id="Header">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="auto"/>
-                        <ColumnDefinition MinWidth="32"/>
+                        <ColumnDefinition MinWidth="28"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Margin="0,0,6,0" Text="{shuxm:ResourceString Name=ViewInfoBarToggleTitle}"/>
-                    <InfoBadge
+                    <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewInfoBarToggleTitle}"/>
+                    <Border
                         Grid.Column="1"
-                        Padding="0,1,0,0"
+                        MinWidth="22"
+                        Height="20"
+                        Padding="6,0"
                         HorizontalAlignment="Right"
-                        Style="{ThemeResource CriticalValueInfoBadgeStyle}"
-                        Value="{x:Bind InfoBars.Count, Mode=OneWay}"/>
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource MonoPaintRaisedBrush}"
+                        BorderBrush="{ThemeResource MonoChamferBrush}"
+                        BorderThickness="1">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource MonoNumericFontFamily}"
+                            FontSize="11"
+                            Foreground="{ThemeResource MonoEngraveBrush}"
+                            Text="{x:Bind InfoBars.Count, Mode=OneWay}"/>
+                    </Border>
                 </Grid>
             </Button>
         </Border>

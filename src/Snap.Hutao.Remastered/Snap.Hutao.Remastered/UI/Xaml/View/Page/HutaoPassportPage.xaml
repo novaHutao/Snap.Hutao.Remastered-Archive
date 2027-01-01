@@ -22,127 +22,211 @@
 
     <ScrollViewer>
         <StackPanel Padding="24,20,24,24" Spacing="20">
-            <Border VerticalAlignment="Top" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
-                    <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-                            <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
-                                <cwc:SettingsCard
-                                    Description="{x:Bind DataContext.HutaoUserOptions.UserName, Mode=OneWay}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportHeader}"
-                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE716;}">
-                                    <StackPanel Orientation="Horizontal" Spacing="16">
-                                        <Button
-                                            Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"
-                                            Command="{x:Bind DataContext.LoginCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLoginAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                        <Button
-                                            Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"
-                                            Command="{x:Bind DataContext.RegisterCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRegisterAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                        <Button
-                                            Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
-                                            Command="{x:Bind DataContext.RefreshUserInfoCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRefreshAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                        <Button
-                                            Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
-                                            Command="{x:Bind DataContext.LogoutCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLogoutAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                    </StackPanel>
-                                </cwc:SettingsCard>
-                                <cwc:SettingsCard
-                                    Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLicensedDeveloperDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLicensedDeveloperHeader}"
-                                    Visibility="{x:Bind DataContext.HutaoUserOptions.IsDeveloper, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                                    <Button
-                                        Command="{x:Bind DataContext.OpenTestPageCommand, Mode=OneWay}"
-                                        Content="TEST"
-                                        Style="{ThemeResource SettingButtonStyle}"/>
-                                </cwc:SettingsCard>
-                                <cwc:SettingsCard
-                                    Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportMaintainerDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportMaintainerHeader}"
-                                    Visibility="{x:Bind DataContext.HutaoUserOptions.IsMaintainer, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                <cwc:SettingsCard
-                                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportDangerZoneDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportDangerZoneHeader}">
-                                    <StackPanel Orientation="Horizontal" Spacing="16">
-                                        <Button
-                                            Command="{x:Bind DataContext.ResetUsernameCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportResetUserNameAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                        <Button
-                                            Command="{x:Bind DataContext.ResetPasswordCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportResetPasswordAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                        <Button
-                                            Command="{x:Bind DataContext.UnregisterCommand, Mode=OneWay}"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportUnregisterAction}"
-                                            Style="{ThemeResource SettingButtonStyle}"/>
-                                    </StackPanel>
-                                </cwc:SettingsCard>
-                            </StackPanel>
-                        </ScrollViewer>
+            <!--  Optical Front-Lens Ring Identity Hero (镜头前圈 + 镀膜反光) inside Rangefinder Bright-Line Frame  -->
+            <ContentControl Style="{StaticResource RangefinderFrameStyle}" Tag="№ 01 · PASSPORT">
+                <Grid Margin="0,16,0,4" ColumnSpacing="28">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!--  Concentric Chrome Front-Lens Ring with Anti-Reflective Optical Coating (#3B2C6B -> #1D4A3E)  -->
+                    <Grid
+                        Grid.Column="0"
+                        Width="148"
+                        Height="148"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                        <!--  Outer knurled bezel ring  -->
+                        <Ellipse
+                            Width="148"
+                            Height="148"
+                            Fill="{ThemeResource MonoPaintBrush}"
+                            Stroke="{ThemeResource MonoChromeLoBrush}"
+                            StrokeDashArray="1.5 1.5"
+                            StrokeThickness="1"/>
+                        <!--  Primary anodized chrome ring  -->
+                        <Ellipse
+                            Width="136"
+                            Height="136"
+                            Fill="{ThemeResource MonoPaintDeepBrush}"
+                            Stroke="{ThemeResource MonoChromeRingBrush}"
+                            StrokeThickness="1"/>
+                        <!--  Inner engraved barrel ring  -->
+                        <Ellipse
+                            Width="104"
+                            Height="104"
+                            Fill="{ThemeResource MonoLeatherBrush}"
+                            Stroke="{ThemeResource MonoRuleBrush}"
+                            StrokeThickness="1"/>
+                        <!--  Optical glass element with anti-reflective coating reflection  -->
+                        <Ellipse
+                            Width="76"
+                            Height="76"
+                            Fill="{ThemeResource MonoCoatingBrush}"
+                            Stroke="{ThemeResource MonoChromeLoBrush}"
+                            StrokeThickness="1"/>
+                        <!--  Subtle inner aperture reflection ring  -->
+                        <Ellipse
+                            Width="46"
+                            Height="46"
+                            Fill="Transparent"
+                            Opacity="0.35"
+                            Stroke="{ThemeResource MonoChromeHiBrush}"
+                            StrokeThickness="1"/>
+                        <FontIcon
+                            FontSize="22"
+                            Foreground="{ThemeResource MonoEngraveBrush}"
+                            Glyph="&#xE716;"/>
+                        <TextBlock
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                            Text="SNAP · ARCHIVE"/>
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                            Text="1 : 1.0 · NR. 102"/>
+                    </Grid>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                                Text="ACCOUNT IDENTITY · CLOUD SYNC"/>
+                            <TextBlock
+                                Style="{StaticResource MonoHeadlineTextBlockStyle}"
+                                Text="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportHeader}"/>
+                            <TextBlock
+                                FontFamily="{StaticResource MonoTechnicalFontFamily}"
+                                Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                Text="{x:Bind DataContext.HutaoUserOptions.UserName, Mode=OneWay}"/>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource MonoRuleBrush}"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button
+                                Command="{x:Bind DataContext.LoginCommand, Mode=OneWay}"
+                                Style="{StaticResource MonoPrimaryButtonStyle}"
+                                Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLoginAction}"/>
+                                    <TextBlock FontFamily="{StaticResource MonoNumericFontFamily}" Text="→"/>
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Command="{x:Bind DataContext.RegisterCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRegisterAction}"
+                                Style="{ThemeResource SettingButtonStyle}"
+                                Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
+                            <Button
+                                Command="{x:Bind DataContext.RefreshUserInfoCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRefreshAction}"
+                                Style="{StaticResource MonoPrimaryButtonStyle}"
+                                Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                            <Button
+                                Command="{x:Bind DataContext.LogoutCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLogoutAction}"
+                                Style="{ThemeResource SettingButtonStyle}"
+                                Visibility="{x:Bind DataContext.HutaoUserOptions.IsLoggedIn, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                        </StackPanel>
                     </StackPanel>
-                </Border>
+                </Grid>
+            </ContentControl>
+
+            <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
+                <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
+                    <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="TECHNICAL PARAMETERS · PASSPORT"/>
+                    <cwc:SettingsCard
+                        Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLicensedDeveloperDescription}"
+                        Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportLicensedDeveloperHeader}"
+                        Visibility="{x:Bind DataContext.HutaoUserOptions.IsDeveloper, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                        <Button
+                            Command="{x:Bind DataContext.OpenTestPageCommand, Mode=OneWay}"
+                            Content="TEST"
+                            Style="{ThemeResource SettingButtonStyle}"/>
+                    </cwc:SettingsCard>
+                    <cwc:SettingsCard
+                        Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportMaintainerDescription}"
+                        Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportMaintainerHeader}"
+                        Visibility="{x:Bind DataContext.HutaoUserOptions.IsMaintainer, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                    <cwc:SettingsCard
+                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportDangerZoneDescription}"
+                        Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportDangerZoneHeader}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button
+                                Command="{x:Bind DataContext.ResetUsernameCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportResetUserNameAction}"
+                                Style="{ThemeResource SettingButtonStyle}"/>
+                            <Button
+                                Command="{x:Bind DataContext.ResetPasswordCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportResetPasswordAction}"
+                                Style="{ThemeResource SettingButtonStyle}"/>
+                            <Button
+                                Command="{x:Bind DataContext.UnregisterCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportUnregisterAction}"
+                                Style="{ThemeResource SettingButtonStyle}"/>
+                        </StackPanel>
+                    </cwc:SettingsCard>
+                </StackPanel>
             </Border>
 
-            <Border VerticalAlignment="Top" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
-                    <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
-                        <InfoBar
-                            Title="{shuxm:ResourceString Name=ViewPageHutaoPassportGachaLogCloudHeader}"
-                            IsClosable="False"
-                            IsOpen="True"
-                            Message="{shuxm:ResourceString Name=ViewPageHutaoPassportGachaLogCloudDescription}"/>
-                        <cwc:SettingsCard Description="{x:Bind DataContext.HutaoUserOptions.CloudExpireAt, Mode=OneWay}" Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportGachaLogExpiredAtHeader}">
-                            <Button
-                                Visibility="Collapsed"
-                                Content="{shuxm:ResourceString Name=ViewPageHutaoPassportSponsorAction}"
-                                Style="{ThemeResource SettingButtonStyle}">
-                                <mxi:Interaction.Behaviors>
-                                    <shuxb:StaticEventTriggerBehavior EventName="Click">
-                                        <cwb:NavigateToUriAction NavigateUri="https://afdian.com/item/80d3b9decf9011edb5f452540025c377"/>
-                                    </shuxb:StaticEventTriggerBehavior>
-                                </mxi:Interaction.Behaviors>
-                            </Button>
-                        </cwc:SettingsCard>
-                        <InfoBar
-                            Title="{shuxm:ResourceString Name=ViewPageHutaoPassportCDNCloudHeader}"
-                            IsClosable="False"
-                            IsOpen="True"
-                            Message="{shuxm:ResourceString Name=ViewPageHutaoPassportCDNCloudDescription}"
-                            Visibility="Collapsed"/>
-                        <cwc:SettingsCard
-                            Description="{x:Bind DataContext.HutaoUserOptions.CdnExpireAt, Mode=OneWay}"
-                            Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportCdnExpiredAtHeader}"
+            <Border Padding="20" Style="{ThemeResource AcrylicBorderCardStyle}">
+                <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
+                    <InfoBar
+                        Title="{shuxm:ResourceString Name=ViewPageHutaoPassportGachaLogCloudHeader}"
+                        IsClosable="False"
+                        IsOpen="True"
+                        Message="{shuxm:ResourceString Name=ViewPageHutaoPassportGachaLogCloudDescription}"/>
+                    <cwc:SettingsCard Description="{x:Bind DataContext.HutaoUserOptions.CloudExpireAt, Mode=OneWay}" Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportGachaLogExpiredAtHeader}">
+                        <Button
+                            Content="{shuxm:ResourceString Name=ViewPageHutaoPassportSponsorAction}"
+                            Style="{ThemeResource SettingButtonStyle}"
                             Visibility="Collapsed">
-                            <Button
-                                Content="{shuxm:ResourceString Name=ViewPageHutaoPassportSponsorAction}"
-                                Style="{ThemeResource SettingButtonStyle}">
-                                <mxi:Interaction.Behaviors>
-                                    <shuxb:StaticEventTriggerBehavior EventName="Click">
-                                        <cwb:NavigateToUriAction NavigateUri="https://afdian.com/item/274f5a7cbe9911efab6552540025c377"/>
-                                    </shuxb:StaticEventTriggerBehavior>
-                                </mxi:Interaction.Behaviors>
-                            </Button>
-                        </cwc:SettingsCard>
-                        <cwc:SettingsCard
-                            Command="{x:Bind DataContext.UseRedeemCodeCommand, Mode=OneWay}"
-                            Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRedeemCodeDescription}"
-                            Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRedeemCodeHeader}"
-                            IsClickEnabled="True"/>
-                    </StackPanel>
-                </Border>
+                            <mxi:Interaction.Behaviors>
+                                <shuxb:StaticEventTriggerBehavior EventName="Click">
+                                    <cwb:NavigateToUriAction NavigateUri="https://afdian.com/item/80d3b9decf9011edb5f452540025c377"/>
+                                </shuxb:StaticEventTriggerBehavior>
+                            </mxi:Interaction.Behaviors>
+                        </Button>
+                    </cwc:SettingsCard>
+                    <InfoBar
+                        Title="{shuxm:ResourceString Name=ViewPageHutaoPassportCDNCloudHeader}"
+                        IsClosable="False"
+                        IsOpen="True"
+                        Message="{shuxm:ResourceString Name=ViewPageHutaoPassportCDNCloudDescription}"
+                        Visibility="Collapsed"/>
+                    <cwc:SettingsCard
+                        Description="{x:Bind DataContext.HutaoUserOptions.CdnExpireAt, Mode=OneWay}"
+                        Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportCdnExpiredAtHeader}"
+                        Visibility="Collapsed">
+                        <Button
+                            Content="{shuxm:ResourceString Name=ViewPageHutaoPassportSponsorAction}"
+                            Style="{ThemeResource SettingButtonStyle}">
+                            <mxi:Interaction.Behaviors>
+                                <shuxb:StaticEventTriggerBehavior EventName="Click">
+                                    <cwb:NavigateToUriAction NavigateUri="https://afdian.com/item/274f5a7cbe9911efab6552540025c377"/>
+                                </shuxb:StaticEventTriggerBehavior>
+                            </mxi:Interaction.Behaviors>
+                        </Button>
+                    </cwc:SettingsCard>
+                    <cwc:SettingsCard
+                        Command="{x:Bind DataContext.UseRedeemCodeCommand, Mode=OneWay}"
+                        Description="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRedeemCodeDescription}"
+                        Header="{shuxm:ResourceString Name=ViewPageSettingHutaoPassportRedeemCodeHeader}"
+                        IsClickEnabled="True"/>
+                </StackPanel>
             </Border>
         </StackPanel>
-
     </ScrollViewer>
 </shuxc:ScopedPage>

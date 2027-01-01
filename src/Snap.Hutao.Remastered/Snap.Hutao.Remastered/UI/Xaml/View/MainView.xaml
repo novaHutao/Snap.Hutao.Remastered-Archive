@@ -26,21 +26,31 @@
 
     <UserControl.Resources>
         <!--  ReSharper disable Xaml.RedundantResource  -->
-        <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
-        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">24</CornerRadius>
-        <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
-        <x:Double x:Key="NavigationViewItemOnLeftMinHeight">48</x:Double>
-        <x:Double x:Key="NavigationViewItemHeaderMinHeight">36</x:Double>
+        <Thickness x:Key="NavigationViewContentGridBorderThickness">1,0,0,0</Thickness>
+        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+        <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">20</x:Double>
+        <x:Double x:Key="NavigationViewItemOnLeftMinHeight">44</x:Double>
+        <x:Double x:Key="NavigationViewItemHeaderMinHeight">32</x:Double>
         <!--  ReSharper restore Xaml.RedundantResource  -->
         <shuxdcs:BackdropTypeToOpacityConverter x:Key="BackdropTypeToOpacityConverter"/>
     </UserControl.Resources>
 
-    <Grid Background="{ThemeResource M3SurfaceContainerLowBrush}">
-        <Border Background="{ThemeResource M3SurfaceContainerLowBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}">
+    <!--  Chassis Body: Matte Leather (#0B0B0B) + Subtle Micro-Grain  -->
+    <Grid Background="{ThemeResource MonoLeatherBrush}">
+        <Border Background="{ThemeResource MonoLeatherBrush}" Opacity="{x:Bind DataContext.AppOptions.BackdropType.Value, Converter={StaticResource BackdropTypeToOpacityConverter}, Mode=OneWay}">
             <Border.OpacityTransition>
                 <ScalarTransition Duration="0:0:1"/>
             </Border.OpacityTransition>
         </Border>
+
+        <!--  Tactile matte leather micro-grain texture  -->
+        <Image
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            IsHitTestVisible="False"
+            Opacity="{ThemeResource MonoLeatherGrainOpacity}"
+            Source="ms-appx:///Resource/Theme/MonoLeatherGrain.png"
+            Stretch="UniformToFill"/>
 
         <Image
             HorizontalAlignment="Center"
@@ -68,7 +78,7 @@
 
         <Border
             x:Name="WallpaperScrim"
-            Background="{ThemeResource M3WallpaperScrimBrush}"
+            Background="{ThemeResource MonoWallpaperScrimBrush}"
             IsHitTestVisible="False"/>
 
         <Grid>
@@ -77,212 +87,247 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <TitleBar
-                x:Name="TitleBar"
-                Title="{x:Bind shvm:MainViewModel.Title, Mode=OneWay}"
-                Grid.Row="0"
-                x:FieldModifier="Public"
-                IsBackButtonVisible="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
-                IsPaneToggleButtonVisible="True">
-                <TitleBar.Resources>
-                    <x:Double x:Key="TitleBarCompactHeight">56</x:Double>
-                    <x:Double x:Key="TitleBarExpandedHeight">56</x:Double>
-                    <x:Double x:Key="TitleBarMinDragRegionWidth">0</x:Double>
-                </TitleBar.Resources>
-                <mxi:Interaction.Behaviors>
-                    <shuxb:ServiceRecipientTitleBarBehavior/>
-                </mxi:Interaction.Behaviors>
-                <TitleBar.RightHeader>
-                    <StackPanel
-                        Grid.Column="1"
-                        Margin="0,0,12,0"
-                        Orientation="Horizontal"
-                        Spacing="8">
+            <!--  Top Plate (顶盖): Glossy Black-Paint Gradient + 1px Chamfer (#3A3A38) + 1px Seam (#000000)  -->
+            <Grid Grid.Row="0" Background="{ThemeResource MonoTopPlateBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1"/>
+                    <RowDefinition Height="1"/>
+                </Grid.RowDefinitions>
 
-                        <Button
-                            Padding="10,6"
-                            Command="{x:Bind DataContext.InvertAppThemeCommand, Mode=OneWay}"
-                            Content="[Dev] Invert Theme"
-                            Style="{ThemeResource SettingButtonStyle}"
-                            Visibility="{x:Bind shvm:MainViewModel.IsDebug}"/>
+                <TitleBar
+                    x:Name="TitleBar"
+                    Title="{x:Bind shvm:MainViewModel.Title, Mode=OneWay}"
+                    Grid.Row="0"
+                    x:FieldModifier="Public"
+                    Background="Transparent"
+                    IsBackButtonVisible="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
+                    IsPaneToggleButtonVisible="True">
+                    <TitleBar.Resources>
+                        <x:Double x:Key="TitleBarCompactHeight">52</x:Double>
+                        <x:Double x:Key="TitleBarExpandedHeight">52</x:Double>
+                        <x:Double x:Key="TitleBarMinDragRegionWidth">0</x:Double>
+                    </TitleBar.Resources>
+                    <mxi:Interaction.Behaviors>
+                        <shuxb:ServiceRecipientTitleBarBehavior/>
+                    </mxi:Interaction.Behaviors>
+                    <TitleBar.LeftHeader>
+                        <!--  Strictly ONE pure crimson identity dot (#E3061A) per screen on the masthead identity anchor  -->
+                        <Ellipse
+                            Width="7"
+                            Height="7"
+                            Margin="2,0,4,0"
+                            VerticalAlignment="Center"
+                            Fill="{ThemeResource MonoRedDotBrush}"
+                            IsHitTestVisible="False"/>
+                    </TitleBar.LeftHeader>
+                    <TitleBar.RightHeader>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="0,0,12,0"
+                            Orientation="Horizontal"
+                            Spacing="8">
 
-                        <Button
-                            x:Name="OfflineConnectionPresenter"
-                            MinHeight="36"
-                            Padding="14,6"
-                            AutomationProperties.Name="{shuxm:ResourceString Name=RepositoryServerReconnect}"
-                            Background="{ThemeResource M3ErrorContainerBrush}"
-                            BorderThickness="0"
-                            Command="{x:Bind DataContext.RepositoryCatalog.ReconnectCommand, Mode=OneWay}"
-                            CornerRadius="20"
-                            Foreground="{ThemeResource M3OnErrorContainerBrush}"
-                            IsEnabled="{x:Bind DataContext.RepositoryCatalog.CanReconnect, Mode=OneWay}"
-                            ToolTipService.ToolTip="{shuxm:ResourceString Name=RepositoryServerReconnect}"
-                            Visibility="{x:Bind DataContext.RepositoryCatalog.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="14" Glyph="&#xE72C;"/>
-                                <TextBlock Text="{x:Bind DataContext.RepositoryCatalog.ConnectionStatus, Mode=OneWay}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            MinHeight="36"
-                            Padding="0"
-                            HorizontalContentAlignment="Stretch"
-                            VerticalContentAlignment="Stretch"
-                            Background="{ThemeResource M3SurfaceContainerHighBrush}"
-                            BorderThickness="0"
-                            CornerRadius="20"
-                            PointerEntered="OnBackgroundActivityButtonPointerEntered"
-                            PointerExited="OnBackgroundActivityButtonPointerExited">
-                            <Button.Resources>
-                                <SineEase x:Key="EasingFunction" EasingMode="EaseInOut"/>
-                                <Storyboard x:Name="FocusStoryBoard">
-                                    <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)">
-                                        <EasingColorKeyFrame
-                                            EasingFunction="{StaticResource EasingFunction}"
-                                            KeyTime="0:0:0"
-                                            Value="{ThemeResource ControlFillColorTransparent}"/>
-                                        <EasingColorKeyFrame
-                                            EasingFunction="{StaticResource EasingFunction}"
-                                            KeyTime="0:0:0.5"
-                                            Value="{ThemeResource SystemFillColorCautionBackground}"/>
-                                        <EasingColorKeyFrame
-                                            EasingFunction="{StaticResource EasingFunction}"
-                                            KeyTime="0:0:1"
-                                            Value="{ThemeResource ControlFillColorTransparent}"/>
-                                        <EasingColorKeyFrame
-                                            EasingFunction="{StaticResource EasingFunction}"
-                                            KeyTime="0:0:1.5"
-                                            Value="{ThemeResource SystemFillColorCautionBackground}"/>
-                                        <EasingColorKeyFrame
-                                            EasingFunction="{StaticResource EasingFunction}"
-                                            KeyTime="0:0:2"
-                                            Value="{ThemeResource ControlFillColorTransparent}"/>
-                                    </ColorAnimationUsingKeyFrames>
-                                </Storyboard>
-                            </Button.Resources>
-                            <Button.Content>
-                                <Border Padding="16,8">
-                                    <Border.Background>
-                                        <SolidColorBrush Color="{ThemeResource ControlFillColorTransparent}"/>
-                                    </Border.Background>
-                                    <mxi:Interaction.Behaviors>
-                                        <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.NotifyToken, Mode=OneWay}"/>
-                                        <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.NotifyToken, Mode=OneWay}"/>
-                                    </mxi:Interaction.Behaviors>
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                            <Button
+                                Padding="10,5"
+                                Command="{x:Bind DataContext.InvertAppThemeCommand, Mode=OneWay}"
+                                Content="[Dev] Invert Theme"
+                                Style="{ThemeResource SettingButtonStyle}"
+                                Visibility="{x:Bind shvm:MainViewModel.IsDebug}"/>
 
-                                        <Grid
-                                            Grid.Column="0"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                            <ProgressRing
-                                                Width="16"
-                                                Height="16"
-                                                IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsIndeterminate, Mode=OneWay}"
-                                                Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.HasProgress, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                                                Value="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.ProgressValue, Mode=OneWay}"/>
-                                            <InfoBadge
+                            <Button
+                                x:Name="OfflineConnectionPresenter"
+                                MinHeight="32"
+                                Padding="12,5"
+                                AutomationProperties.Name="{shuxm:ResourceString Name=RepositoryServerReconnect}"
+                                Background="{ThemeResource MonoPaintDeepBrush}"
+                                BorderBrush="{ThemeResource MonoEngraveBrush}"
+                                BorderThickness="1"
+                                Command="{x:Bind DataContext.RepositoryCatalog.ReconnectCommand, Mode=OneWay}"
+                                CornerRadius="0"
+                                Foreground="{ThemeResource MonoEngraveBrush}"
+                                IsEnabled="{x:Bind DataContext.RepositoryCatalog.CanReconnect, Mode=OneWay}"
+                                ToolTipService.ToolTip="{shuxm:ResourceString Name=RepositoryServerReconnect}"
+                                Visibility="{x:Bind DataContext.RepositoryCatalog.IsOffline, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon FontSize="12" Glyph="&#xE72C;"/>
+                                    <TextBlock
+                                        FontFamily="{StaticResource MonoTechnicalFontFamily}"
+                                        FontSize="12"
+                                        Text="{x:Bind DataContext.RepositoryCatalog.ConnectionStatus, Mode=OneWay}"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button
+                                MinHeight="32"
+                                Padding="0"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                Background="{ThemeResource MonoPaintDeepBrush}"
+                                BorderBrush="{ThemeResource MonoChamferBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0"
+                                PointerEntered="OnBackgroundActivityButtonPointerEntered"
+                                PointerExited="OnBackgroundActivityButtonPointerExited">
+                                <Button.Resources>
+                                    <SineEase x:Key="EasingFunction" EasingMode="EaseInOut"/>
+                                    <Storyboard x:Name="FocusStoryBoard">
+                                        <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)">
+                                            <EasingColorKeyFrame
+                                                EasingFunction="{StaticResource EasingFunction}"
+                                                KeyTime="0:0:0"
+                                                Value="{ThemeResource ControlFillColorTransparent}"/>
+                                            <EasingColorKeyFrame
+                                                EasingFunction="{StaticResource EasingFunction}"
+                                                KeyTime="0:0:0.5"
+                                                Value="#26ECEBE6"/>
+                                            <EasingColorKeyFrame
+                                                EasingFunction="{StaticResource EasingFunction}"
+                                                KeyTime="0:0:1"
+                                                Value="{ThemeResource ControlFillColorTransparent}"/>
+                                            <EasingColorKeyFrame
+                                                EasingFunction="{StaticResource EasingFunction}"
+                                                KeyTime="0:0:1.5"
+                                                Value="#26ECEBE6"/>
+                                            <EasingColorKeyFrame
+                                                EasingFunction="{StaticResource EasingFunction}"
+                                                KeyTime="0:0:2"
+                                                Value="{ThemeResource ControlFillColorTransparent}"/>
+                                        </ColorAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </Button.Resources>
+                                <Button.Content>
+                                    <Border Padding="12,5">
+                                        <Border.Background>
+                                            <SolidColorBrush Color="{ThemeResource ControlFillColorTransparent}"/>
+                                        </Border.Background>
+                                        <mxi:Interaction.Behaviors>
+                                            <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.NotifyToken, Mode=OneWay}"/>
+                                            <shuxb:FocusAnimationBehavior Storyboard="{StaticResource FocusStoryBoard}" Watch="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.NotifyToken, Mode=OneWay}"/>
+                                        </mxi:Interaction.Behaviors>
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Grid
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                                <ProgressRing
+                                                    Width="14"
+                                                    Height="14"
+                                                    Foreground="{ThemeResource MonoEngraveBrush}"
+                                                    IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsIndeterminate, Mode=OneWay}"
+                                                    Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.HasProgress, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                    Value="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.ProgressValue, Mode=OneWay}"/>
+                                                <FontIcon
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource MonoEngraveBrush}"
+                                                    Glyph="&#xE7BA;"
+                                                    Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsFaulted, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                <FontIcon
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource MonoEngraveBrush}"
+                                                    Glyph="&#xE73E;"
+                                                    Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsCompletedSuccessfully, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                            </Grid>
+
+                                            <TextBlock
+                                                Grid.Column="1"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                Background="#C42B1C"
-                                                Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsFaulted, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                <InfoBadge.IconSource>
-                                                    <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xF13C;"/>
-                                                </InfoBadge.IconSource>
-                                            </InfoBadge>
-                                            <InfoBadge
+                                                FontSize="12"
+                                                Foreground="{ThemeResource MonoEngraveBrush}"
+                                                Text="{shuxm:ResourceString Name=UIViewMainTitleBarBackgroundActivityAction}"/>
+
+                                            <cwc:SwitchPresenter
+                                                Grid.Column="2"
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                Style="{StaticResource SuccessIconInfoBadgeStyle}"
-                                                Visibility="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsCompletedSuccessfully, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                TargetType="x:Boolean"
+                                                Value="{x:Bind DataContext.IsFlyoutOpen, Mode=OneWay}">
+                                                <cwc:Case Value="True">
+                                                    <AnimatedIcon
+                                                        x:Name="OpenedChevronAnimatedIcon"
+                                                        Width="14"
+                                                        Height="14">
+                                                        <AnimatedIcon.Source>
+                                                            <animatedvisuals:AnimatedChevronUpDownSmallVisualSource/>
+                                                        </AnimatedIcon.Source>
+                                                        <AnimatedIcon.FallbackIconSource>
+                                                            <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE70D;"/>
+                                                        </AnimatedIcon.FallbackIconSource>
+                                                    </AnimatedIcon>
+                                                </cwc:Case>
+                                                <cwc:Case Value="False">
+                                                    <AnimatedIcon
+                                                        x:Name="ClosedChevronAnimatedIcon"
+                                                        Width="14"
+                                                        Height="14">
+                                                        <AnimatedIcon.Source>
+                                                            <animatedvisuals:AnimatedChevronDownSmallVisualSource/>
+                                                        </AnimatedIcon.Source>
+                                                        <AnimatedIcon.FallbackIconSource>
+                                                            <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE70E;"/>
+                                                        </AnimatedIcon.FallbackIconSource>
+                                                    </AnimatedIcon>
+                                                </cwc:Case>
+                                            </cwc:SwitchPresenter>
                                         </Grid>
+                                    </Border>
+                                </Button.Content>
+                                <Button.Flyout>
+                                    <Flyout
+                                        essential:FlyoutHelper.AcrylicWorkaround="True"
+                                        shuxb:FlyoutOpenStateBinding.IsOpen="{x:Bind DataContext.IsFlyoutOpen, Mode=TwoWay}"
+                                        shuxb:FlyoutOpenStateBinding.IsTrackingEnabled="True"
+                                        shuxb:FlyoutOpenStateBinding.SwitchDelayMilliseconds="120"
+                                        FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding8Style}"
+                                        Placement="Bottom"
+                                        ShouldConstrainToRootBounds="True">
+                                        <StackPanel
+                                            Width="320"
+                                            DataContext="{x:Bind DataContext.BackgroundActivityOptions, Mode=OneWay}"
+                                            Spacing="4">
+                                            <sshuxcc:CardProgressBar
+                                                MinHeight="56"
+                                                Description="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.Description, Mode=OneWay}"
+                                                Header="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.Title, Mode=OneWay}"
+                                                IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsIndeterminate, Mode=OneWay}"
+                                                Maximum="1"
+                                                ProgressForeground="{ThemeResource MonoEngraveBrush}"
+                                                Style="{ThemeResource CompactCardProgressBarStyle}"
+                                                Value="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.ProgressValue, Mode=OneWay}"/>
+                                            <sshuxcc:CardProgressBar
+                                                MinHeight="56"
+                                                Description="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Description, Mode=OneWay}"
+                                                Header="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Title, Mode=OneWay}"
+                                                IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.IsIndeterminate, Mode=OneWay}"
+                                                Maximum="1"
+                                                ProgressForeground="{ThemeResource MonoEngraveBrush}"
+                                                Style="{ThemeResource CompactCardProgressBarStyle}"
+                                                Value="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.ProgressValue, Mode=OneWay}"/>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                    </TitleBar.RightHeader>
+                </TitleBar>
 
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Text="{shuxm:ResourceString Name=UIViewMainTitleBarBackgroundActivityAction}"/>
-
-                                        <cwc:SwitchPresenter
-                                            Grid.Column="2"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            TargetType="x:Boolean"
-                                            Value="{x:Bind DataContext.IsFlyoutOpen, Mode=OneWay}">
-                                            <cwc:Case Value="True">
-                                                <AnimatedIcon
-                                                    x:Name="OpenedChevronAnimatedIcon"
-                                                    Width="16"
-                                                    Height="16">
-                                                    <AnimatedIcon.Source>
-                                                        <animatedvisuals:AnimatedChevronUpDownSmallVisualSource/>
-                                                    </AnimatedIcon.Source>
-                                                    <AnimatedIcon.FallbackIconSource>
-                                                        <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE70D;"/>
-                                                    </AnimatedIcon.FallbackIconSource>
-                                                </AnimatedIcon>
-                                            </cwc:Case>
-                                            <cwc:Case Value="False">
-                                                <AnimatedIcon
-                                                    x:Name="ClosedChevronAnimatedIcon"
-                                                    Width="16"
-                                                    Height="16">
-                                                    <AnimatedIcon.Source>
-                                                        <animatedvisuals:AnimatedChevronDownSmallVisualSource/>
-                                                    </AnimatedIcon.Source>
-                                                    <AnimatedIcon.FallbackIconSource>
-                                                        <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE70E;"/>
-                                                    </AnimatedIcon.FallbackIconSource>
-                                                </AnimatedIcon>
-                                            </cwc:Case>
-                                        </cwc:SwitchPresenter>
-                                    </Grid>
-                                </Border>
-                            </Button.Content>
-                            <Button.Flyout>
-                                <Flyout
-                                    essential:FlyoutHelper.AcrylicWorkaround="True"
-                                    shuxb:FlyoutOpenStateBinding.IsOpen="{x:Bind DataContext.IsFlyoutOpen, Mode=TwoWay}"
-                                    shuxb:FlyoutOpenStateBinding.IsTrackingEnabled="True"
-                                    shuxb:FlyoutOpenStateBinding.SwitchDelayMilliseconds="120"
-                                    FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding8Style}"
-                                    Placement="Bottom"
-                                    ShouldConstrainToRootBounds="True">
-                                    <StackPanel
-                                        Width="320"
-                                        DataContext="{x:Bind DataContext.BackgroundActivityOptions, Mode=OneWay}"
-                                        Spacing="4">
-                                        <sshuxcc:CardProgressBar
-                                            MinHeight="58"
-                                            Description="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.Description, Mode=OneWay}"
-                                            Header="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.Title, Mode=OneWay}"
-                                            IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.IsIndeterminate, Mode=OneWay}"
-                                            Maximum="1"
-                                            ProgressForeground="{ThemeResource SystemControlForegroundAccentBrush}"
-                                            Style="{ThemeResource CompactCardProgressBarStyle}"
-                                            Value="{x:Bind DataContext.BackgroundActivityOptions.MetadataInitialization.ProgressValue, Mode=OneWay}"/>
-                                        <sshuxcc:CardProgressBar
-                                            MinHeight="58"
-                                            Description="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Description, Mode=OneWay}"
-                                            Header="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.Title, Mode=OneWay}"
-                                            IsIndeterminate="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.IsIndeterminate, Mode=OneWay}"
-                                            Maximum="1"
-                                            ProgressForeground="{ThemeResource SystemControlForegroundAccentBrush}"
-                                            Style="{ThemeResource CompactCardProgressBarStyle}"
-                                            Value="{x:Bind DataContext.BackgroundActivityOptions.FullTrustInitialization.ProgressValue, Mode=OneWay}"/>
-                                    </StackPanel>
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
-                    </StackPanel>
-                </TitleBar.RightHeader>
-            </TitleBar>
+                <!--  Top-plate bottom edge: 1px chamfer highlight (#3A3A38) + 1px pure black seam (#000000)  -->
+                <Border
+                    Grid.Row="1"
+                    Background="{ThemeResource MonoChamferBrush}"
+                    IsHitTestVisible="False"/>
+                <Border
+                    Grid.Row="2"
+                    Background="{ThemeResource MonoSeamBrush}"
+                    IsHitTestVisible="False"/>
+            </Grid>
 
             <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
             <NavigationView
@@ -290,13 +335,13 @@
                 Margin="0,0,0,0"
                 shuxc:NavigationViewHelper.PaneCornerRadius="0"
                 CompactModeThresholdWidth="640"
-                CompactPaneLength="76"
+                CompactPaneLength="64"
                 ExpandedModeThresholdWidth="1280"
                 IsBackButtonVisible="Collapsed"
                 IsEnabled="{Binding ElementName=ContentFrame, Path=Content.DataContext.IsInitialized, Mode=OneWay}"
                 IsPaneOpen="False"
                 IsPaneToggleButtonVisible="False"
-                OpenPaneLength="268"
+                OpenPaneLength="248"
                 PaneDisplayMode="Auto"
                 UseLayoutRounding="False">
                 <mxi:Interaction.Behaviors>
@@ -397,14 +442,14 @@
 
                 <Frame
                     x:Name="ContentFrame"
-                    Margin="0,4,12,12"
+                    Margin="0"
                     x:FieldModifier="Public"
                     Background="Transparent"
                     ContentTransitions="{StaticResource NavigationThemeTransitions}"
-                    CornerRadius="24"/>
+                    CornerRadius="0"/>
             </NavigationView>
         </Grid>
 
-        <shuxv:InfoBarView Margin="0,56,0,0" VerticalAlignment="Stretch"/>
+        <shuxv:InfoBarView Margin="0,54,0,0" VerticalAlignment="Stretch"/>
     </Grid>
 </UserControl>

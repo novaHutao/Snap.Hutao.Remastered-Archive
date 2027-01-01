@@ -92,7 +92,7 @@
         <Grid Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
             <Grid
                 Padding="16"
-                CornerRadius="20"
+                CornerRadius="0"
                 RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>

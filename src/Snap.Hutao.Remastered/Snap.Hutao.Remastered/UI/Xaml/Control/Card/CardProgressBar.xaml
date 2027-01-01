@@ -6,7 +6,7 @@
     <Style BasedOn="{StaticResource DefaultCardProgressBarStyle}" TargetType="shuxcc:CardProgressBar"/>
 
     <Style x:Key="DefaultCardProgressBarStyle" TargetType="shuxcc:CardProgressBar">
-        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="shuxcc:CardProgressBar">
@@ -25,7 +25,7 @@
                             Background="Transparent"
                             BorderBrush="{x:Null}"
                             BorderThickness="0"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            CornerRadius="0"
                             Foreground="{TemplateBinding ProgressForeground}"
                             IsIndeterminate="{TemplateBinding IsIndeterminate}"
                             Maximum="{TemplateBinding Maximum}"
@@ -43,6 +43,7 @@
                             Grid.Column="1"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
+                            FontFamily="{StaticResource MonoNumericFontFamily}"
                             Foreground="{TemplateBinding TextForeground}"
                             Style="{ThemeResource CaptionTextBlockStyle}"
                             Text="{TemplateBinding Description}"/>
@@ -50,13 +51,13 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="TextForeground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
+        <Setter Property="TextForeground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
     </Style>
 
     <Style x:Key="CompactCardProgressBarStyle" TargetType="shuxcc:CardProgressBar">
         <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="ProgressForeground" Value="{ThemeResource ProgressBarForegroundThemeBrush}"/>
+        <Setter Property="ProgressForeground" Value="{ThemeResource MonoEngraveBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="shuxcc:CardProgressBar">
@@ -71,29 +72,28 @@
                             Background="Transparent"
                             BorderBrush="{x:Null}"
                             BorderThickness="0"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            CornerRadius="0"
                             Foreground="{TemplateBinding ProgressForeground}"
                             IsIndeterminate="{TemplateBinding IsIndeterminate}"
                             Maximum="{TemplateBinding Maximum}"
                             Opacity="{ThemeResource LargeBackgroundProgressBarOpacity}"
                             Value="{TemplateBinding Value}"/>
-                        <StackPanel Margin="8" Spacing="4">
+                        <StackPanel Margin="10,8" Spacing="4">
                             <TextBlock
                                 Foreground="{TemplateBinding TextForeground}"
                                 Style="{ThemeResource BaseTextBlockStyle}"
                                 Text="{TemplateBinding Header}"/>
                             <TextBlock
-                                Foreground="{TemplateBinding TextForeground}"
-                                Style="{ThemeResource BodyTextBlockStyle}"
+                                Foreground="{ThemeResource MonoEngrave2Brush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{TemplateBinding Description}"/>
                         </StackPanel>
-
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="TextForeground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
+        <Setter Property="TextForeground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
     </Style>
 
 </ResourceDictionary>

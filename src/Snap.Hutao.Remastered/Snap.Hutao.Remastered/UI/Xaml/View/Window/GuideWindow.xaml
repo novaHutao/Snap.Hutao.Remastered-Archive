@@ -8,22 +8,41 @@
     xmlns:shuxv="using:Snap.Hutao.Remastered.UI.Xaml.View"
     mc:Ignorable="d">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource MonoLeatherBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
             <RowDefinition/>
         </Grid.RowDefinitions>
-        <Grid
-            x:Name="DraggableGrid"
-            Grid.Row="0"
-            Height="32">
-            <TextBlock
-                Margin="12,0,0,0"
-                VerticalAlignment="Center"
-                Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{shuxm:ResourceString Name=GuideWindowTitle}"
-                TextWrapping="NoWrap"/>
+
+        <Grid Grid.Row="0" Background="{ThemeResource MonoTopPlateBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>
+                <RowDefinition Height="1"/>
+                <RowDefinition Height="1"/>
+            </Grid.RowDefinitions>
+            <Grid x:Name="DraggableGrid" Grid.Row="0">
+                <StackPanel
+                    Margin="16,0,0,0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="10">
+                    <Ellipse
+                        Width="7"
+                        Height="7"
+                        VerticalAlignment="Center"
+                        Fill="{ThemeResource MonoRedDotBrush}"
+                        IsHitTestVisible="False"/>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MonoTitleSmallTextBlockStyle}"
+                        Text="{shuxm:ResourceString Name=GuideWindowTitle}"
+                        TextWrapping="NoWrap"/>
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Background="{ThemeResource MonoChamferBrush}"/>
+            <Border Grid.Row="2" Background="{ThemeResource MonoSeamBrush}"/>
         </Grid>
+
         <shuxv:GuideView x:Name="GuideView" Grid.Row="1"/>
         <shuxv:InfoBarView Grid.Row="1" Margin="0,44,0,0"/>
     </Grid>

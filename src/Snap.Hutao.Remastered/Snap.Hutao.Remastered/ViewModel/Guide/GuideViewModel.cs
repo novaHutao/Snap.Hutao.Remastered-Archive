@@ -17,7 +17,7 @@ using Snap.Hutao.Remastered.Factory.Progress;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Notification;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
 using Snap.Hutao.Remastered.ViewModel.Setting;
 using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hutao;
@@ -58,8 +58,8 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     partial void PostConstruct(IServiceProvider serviceProvider)
     {
         State = GuideNavigation.Normalize((uint)UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language));
-        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
-        AppOptions.M3ColorSeed.PropertyChanged += OnM3ColorSeedChanged;
+        SelectedMonoFinishPreset = AppOptions.MonoFinishPresets.FirstOrDefault(finish => finish.Value == AppOptions.MonoFinishPreset.Value) ?? AppOptions.MonoFinishPresets[0];
+        AppOptions.MonoFinishPreset.PropertyChanged += OnMonoFinishPresetChanged;
         ApplyGuideState((GuideState)State);
     }
 
@@ -129,30 +129,30 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     public partial StaticResourceOptions StaticResourceOptions { get; }
 
     [ObservableProperty]
-    public partial NameValue<M3ColorSeedPreset>? SelectedM3ColorSeed { get; set; }
+    public partial NameValue<MonoFinishPreset>? SelectedMonoFinishPreset { get; set; }
 
-    partial void OnSelectedM3ColorSeedChanged(NameValue<M3ColorSeedPreset>? value)
+    partial void OnSelectedMonoFinishPresetChanged(NameValue<MonoFinishPreset>? value)
     {
-        if (value is not null && AppOptions.M3ColorSeed.Value != value.Value)
+        if (value is not null && AppOptions.MonoFinishPreset.Value != value.Value)
         {
-            AppOptions.M3ColorSeed.Value = value.Value;
+            AppOptions.MonoFinishPreset.Value = value.Value;
         }
     }
 
-    private void OnM3ColorSeedChanged(object? sender, PropertyChangedEventArgs args)
+    private void OnMonoFinishPresetChanged(object? sender, PropertyChangedEventArgs args)
     {
-        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
+        SelectedMonoFinishPreset = AppOptions.MonoFinishPresets.FirstOrDefault(finish => finish.Value == AppOptions.MonoFinishPreset.Value) ?? AppOptions.MonoFinishPresets[0];
     }
 
-    public void SelectM3ColorSeed(int index)
+    public void SelectMonoFinishPreset(int index)
     {
-        if ((uint)index < (uint)AppOptions.M3ColorSeeds.Length)
-            SelectedM3ColorSeed = AppOptions.M3ColorSeeds[index];
+        if ((uint)index < (uint)AppOptions.MonoFinishPresets.Length)
+            SelectedMonoFinishPreset = AppOptions.MonoFinishPresets[index];
     }
 
     public override void Dispose()
     {
-        AppOptions.M3ColorSeed.PropertyChanged -= OnM3ColorSeedChanged;
+        AppOptions.MonoFinishPreset.PropertyChanged -= OnMonoFinishPresetChanged;
         CancelDownload();
         base.Dispose();
     }
@@ -520,7 +520,7 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     {
         await taskContext.SwitchToMainThreadAsync();
         guideReady = true;
-        M3ThemeManager.Initialize(AppOptions);
+        MonoThemeManager.Initialize(AppOptions);
         ApplyGuideState((GuideState)State);
 
         if (!StaticResourceOptions.PreloadResources)

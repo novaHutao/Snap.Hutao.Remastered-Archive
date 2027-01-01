@@ -52,7 +52,7 @@
                         Spacing="8">
                         <Border
                             VerticalAlignment="Center"
-                            CornerRadius="8"
+                            CornerRadius="0"
                             Visibility="{x:Bind IsMaintainedByHutao, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
                             <Image
                                 Width="32"
@@ -63,7 +63,7 @@
                         </Border>
                         <Border
                             VerticalAlignment="Center"
-                            CornerRadius="8"
+                            CornerRadius="0"
                             Visibility="{x:Bind IsMaintainedByCrowdin, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
                             <Image
                                 Width="32"
@@ -74,7 +74,7 @@
                         </Border>
                         <Border
                             VerticalAlignment="Center"
-                            CornerRadius="8"
+                            CornerRadius="0"
                             Visibility="{x:Bind IsMaintainedByGemini, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneTime}">
                             <Image
                                 Width="32"
@@ -114,17 +114,25 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+    <Grid Background="{ThemeResource MonoLeatherBrush}">
         <Grid.RowDefinitions>
             <RowDefinition/>
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         <Image
             Grid.RowSpan="2"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            IsHitTestVisible="False"
+            Opacity="{ThemeResource MonoLeatherGrainOpacity}"
+            Source="ms-appx:///Resource/Theme/MonoLeatherGrain.png"
+            Stretch="UniformToFill"/>
+        <Image
+            Grid.RowSpan="2"
             MaxWidth="480"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
-            Opacity="0.20"
+            Opacity="0.12"
             Source="ms-appx:///Resource/WelcomeView_Background.png"/>
         <cwc:SwitchPresenter
             Grid.Row="0"
@@ -171,7 +179,7 @@
                         Spacing="8">
                         <shuxcc:HorizontalCard>
                             <shuxcc:HorizontalCard.Left>
-                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                <Border VerticalAlignment="Center" CornerRadius="0">
                                     <Image
                                         Width="32"
                                         Height="32"
@@ -189,7 +197,7 @@
                         </shuxcc:HorizontalCard>
                         <shuxcc:HorizontalCard>
                             <shuxcc:HorizontalCard.Left>
-                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                <Border VerticalAlignment="Center" CornerRadius="0">
                                     <Image
                                         Width="32"
                                         Height="32"
@@ -207,7 +215,7 @@
                         </shuxcc:HorizontalCard>
                         <shuxcc:HorizontalCard>
                             <shuxcc:HorizontalCard.Left>
-                                <Border VerticalAlignment="Center" CornerRadius="8">
+                                <Border VerticalAlignment="Center" CornerRadius="0">
                                     <Image
                                         Width="32"
                                         Height="32"
@@ -574,61 +582,64 @@
                 </Grid>
             </cwc:Case>
 
-            <!--  Material  -->
+            <!--  Monochrom Finish  -->
             <cwc:Case Value="{shuxm:UInt32 Value=7}">
                 <ScrollViewer
                     HorizontalScrollBarVisibility="Disabled"
                     HorizontalScrollMode="Disabled"
                     VerticalScrollBarVisibility="Auto">
                     <StackPanel
-                        MaxWidth="820"
+                        MaxWidth="760"
                         Margin="32"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Spacing="16">
-                        <FontIcon FontSize="44" Foreground="{ThemeResource M3PrimaryBrush}" Glyph="&#xE790;"/>
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Style="{StaticResource M3HeadlineSmallTextBlockStyle}"
-                            Text="Material Design 3"/>
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Foreground="{ThemeResource M3OnSurfaceVariantBrush}"
-                            Text="Select a dynamic color seed to personalize your Snap Hutao AGY theme."
-                            TextAlignment="Center"
-                            TextWrapping="Wrap"/>
-                        <ComboBox
-                            MinWidth="240"
-                            HorizontalAlignment="Center"
-                            shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                            Header="Color Theme"
-                            ItemTemplate="{StaticResource NameValueItemTemplate}"
-                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.AppOptions.M3ColorSeeds, DataContext.AppOptions.M3ColorSeeds.IsDefaultOrEmpty), Mode=OneWay}"
-                            SelectedItem="{x:Bind DataContext.SelectedM3ColorSeed, Mode=TwoWay}"
-                            SelectionChanged="OnM3ColorSeedSelectionChanged"/>
-
-                        <Border
-                            Margin="0,8,0,0"
-                            Padding="24"
-                            Background="{ThemeResource M3SurfaceContainerBrush}"
-                            CornerRadius="24">
-                            <StackPanel Spacing="16">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    Style="{StaticResource M3TitleMediumTextBlockStyle}"
-                                    Text="Live Preview"/>
-                                <StackPanel
-                                    HorizontalAlignment="Center"
-                                    Orientation="Horizontal"
-                                    Spacing="12">
-                                    <Button Content="Filled" Style="{StaticResource M3FilledButtonStyle}"/>
-                                    <Button Content="Tonal" Style="{StaticResource M3TonalButtonStyle}"/>
-                                    <Button Content="Outlined" Style="{StaticResource M3OutlinedButtonStyle}"/>
-                                    <ToggleSwitch Header="Switch" IsOn="True"/>
+                        Spacing="20">
+                        <ContentControl Style="{StaticResource RangefinderFrameStyle}" Tag="№ 07 · MONOCHROM FINISH">
+                            <StackPanel Margin="0,14,0,4" Spacing="18">
+                                <StackPanel HorizontalAlignment="Center" Spacing="6">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource MonoHeadlineTextBlockStyle}"
+                                        Text="Monochrom 精密单色外观"/>
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource MonoBodySmallTextBlockStyle}"
+                                        Text="哑光颗粒蒙皮机身与黑漆顶盖发丝线结构。选择机身质感预设以匹配您的显示环境。"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Slider Width="260" HorizontalAlignment="Center" Value="60"/>
+
+                                <ComboBox
+                                    MinWidth="260"
+                                    HorizontalAlignment="Center"
+                                    shuxcth:ComboBoxPopupLifetime.IsManaged="True"
+                                    Header="机身质感预设"
+                                    ItemTemplate="{StaticResource NameValueItemTemplate}"
+                                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.AppOptions.MonoFinishPresets, DataContext.AppOptions.MonoFinishPresets.IsDefaultOrEmpty), Mode=OneWay}"
+                                    SelectedItem="{x:Bind DataContext.SelectedMonoFinishPreset, Mode=TwoWay}"
+                                    SelectionChanged="OnMonoFinishPresetSelectionChanged"/>
+
+                                <Border
+                                    Height="1"
+                                    Background="{ThemeResource MonoRuleBrush}"/>
+
+                                <StackPanel Spacing="14">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource MonoMicroLabelTextBlockStyle}"
+                                        Text="LIVE INSTRUMENT PREVIEW"/>
+                                    <StackPanel
+                                        HorizontalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <Button Content="执行操作 →" Style="{StaticResource MonoPrimaryButtonStyle}"/>
+                                        <Button Content="次级操作" Style="{StaticResource MonoSecondaryButtonStyle}"/>
+                                        <ToggleSwitch Header="机械开关" IsOn="True"/>
+                                    </StackPanel>
+                                    <Slider Width="280" HorizontalAlignment="Center" Value="64"/>
+                                </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </StackPanel>
                 </ScrollViewer>
             </cwc:Case>

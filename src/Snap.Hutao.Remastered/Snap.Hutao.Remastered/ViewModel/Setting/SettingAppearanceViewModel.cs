@@ -10,7 +10,7 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Backdrop;
 
 namespace Snap.Hutao.Remastered.ViewModel.Setting;
@@ -33,66 +33,66 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
     public bool IsBackdropSelectionEnabled => true;
 
     [ObservableProperty]
-    public partial NameValue<M3ColorSeedPreset>? SelectedM3ColorSeed { get; set; }
+    public partial NameValue<MonoFinishPreset>? SelectedMonoFinishPreset { get; set; }
 
-    public bool IsM3WallpaperSurfaceBlendEnabled
+    public bool IsMonoWallpaperSurfaceBlendEnabled
     {
-        get => AppOptions.M3WallpaperSurfaceBlend.Value;
+        get => AppOptions.MonoWallpaperSurfaceBlend.Value;
         set
         {
-            if (AppOptions.M3WallpaperSurfaceBlend.Value == value) return;
-            AppOptions.M3WallpaperSurfaceBlend.Value = value;
+            if (AppOptions.MonoWallpaperSurfaceBlend.Value == value) return;
+            AppOptions.MonoWallpaperSurfaceBlend.Value = value;
             OnPropertyChanged();
         }
     }
 
-    public double M3WallpaperCardOpacity
+    public double MonoWallpaperCardOpacity
     {
-        get => Math.Clamp((double)AppOptions.M3WallpaperCardOpacity.Value, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity);
+        get => Math.Clamp((double)AppOptions.MonoWallpaperCardOpacity.Value, MonoColorEngine.MinWallpaperCardOpacity, MonoColorEngine.MaxWallpaperCardOpacity);
         set
         {
-            float clamped = (float)Math.Round(Math.Clamp(double.IsFinite(value) ? value : M3HctColorEngine.DefaultWallpaperCardOpacity, M3HctColorEngine.MinWallpaperCardOpacity, M3HctColorEngine.MaxWallpaperCardOpacity), 2);
-            if (Math.Abs(AppOptions.M3WallpaperCardOpacity.Value - clamped) < 0.001f) return;
-            AppOptions.M3WallpaperCardOpacity.Value = clamped;
+            float clamped = (float)Math.Round(Math.Clamp(double.IsFinite(value) ? value : MonoColorEngine.DefaultWallpaperCardOpacity, MonoColorEngine.MinWallpaperCardOpacity, MonoColorEngine.MaxWallpaperCardOpacity), 2);
+            if (Math.Abs(AppOptions.MonoWallpaperCardOpacity.Value - clamped) < 0.001f) return;
+            AppOptions.MonoWallpaperCardOpacity.Value = clamped;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(M3WallpaperCardOpacityFormatted));
+            OnPropertyChanged(nameof(MonoWallpaperCardOpacityFormatted));
         }
     }
 
-    public string M3WallpaperCardOpacityFormatted => $"{Math.Round(M3WallpaperCardOpacity * 100):0}%";
+    public string MonoWallpaperCardOpacityFormatted => $"{Math.Round(MonoWallpaperCardOpacity * 100):0}%";
 
     public bool IsCustomBackgroundImageSelected => AppOptions.BackgroundImageType.Value is BackgroundImageType.LocalFolder;
 
     partial void PostConstruct(IServiceProvider serviceProvider)
     {
-        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
-        AppOptions.M3ColorSeed.PropertyChanged += OnM3ColorSeedChanged;
-        AppOptions.M3WallpaperSurfaceBlend.PropertyChanged += OnM3WallpaperBlendChanged;
-        AppOptions.M3WallpaperCardOpacity.PropertyChanged += OnM3WallpaperCardOpacityChanged;
+        SelectedMonoFinishPreset = AppOptions.MonoFinishPresets.FirstOrDefault(finish => finish.Value == AppOptions.MonoFinishPreset.Value) ?? AppOptions.MonoFinishPresets[0];
+        AppOptions.MonoFinishPreset.PropertyChanged += OnMonoFinishPresetChanged;
+        AppOptions.MonoWallpaperSurfaceBlend.PropertyChanged += OnMonoWallpaperBlendChanged;
+        AppOptions.MonoWallpaperCardOpacity.PropertyChanged += OnMonoWallpaperCardOpacityChanged;
         AppOptions.BackdropType.PropertyChanged += OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged += OnElementThemeChanged;
     }
 
-    partial void OnSelectedM3ColorSeedChanged(NameValue<M3ColorSeedPreset>? value)
+    partial void OnSelectedMonoFinishPresetChanged(NameValue<MonoFinishPreset>? value)
     {
-        if (value is null || AppOptions.M3ColorSeed.Value == value.Value) return;
-        AppOptions.M3ColorSeed.Value = value.Value;
+        if (value is null || AppOptions.MonoFinishPreset.Value == value.Value) return;
+        AppOptions.MonoFinishPreset.Value = value.Value;
     }
 
-    private void OnM3ColorSeedChanged(object? sender, PropertyChangedEventArgs args)
+    private void OnMonoFinishPresetChanged(object? sender, PropertyChangedEventArgs args)
     {
-        SelectedM3ColorSeed = AppOptions.M3ColorSeeds.FirstOrDefault(seed => seed.Value == AppOptions.M3ColorSeed.Value) ?? AppOptions.M3ColorSeeds[0];
+        SelectedMonoFinishPreset = AppOptions.MonoFinishPresets.FirstOrDefault(finish => finish.Value == AppOptions.MonoFinishPreset.Value) ?? AppOptions.MonoFinishPresets[0];
     }
 
-    private void OnM3WallpaperBlendChanged(object? sender, PropertyChangedEventArgs args)
+    private void OnMonoWallpaperBlendChanged(object? sender, PropertyChangedEventArgs args)
     {
-        OnPropertyChanged(nameof(IsM3WallpaperSurfaceBlendEnabled));
+        OnPropertyChanged(nameof(IsMonoWallpaperSurfaceBlendEnabled));
     }
 
-    private void OnM3WallpaperCardOpacityChanged(object? sender, PropertyChangedEventArgs args)
+    private void OnMonoWallpaperCardOpacityChanged(object? sender, PropertyChangedEventArgs args)
     {
-        OnPropertyChanged(nameof(M3WallpaperCardOpacity));
-        OnPropertyChanged(nameof(M3WallpaperCardOpacityFormatted));
+        OnPropertyChanged(nameof(MonoWallpaperCardOpacity));
+        OnPropertyChanged(nameof(MonoWallpaperCardOpacityFormatted));
     }
 
     private void OnBackdropTypeChanged(object? sender, PropertyChangedEventArgs args)
@@ -107,9 +107,9 @@ public sealed partial class SettingAppearanceViewModel : Abstraction.ViewModel
 
     public override void Dispose()
     {
-        AppOptions.M3ColorSeed.PropertyChanged -= OnM3ColorSeedChanged;
-        AppOptions.M3WallpaperSurfaceBlend.PropertyChanged -= OnM3WallpaperBlendChanged;
-        AppOptions.M3WallpaperCardOpacity.PropertyChanged -= OnM3WallpaperCardOpacityChanged;
+        AppOptions.MonoFinishPreset.PropertyChanged -= OnMonoFinishPresetChanged;
+        AppOptions.MonoWallpaperSurfaceBlend.PropertyChanged -= OnMonoWallpaperBlendChanged;
+        AppOptions.MonoWallpaperCardOpacity.PropertyChanged -= OnMonoWallpaperCardOpacityChanged;
         AppOptions.BackdropType.PropertyChanged -= OnBackdropTypeChanged;
         AppOptions.ElementTheme.PropertyChanged -= OnElementThemeChanged;
         base.Dispose();

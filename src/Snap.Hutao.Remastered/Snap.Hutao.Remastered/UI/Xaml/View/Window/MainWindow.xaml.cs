@@ -70,7 +70,7 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
         }
 
         themeApplied = true;
-        Control.Theme.Material3.M3ThemeManager.Initialize(appOptions);
+        Control.Theme.Monochrom.MonoThemeManager.Initialize(appOptions);
     }
 
     public SizeInt32 InitSize { get => ScaledSizeInt32.CreateForWindow(1240, 780, this); }

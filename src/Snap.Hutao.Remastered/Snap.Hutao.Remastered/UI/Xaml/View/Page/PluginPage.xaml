@@ -59,19 +59,21 @@
                         Width="48"
                         Height="48"
                         Margin="0,0,12,0"
-                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                        CornerRadius="8">
+                        Background="{ThemeResource MonoPaintRaisedBrush}"
+                        BorderBrush="{ThemeResource MonoRuleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="0">
                         <Grid>
                             <Image
                                 Source="{x:Bind Icon}"
                                 Stretch="Uniform"
                                 Visibility="{x:Bind IconVisibility}"/>
-                            <TextBlock
+                            <FontIcon
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                FontSize="20"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="📦"
+                                FontSize="18"
+                                Foreground="{ThemeResource MonoEngrave2Brush}"
+                                Glyph="&#xEA86;"
                                 Visibility="{x:Bind PlaceholderVisibility}"/>
                         </Grid>
                     </Border>

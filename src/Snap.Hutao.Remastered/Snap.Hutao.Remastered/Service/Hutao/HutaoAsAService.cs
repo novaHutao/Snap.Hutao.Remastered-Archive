@@ -29,10 +29,10 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
     private const long FallbackNoticeUnixTime = 1798691400L; // 2026-12-31 12:30:00 UTC+8
 
     private const string PrimaryFallbackTitle = "Snap.Hutao.Remastered-Archive 维护说明";
-    private const string PrimaryFallbackContent = "本版本为 Snap.Hutao.Remastered-Archive 独立维护版本，原神 7.3 期间可常规使用现有功能，后续版本将持续维护帧率解锁与公开统计能力。如需体验 Material Design 3 重制版，可点击下方链接前往 GitHub Releases 页面下载。";
+    private const string PrimaryFallbackContent = "本版本为 Snap.Hutao.Remastered-Archive 独立维护版本，原神 7.3 期间可常规使用现有功能，后续版本将持续维护帧率解锁与公开统计能力。如需体验 Monochrom 精密单色重制版，可点击下方链接前往 GitHub Releases 页面下载。";
 
-    private const string Md3FallbackTitle = "Snap.Hutao.Remastered-Archive Material Design 3 说明";
-    private const string Md3FallbackContent = "本版本为 Snap.Hutao.Remastered-Archive 的 Material Design 3 重制版，原神 7.3 期间可常规使用现有功能，后续版本将持续维护帧率解锁与公开统计能力。如需使用经典原版或查看历史版本，可点击下方链接前往 GitHub Releases 页面下载。";
+    private const string MonochromFallbackTitle = "Snap.Hutao.Remastered-Archive Monochrom 精密单色版说明";
+    private const string MonochromFallbackContent = "本版本为 Snap.Hutao.Remastered-Archive 的 Monochrom 精密单色重制版，集成开源去遥测注入模块与独立帧率解锁驱动，原神 7.3 期间可常规使用现有功能。如需使用经典原版或查看历史版本，可点击下方链接前往 GitHub Releases 页面下载。";
 
     private readonly IServiceScopeFactory serviceScopeFactory;
 
@@ -49,12 +49,12 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             // Strong reference
             dismissCommand = new RelayCommand<HutaoAnnouncement>(DismissAnnouncement);
 
-            bool isMd3 = HutaoRuntime.Version.Major >= 1;
-            string channel = isMd3 ? "md3" : "primary";
+            bool isMonochromTrack = HutaoRuntime.Version.Major >= 1;
+            string channel = isMonochromTrack ? "md3" : "primary";
 
             PublicDataParsers.ParsedDownstreamNotice notice = await TryFetchRemoteNoticeAsync(channel, token).ConfigureAwait(false)
-                ?? (isMd3
-                    ? new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, Md3FallbackTitle, Md3FallbackContent, DefaultNoticeLink)
+                ?? (isMonochromTrack
+                    ? new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, MonochromFallbackTitle, MonochromFallbackContent, DefaultNoticeLink)
                     : new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, PrimaryFallbackTitle, PrimaryFallbackContent, DefaultNoticeLink));
 
             ApplicationDataCompositeValue excludedIds = LocalSetting.Get<ApplicationDataCompositeValue>(SettingKeys.ExcludedAnnouncementIds, []);

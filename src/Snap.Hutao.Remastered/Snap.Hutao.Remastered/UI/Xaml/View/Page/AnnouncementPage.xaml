@@ -64,11 +64,8 @@
         </DataTemplate>
 
         <DataTemplate x:Key="AnnouncementTemplate" x:DataType="shwhhca:Announcement">
-            <ItemContainer cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border
-                    Background="{ThemeResource M3SurfaceContainerBrush}"
-                    CornerRadius="20"
-                    Style="{StaticResource AcrylicBorderCardStyle}">
+            <ItemContainer>
+                <Border Style="{StaticResource AcrylicBorderCardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition/>
@@ -113,12 +110,12 @@
                                     <TextBlock FontWeight="SemiBold" Text="{x:Bind TimeDescription, Mode=OneWay}"/>
                                 </Border>
                                 <ProgressBar
-                                    Height="3"
-                                    MinHeight="3"
+                                    Height="2"
+                                    MinHeight="2"
                                     VerticalAlignment="Bottom"
                                     AutomationProperties.Name="{x:Bind TimeDescription, Mode=OneWay}"
-                                    Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                    Foreground="{x:Bind ActivityRemainingBrush, Mode=OneWay}"
+                                    Background="{ThemeResource MonoRuleBrush}"
+                                    Foreground="{ThemeResource MonoEngraveBrush}"
                                     IsHitTestVisible="False"
                                     Maximum="1"
                                     Value="{x:Bind ActivityRemainingFraction, Mode=OneWay}"
@@ -183,18 +180,8 @@
         </DataTemplate>
 
         <DataTemplate x:Key="CardTemplate" x:DataType="shuxcc:CardReference">
-            <Border>
-                <cw:Effects.Shadow>
-                    <!--  Keep the shadow host unclipped; its inner cutout must match the card, not the default radius of 4.  -->
-                    <cwm:AttachedCardShadow
-                        BlurRadius="8"
-                        CornerRadius="{x:Bind ((shuxcth:MaterialCardButton)Card).CornerRadius.TopLeft, Mode=OneWay}"
-                        Opacity="{ThemeResource CompatShadowThemeOpacity}"
-                        Offset="0,4,0"/>
-                </cw:Effects.Shadow>
-                <!--  The card owns its sole native/glass surface and corner radius.  -->
-                <ContentControl HorizontalContentAlignment="Stretch" Content="{x:Bind Card, Mode=OneWay}"/>
-            </Border>
+            <!--  Monochrom hairline home card: zero drop shadow, crisp 0px 1px rule  -->
+            <ContentControl HorizontalContentAlignment="Stretch" Content="{x:Bind Card, Mode=OneWay}"/>
         </DataTemplate>
 
         <shvh:ActivityTemplateSelector x:Key="ActivityTemplateSelector">
@@ -979,17 +966,15 @@
                     <EntranceThemeTransition FromVerticalOffset="50"/>
                     <RepositionThemeTransition IsStaggeringEnabled="False"/>
                 </StackPanel.ChildrenTransitions>
-                <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                    <Grid
-                        MinHeight="64"
-                        Padding="12,6"
-                        Style="{ThemeResource AcrylicGridCardStyle}">
+                <!--  Hero Overview framed in Rangefinder Bright-Line Brackets (旁轴亮框)  -->
+                <ContentControl Style="{StaticResource RangefinderFrameStyle}" Tag="№ 01 · OVERVIEW">
+                    <StackPanel Margin="0,12,0,0" Spacing="12">
                         <CommandBar DefaultLabelPosition="Right">
                             <CommandBar.Content>
                                 <TextBlock
-                                    Margin="12,0,0,0"
+                                    Margin="4,0,0,0"
                                     VerticalAlignment="Center"
-                                    Style="{ThemeResource M3HeadlineSmallTextBlockStyle}"
+                                    Style="{ThemeResource MonoHeadlineTextBlockStyle}"
                                     Text="{x:Bind DataContext.GreetingText, Mode=OneWay}"/>
                             </CommandBar.Content>
                             <AppBarButton
@@ -1014,6 +999,7 @@
                                                         </Grid.ColumnDefinitions>
                                                         <StackPanel Grid.Column="0">
                                                             <TextBlock
+                                                                FontFamily="{StaticResource MonoTechnicalFontFamily}"
                                                                 IsTextSelectionEnabled="True"
                                                                 Style="{ThemeResource BaseTextBlockStyle}"
                                                                 Text="{x:Bind Code, Mode=OneTime}"
@@ -1044,8 +1030,31 @@
                                 </AppBarButton.Flyout>
                             </AppBarButton>
                         </CommandBar>
-                    </Grid>
-                </Border>
+
+                        <!--  Engraved Scale Rule Divider (金属刻度线)  -->
+                        <Grid Height="10" IsHitTestVisible="False">
+                            <Rectangle
+                                Height="1"
+                                VerticalAlignment="Center"
+                                Fill="{ThemeResource MonoRuleBrush}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.Column="0" Width="1" Height="8" HorizontalAlignment="Left" Fill="{ThemeResource MonoEngrave3Brush}"/>
+                                <Rectangle Grid.Column="1" Width="1" Height="5" HorizontalAlignment="Left" Fill="{ThemeResource MonoRuleBrush}"/>
+                                <Rectangle Grid.Column="2" Width="1" Height="8" HorizontalAlignment="Left" Fill="{ThemeResource MonoEngrave3Brush}"/>
+                                <Rectangle Grid.Column="3" Width="1" Height="5" HorizontalAlignment="Left" Fill="{ThemeResource MonoRuleBrush}"/>
+                                <Rectangle Grid.Column="4" Width="1" Height="8" HorizontalAlignment="Left" Fill="{ThemeResource MonoEngrave3Brush}"/>
+                                <Rectangle Grid.Column="4" Width="1" Height="8" HorizontalAlignment="Right" Fill="{ThemeResource MonoEngrave3Brush}"/>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </ContentControl>
 
                 <ItemsControl
                     x:Name="HutaoAnnouncementControl"
@@ -1127,14 +1136,16 @@
                                             Orientation="Horizontal"
                                             Spacing="6">
                                             <Border
-                                                Padding="4,1"
+                                                Padding="5,1"
                                                 VerticalAlignment="Center"
-                                                CornerRadius="2">
-                                                <Border.Background>
-                                                    <SolidColorBrush Opacity="0.3" Color="{ThemeResource SystemAccentColor}"/>
-                                                </Border.Background>
+                                                Background="{ThemeResource MonoPaintDeepBrush}"
+                                                BorderBrush="{ThemeResource MonoChamferBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="0">
                                                 <TextBlock
+                                                    FontFamily="{StaticResource MonoNumericFontFamily}"
                                                     FontSize="10"
+                                                    Foreground="{ThemeResource MonoEngraveBrush}"
                                                     IsTextSelectionEnabled="True"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
                                                     Text="{x:Bind VersionName, Mode=OneTime}"

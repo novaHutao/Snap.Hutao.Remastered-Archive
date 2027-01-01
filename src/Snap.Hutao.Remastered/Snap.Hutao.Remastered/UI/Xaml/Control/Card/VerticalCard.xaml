@@ -43,7 +43,7 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
     </Style>
 
 </ResourceDictionary>

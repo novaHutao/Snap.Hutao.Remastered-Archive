@@ -4,12 +4,12 @@
     xmlns:cwm="using:CommunityToolkit.WinUI.Media">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <x:Double x:Key="CompatShadowThemeOpacity">0.08</x:Double>
-            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#FFF7E9E7"/>
+            <x:Double x:Key="CompatShadowThemeOpacity">0</x:Double>
+            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#FFF7F6F2"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <x:Double x:Key="CompatShadowThemeOpacity">0.18</x:Double>
-            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#FF291F1E"/>
+            <x:Double x:Key="CompatShadowThemeOpacity">0</x:Double>
+            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#FF141414"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <x:Double x:Key="CompatShadowThemeOpacity">0</x:Double>
@@ -25,22 +25,23 @@
             Content="{TemplateBinding Content}"/>
     </ControlTemplate>
 
-    <!--  Material Design 3 Interactive Home Card (16px tonal surface + State Layer)  -->
+    <!--  Monochrom Interactive Home Card (0px sharp hairline border, zero drop shadow)  -->
     <ControlTemplate x:Key="NativeHomeCardButtonTemplate" TargetType="Button">
-        <Grid x:Name="Root" CornerRadius="{TemplateBinding CornerRadius}">
+        <Grid x:Name="Root">
             <Border
+                x:Name="CardSurface"
                 Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"/>
+                CornerRadius="0"/>
             <Border
                 x:Name="StateOverlay"
-                Background="{ThemeResource M3StateLayerHoverBrush}"
-                CornerRadius="{TemplateBinding CornerRadius}"
+                Background="{ThemeResource MonoHoverLayerBrush}"
+                CornerRadius="0"
                 IsHitTestVisible="False"
                 Opacity="0">
                 <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.10"/>
+                    <ScalarTransition Duration="0:0:0.08"/>
                 </Border.OpacityTransition>
             </Border>
             <ContentPresenter
@@ -60,17 +61,19 @@
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
                             <Setter Target="StateOverlay.Opacity" Value="1"/>
+                            <Setter Target="CardSurface.BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Target="StateOverlay.Background" Value="{ThemeResource M3StateLayerPressedBrush}"/>
+                            <Setter Target="StateOverlay.Background" Value="{ThemeResource MonoPressedLayerBrush}"/>
                             <Setter Target="StateOverlay.Opacity" Value="1"/>
+                            <Setter Target="CardSurface.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Target="Root.Opacity" Value="0.38"/>
+                            <Setter Target="Root.Opacity" Value="0.35"/>
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -82,10 +85,10 @@
         x:Key="NativeHomeCardButtonStyle"
         BasedOn="{StaticResource DefaultButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3CardBorderBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Template" Value="{StaticResource NativeHomeCardButtonTemplate}"/>
@@ -94,91 +97,97 @@
 
     <cwm:AttachedCardShadow
         x:Key="CompatCardShadow"
-        BlurRadius="8"
-        Opacity="{ThemeResource CompatShadowThemeOpacity}"
-        Offset="0,2,0"/>
+        BlurRadius="0"
+        Opacity="0"
+        Offset="0,0,0"/>
 
-    <!--  Primary MD3 Tablet Pane/Card Surfaces (24px, tonal elevation; subtle hairline border when wallpaper blend is active)  -->
+    <!--  Primary Monochrom Technical Panel Surfaces (0px right-angle + 1px hairline rule)  -->
     <Style x:Key="BorderCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3CardBorderBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="GridCardStyle" TargetType="Grid">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3CardBorderBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="StackPanelCardStyle" TargetType="StackPanel">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3CardBorderBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoCardBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="AcrylicBorderCardStyle" BasedOn="{StaticResource BorderCardStyle}" TargetType="Border"/>
     <Style x:Key="AcrylicGridCardStyle" BasedOn="{StaticResource GridCardStyle}" TargetType="Grid"/>
     <Style x:Key="AcrylicStackPanelCardStyle" BasedOn="{StaticResource StackPanelCardStyle}" TargetType="StackPanel"/>
 
-    <!--  Nested / Secondary MD3 Tablet Card Surfaces (16px, SurfaceContainerHigh)  -->
+    <!--  Nested / Secondary Monochrom Surfaces (0px right-angle + 1px rule)  -->
     <Style x:Key="BorderShimmerStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="SecondaryBorderCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="GridShimmerStyle" TargetType="Grid">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="SecondaryGridCardStyle" TargetType="Grid">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style x:Key="AcrylicSecondaryBorderCardStyle" BasedOn="{StaticResource SecondaryBorderCardStyle}" TargetType="Border"/>
     <Style x:Key="AcrylicSecondaryGridCardStyle" BasedOn="{StaticResource SecondaryGridCardStyle}" TargetType="Grid"/>
 
     <Style x:Key="HomeCardOverlayGridStyle" TargetType="Grid">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintBrush}"/>
     </Style>
 
     <Style
         x:Key="ShimmerButtonStyle"
         BasedOn="{StaticResource DefaultButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="14,7"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
+        <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
     </Style>
 
     <Style
         x:Key="ShimmerComboBoxStyle"
         BasedOn="{StaticResource DefaultComboBoxStyle}"
         TargetType="ComboBox">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
     </Style>

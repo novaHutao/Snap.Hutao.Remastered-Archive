@@ -50,7 +50,7 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                    CornerRadius="10"
+                                    CornerRadius="0"
                                     Visibility="{x:Bind IsSelected, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                                     <TextBlock
                                         HorizontalAlignment="Center"

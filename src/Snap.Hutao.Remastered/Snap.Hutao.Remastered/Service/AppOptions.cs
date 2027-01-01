@@ -10,7 +10,7 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Service.Abstraction;
 using Snap.Hutao.Remastered.Service.BackgroundImage;
 using Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
-using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Material3;
+using Snap.Hutao.Remastered.UI.Xaml.Control.Theme.Monochrom;
 using Snap.Hutao.Remastered.UI.Xaml.Media.Backdrop;
 using Snap.Hutao.Remastered.Web.Bridge;
 using Snap.Hutao.Remastered.Web;
@@ -52,23 +52,16 @@ public sealed partial class AppOptions : DbStoreOptions
 
     public ImmutableArray<NameValue<BackdropType>> BackdropTypes { get; } = ImmutableCollectionsNameValue.FromEnum<BackdropType>(type => type >= 0);
 
-    public ImmutableArray<NameValue<M3ColorSeedPreset>> M3ColorSeeds { get; } = CreateM3ColorSeeds();
+    public ImmutableArray<NameValue<MonoFinishPreset>> MonoFinishPresets { get; } = CreateMonoFinishPresets();
 
-    private static ImmutableArray<NameValue<M3ColorSeedPreset>> CreateM3ColorSeeds()
+    private static ImmutableArray<NameValue<MonoFinishPreset>> CreateMonoFinishPresets()
     {
         bool zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
         return
         [
-            new(zh ? "胡桃绯红（默认）" : "Hutao Crimson (Default)", M3ColorSeedPreset.HutaoCrimson),
-            new(zh ? "跟随系统主题色" : "System Accent", M3ColorSeedPreset.SystemAccent),
-            new(zh ? "火元素 · 炽烈" : "Pyro", M3ColorSeedPreset.Pyro),
-            new(zh ? "水元素 · 苍蓝" : "Hydro", M3ColorSeedPreset.Hydro),
-            new(zh ? "风元素 · 青翠" : "Anemo", M3ColorSeedPreset.Anemo),
-            new(zh ? "雷元素 · 紫电" : "Electro", M3ColorSeedPreset.Electro),
-            new(zh ? "草元素 · 碧玉" : "Dendro", M3ColorSeedPreset.Dendro),
-            new(zh ? "冰元素 · 霜蓝" : "Cryo", M3ColorSeedPreset.Cryo),
-            new(zh ? "岩元素 · 鎏金" : "Geo", M3ColorSeedPreset.Geo),
-            new(zh ? "跟随当前壁纸取色" : "Dynamic (Follow Wallpaper)", M3ColorSeedPreset.WallpaperDynamic),
+            new(zh ? "哑光黑漆蒙皮（默认）" : "Matte Leather (Default)", UI.Xaml.Control.Theme.Monochrom.MonoFinishPreset.MatteLeather),
+            new(zh ? "石墨机身" : "Graphite Body", UI.Xaml.Control.Theme.Monochrom.MonoFinishPreset.GraphiteBody),
+            new(zh ? "极夜碳黑" : "Carbon Noir", UI.Xaml.Control.Theme.Monochrom.MonoFinishPreset.CarbonNoir),
         ];
     }
 
@@ -111,19 +104,19 @@ public sealed partial class AppOptions : DbStoreOptions
     public IObservableProperty<bool> IsUnobtainedWishItemVisible { get => field ??= CreateProperty(SettingKeys.IsUnobtainedWishItemVisible, false); }
 
     [field: MaybeNull]
-    public IObservableProperty<BackdropType> BackdropType { get => field ??= CreateProperty(SettingKeys.SystemBackdropType, UI.Xaml.Media.Backdrop.BackdropType.Mica); }
+    public IObservableProperty<BackdropType> BackdropType { get => field ??= CreateProperty(SettingKeys.SystemBackdropType, UI.Xaml.Media.Backdrop.BackdropType.None); }
 
     [field: MaybeNull]
-    public IObservableProperty<ElementTheme> ElementTheme { get => field ??= CreateProperty(SettingKeys.ElementTheme, Microsoft.UI.Xaml.ElementTheme.Default); }
+    public IObservableProperty<ElementTheme> ElementTheme { get => field ??= CreateProperty(SettingKeys.ElementTheme, Microsoft.UI.Xaml.ElementTheme.Dark); }
 
     [field: MaybeNull]
-    public IObservableProperty<M3ColorSeedPreset> M3ColorSeed { get => field ??= CreateProperty(SettingKeys.M3ColorSeed, M3ColorSeedPreset.HutaoCrimson); }
+    public IObservableProperty<MonoFinishPreset> MonoFinishPreset { get => field ??= CreateProperty(SettingKeys.MonoFinishPreset, UI.Xaml.Control.Theme.Monochrom.MonoFinishPreset.MatteLeather); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> M3WallpaperSurfaceBlend { get => field ??= CreateProperty(SettingKeys.M3WallpaperSurfaceBlend, true); }
+    public IObservableProperty<bool> MonoWallpaperSurfaceBlend { get => field ??= CreateProperty(SettingKeys.MonoWallpaperSurfaceBlend, true); }
 
     [field: MaybeNull]
-    public IObservableProperty<float> M3WallpaperCardOpacity { get => field ??= CreateProperty(SettingKeys.M3WallpaperCardOpacity, (float)M3HctColorEngine.DefaultWallpaperCardOpacity); }
+    public IObservableProperty<float> MonoWallpaperCardOpacity { get => field ??= CreateProperty(SettingKeys.MonoWallpaperCardOpacity, (float)MonoColorEngine.DefaultWallpaperCardOpacity); }
 
     [field: MaybeNull]
     public IObservableProperty<BackgroundImageType> BackgroundImageType { get => field ??= CreateProperty(SettingKeys.BackgroundImageType, BackgroundImage.BackgroundImageType.None); }

@@ -168,7 +168,7 @@
                         Padding="12,2"
                         HorizontalAlignment="Left"
                         Content="{x:Bind Gadget.Name, Mode=OneWay}"
-                        CornerRadius="12"
+                        CornerRadius="0"
                         Visibility="{x:Bind Gadget, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
                         <ToolTipService.ToolTip>
                             <shuxct:HtmlDescriptionTextBlock Description="{x:Bind Gadget.Description, Mode=OneWay}"/>

@@ -35,14 +35,14 @@
                 <ResourceDictionary x:Key="Light">
                     <cwconv:BoolToObjectConverter x:Key="BoolToBrushSelector" FalseValue="{StaticResource ControlAltFillColorSecondaryBrush}">
                         <cwconv:BoolToObjectConverter.TrueValue>
-                            <SolidColorBrush Color="#206A890A"/>
+                            <SolidColorBrush Color="#24161614"/>
                         </cwconv:BoolToObjectConverter.TrueValue>
                     </cwconv:BoolToObjectConverter>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <cwconv:BoolToObjectConverter x:Key="BoolToBrushSelector" FalseValue="{StaticResource ControlAltFillColorSecondaryBrush}">
                         <cwconv:BoolToObjectConverter.TrueValue>
-                            <SolidColorBrush Color="#20A5D610"/>
+                            <SolidColorBrush Color="#24ECEBE6"/>
                         </cwconv:BoolToObjectConverter.TrueValue>
                     </cwconv:BoolToObjectConverter>
                 </ResourceDictionary>
@@ -175,7 +175,7 @@
                                     VerticalAlignment="Stretch"
                                     AutomationProperties.Name="{x:Bind Inner.Name, Mode=OneWay}"
                                     Background="{Binding Highlight, Converter={ThemeResource BoolToBrushSelector}}"
-                                    CornerRadius="8"
+                                    CornerRadius="0"
                                     DataContext="{x:Bind}"
                                     Style="{ThemeResource ShimmerButtonStyle}">
 

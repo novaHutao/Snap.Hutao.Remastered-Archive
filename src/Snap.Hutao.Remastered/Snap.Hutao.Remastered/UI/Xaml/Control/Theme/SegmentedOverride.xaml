@@ -11,23 +11,23 @@
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <StaticResource x:Key="SegmentedBackground" ResourceKey="M3SurfaceContainerLowBrush"/>
-            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="M3OutlineVariantBrush"/>
+            <StaticResource x:Key="SegmentedBackground" ResourceKey="MonoPaintDeepBrush"/>
+            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="MonoRuleBrush"/>
             <Thickness x:Key="SegmentedBorderThickness">1</Thickness>
 
             <StaticResource x:Key="SegmentedItemBackground" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="M3StateLayerHoverBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="M3SecondaryContainerBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="M3StateLayerPressedBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="MonoHoverLayerBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="MonoSelectedSurfaceBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="MonoPressedLayerBrush"/>
             <StaticResource x:Key="SegmentedItemBackgroundDisabled" ResourceKey="ControlFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="M3OnSurfaceVariantBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="M3OnSurfaceBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="M3OnSecondaryContainerBrush"/>
+            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="MonoEngrave3Brush"/>
+            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="MonoEngraveBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="MonoEngraveBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedPillBackground" ResourceKey="AccentFillColorDefaultBrush"/>
@@ -66,23 +66,23 @@
             <StaticResource x:Key="ButtonItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <StaticResource x:Key="SegmentedBackground" ResourceKey="M3SurfaceContainerLowBrush"/>
-            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="M3OutlineVariantBrush"/>
+            <StaticResource x:Key="SegmentedBackground" ResourceKey="MonoPaintDeepBrush"/>
+            <StaticResource x:Key="SegmentedBorderBrush" ResourceKey="MonoRuleBrush"/>
             <Thickness x:Key="SegmentedBorderThickness">1</Thickness>
 
             <StaticResource x:Key="SegmentedItemBackground" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="M3StateLayerHoverBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="M3SecondaryContainerBrush"/>
-            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="M3StateLayerPressedBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPointerOver" ResourceKey="MonoHoverLayerBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundSelected" ResourceKey="MonoSelectedSurfaceBrush"/>
+            <StaticResource x:Key="SegmentedItemBackgroundPressed" ResourceKey="MonoPressedLayerBrush"/>
             <StaticResource x:Key="SegmentedItemBackgroundDisabled" ResourceKey="ControlFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushPointerOver" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushSelected" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushPressed" ResourceKey="ControlFillColorTransparentBrush"/>
             <StaticResource x:Key="SegmentedItemBorderBrushDisabled" ResourceKey="ControlFillColorTransparentBrush"/>
-            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="M3OnSurfaceVariantBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="M3OnSurfaceBrush"/>
-            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="M3OnSecondaryContainerBrush"/>
+            <StaticResource x:Key="SegmentedItemForeground" ResourceKey="MonoEngrave3Brush"/>
+            <StaticResource x:Key="SegmentedItemForegroundPointerOver" ResourceKey="MonoEngraveBrush"/>
+            <StaticResource x:Key="SegmentedItemForegroundSelected" ResourceKey="MonoEngraveBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush"/>
             <StaticResource x:Key="SegmentedItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush"/>
             <StaticResource x:Key="SegmentedPillBackground" ResourceKey="AccentFillColorDefaultBrush"/>
@@ -184,7 +184,7 @@
 
     <Style x:Key="DefaultSegmentedStyle" TargetType="cwc:Segmented">
         <Style.Setters>
-            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="CornerRadius" Value="0"/>
             <Setter Property="Background" Value="{ThemeResource SegmentedBackground}"/>
             <Setter Property="BorderBrush" Value="{ThemeResource SegmentedBorderBrush}"/>
             <Setter Property="BorderThickness" Value="{ThemeResource SegmentedBorderThickness}"/>
@@ -279,7 +279,7 @@
 
     <Style x:Key="DefaultSegmentedItemStyle" TargetType="cwc:SegmentedItem">
         <Style.Setters>
-            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="CornerRadius" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}"/>
             <Setter Property="Background" Value="{ThemeResource SegmentedItemBackground}"/>
@@ -312,7 +312,7 @@
                                 x:Name="PART_Hover"
                                 Margin="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource MarginConverter}}"
                                 Background="Transparent"
-                                CornerRadius="2"
+                                CornerRadius="0"
                                 RenderTransformOrigin="0.5, 0.5">
                                 <win:Border.BackgroundTransition>
                                     <win:BrushTransition Duration="0:0:0.083"/>
@@ -361,13 +361,13 @@
                                     x:Name="PART_Pill"
                                     Grid.Column="1"
                                     Width="4"
-                                    Height="3"
+                                    Height="1"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Bottom"
-                                    Fill="{ThemeResource SegmentedPillBackground}"
+                                    Fill="{ThemeResource MonoEngraveBrush}"
                                     Opacity="0"
-                                    RadiusX="0.5"
-                                    RadiusY="1"
+                                    RadiusX="0"
+                                    RadiusY="0"
                                     RenderTransformOrigin="0.5, 0.5">
                                     <Rectangle.RenderTransform>
                                         <CompositeTransform x:Name="PillTransform" ScaleX="1"/>

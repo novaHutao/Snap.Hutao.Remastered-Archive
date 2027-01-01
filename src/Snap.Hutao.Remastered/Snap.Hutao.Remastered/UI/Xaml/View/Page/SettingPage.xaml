@@ -77,58 +77,60 @@
                                     <RepositionThemeTransition IsStaggeringEnabled="False"/>
                                 </StackPanel.ChildrenTransitions>
 
-                                <Grid Style="{ThemeResource GridCardStyle}">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition/>
-                                        <RowDefinition Height="auto"/>
-                                        <RowDefinition Height="auto"/>
-                                        <RowDefinition Height="auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Image
-                                        Grid.Row="0"
-                                        MaxWidth="120"
-                                        MaxHeight="120"
-                                        Margin="48,48"
-                                        Source="ms-appx:///Assets/InAppLogo.png"/>
-                                    <cwc:UniformGrid
-                                        Grid.Row="1"
-                                        Margin="16"
-                                        VerticalAlignment="Bottom"
-                                        ColumnSpacing="8"
-                                        Columns="2"
-                                        RowSpacing="8">
-                                        <HyperlinkButton
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Left"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingOfficialSiteNavigate}"
-                                            NavigateUri="{StaticResource DocumentLink_Home}"/>
-                                        <HyperlinkButton
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Left"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingFeedbackNavigate}"
-                                            NavigateUri="{StaticResource DocumentLink_BugReport}"/>
-                                        <HyperlinkButton
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Left"
-                                            Content="{shuxm:ResourceString Name=ViewPageSettingSponsorNavigate}"
-                                            NavigateUri="{StaticResource DocumentLink_Sponsor}"/>
-                                    </cwc:UniformGrid>
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Margin="8"
-                                        HorizontalAlignment="Center"
-                                        Opacity="0.7"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="Copyright © 2022 - 2025 DGP Studio. All Rights Reserved."/>
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Margin="8"
-                                        HorizontalAlignment="Center"
-                                        Opacity="0.7"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="Copyright © 2026 SnapHutaoRemasteringProject. All Rights Reserved."
-                                        TextWrapping="NoWrap"/>
-                                </Grid>
+                                <ContentControl Style="{StaticResource RangefinderFrameStyle}" Tag="№ 01 · INSTRUMENT">
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition Height="auto"/>
+                                            <RowDefinition Height="auto"/>
+                                            <RowDefinition Height="auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Image
+                                            Grid.Row="0"
+                                            MaxWidth="112"
+                                            MaxHeight="112"
+                                            Margin="36,32"
+                                            Source="ms-appx:///Assets/InAppLogo.png"/>
+                                        <cwc:UniformGrid
+                                            Grid.Row="1"
+                                            Margin="8,8,8,12"
+                                            VerticalAlignment="Bottom"
+                                            ColumnSpacing="8"
+                                            Columns="2"
+                                            RowSpacing="8">
+                                            <HyperlinkButton
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
+                                                Content="{shuxm:ResourceString Name=ViewPageSettingOfficialSiteNavigate}"
+                                                NavigateUri="{StaticResource DocumentLink_Home}"/>
+                                            <HyperlinkButton
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
+                                                Content="{shuxm:ResourceString Name=ViewPageSettingFeedbackNavigate}"
+                                                NavigateUri="{StaticResource DocumentLink_BugReport}"/>
+                                            <HyperlinkButton
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left"
+                                                Content="{shuxm:ResourceString Name=ViewPageSettingSponsorNavigate}"
+                                                NavigateUri="{StaticResource DocumentLink_Sponsor}"/>
+                                        </cwc:UniformGrid>
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Margin="4"
+                                            HorizontalAlignment="Center"
+                                            Opacity="0.65"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Copyright © 2022 - 2025 DGP Studio. All Rights Reserved."/>
+                                        <TextBlock
+                                            Grid.Row="3"
+                                            Margin="4"
+                                            HorizontalAlignment="Center"
+                                            Opacity="0.65"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Copyright © 2026 SnapHutaoRemasteringProject. All Rights Reserved."
+                                            TextWrapping="NoWrap"/>
+                                    </Grid>
+                                </ContentControl>
 
                                 <!--  应用行为 - 宽屏  -->
                                 <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingAppBehaviorHeader}"/>
@@ -426,39 +428,40 @@
                                     </shuxc:SizeRestrictedContentControl>
                                 </cwc:SettingsCard>
                                 <cwc:SettingsCard
-                                    Description="基于 HCT 感知色彩空间动态生成 Material Design 3 整套配色方案"
-                                    Header="Material Design 3 动态主题色"
+                                    Description="选择精密单色机身哑光质感预设（纯黑蒙皮 / 石墨机身 / 极夜碳黑）"
+                                    Header="Monochrom 机身质感预设"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE790;}">
                                     <shuxc:SizeRestrictedContentControl>
                                         <ComboBox
                                             shuxcth:ComboBoxPopupLifetime.IsManaged="True"
                                             ItemTemplate="{StaticResource NameValueItemTemplate}"
-                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Appearance.AppOptions.M3ColorSeeds, DataContext.Appearance.AppOptions.M3ColorSeeds.IsDefaultOrEmpty), Mode=OneWay}"
-                                            SelectedItem="{x:Bind DataContext.Appearance.SelectedM3ColorSeed, Mode=TwoWay}"/>
+                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Appearance.AppOptions.MonoFinishPresets, DataContext.Appearance.AppOptions.MonoFinishPresets.IsDefaultOrEmpty), Mode=OneWay}"
+                                            SelectedItem="{x:Bind DataContext.Appearance.SelectedMonoFinishPreset, Mode=TwoWay}"/>
                                     </shuxc:SizeRestrictedContentControl>
                                 </cwc:SettingsCard>
                                 <cwc:SettingsCard
-                                    Description="开启背景图片或视频时，为 M3 容器表面应用轻微色调融合半透明效果与柔和遮罩"
-                                    Header="壁纸色调融合"
+                                    Description="开启背景图片或视频时，为发丝线面板叠加暗房单色半透明遮罩以保证刻字可读性"
+                                    Header="壁纸暗房遮罩融合"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE771;}">
-                                    <ToggleSwitch IsOn="{x:Bind DataContext.Appearance.IsM3WallpaperSurfaceBlendEnabled, Mode=TwoWay}"/>
+                                    <ToggleSwitch IsOn="{x:Bind DataContext.Appearance.IsMonoWallpaperSurfaceBlendEnabled, Mode=TwoWay}"/>
                                 </cwc:SettingsCard>
                                 <cwc:SettingsCard
-                                    Description="向左让壁纸更透亮，向右让卡片与文字更清晰（默认 74%，兼顾双方常规可见度）"
-                                    Header="壁纸与卡片可见度平衡"
+                                    Description="向左让壁纸更透亮，向右让发丝线面板与刻字更清晰（默认 82%）"
+                                    Header="壁纸与面板可见度平衡"
                                     HeaderIcon="{shuxm:FontIcon Glyph=&#xE793;}"
-                                    IsEnabled="{x:Bind DataContext.Appearance.IsM3WallpaperSurfaceBlendEnabled, Mode=OneWay}">
+                                    IsEnabled="{x:Bind DataContext.Appearance.IsMonoWallpaperSurfaceBlendEnabled, Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                         <Slider
                                             Width="160"
-                                            Maximum="0.95"
-                                            Minimum="0.55"
+                                            Maximum="0.96"
+                                            Minimum="0.60"
                                             StepFrequency="0.01"
-                                            Value="{x:Bind DataContext.Appearance.M3WallpaperCardOpacity, Mode=TwoWay}"/>
+                                            Value="{x:Bind DataContext.Appearance.MonoWallpaperCardOpacity, Mode=TwoWay}"/>
                                         <TextBlock
-                                            Width="40"
+                                            Width="44"
                                             VerticalAlignment="Center"
-                                            Text="{x:Bind DataContext.Appearance.M3WallpaperCardOpacityFormatted, Mode=OneWay}"
+                                            FontFamily="{StaticResource MonoNumericFontFamily}"
+                                            Text="{x:Bind DataContext.Appearance.MonoWallpaperCardOpacityFormatted, Mode=OneWay}"
                                             TextAlignment="Right"/>
                                     </StackPanel>
                                 </cwc:SettingsCard>

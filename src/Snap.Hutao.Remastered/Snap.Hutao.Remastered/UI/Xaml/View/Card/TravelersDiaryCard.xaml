@@ -25,9 +25,10 @@
 
     <shuxcth:MaterialCardButton.Resources>
         <Style x:Key="TravelersDiarySectionBorderStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{ThemeResource MonoPaintRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="0"/>
         </Style>
     </shuxcth:MaterialCardButton.Resources>
 
@@ -267,12 +268,12 @@
                                                     </Grid.ColumnDefinitions>
                                                     <Rectangle
                                                         Grid.Column="0"
-                                                        Width="4"
+                                                        Width="3"
                                                         Height="12"
                                                         VerticalAlignment="Center"
                                                         Fill="{x:Bind Fill, Mode=OneWay}"
-                                                        RadiusX="2"
-                                                        RadiusY="2"/>
+                                                        RadiusX="0"
+                                                        RadiusY="0"/>
                                                     <TextBlock
                                                         Grid.Column="1"
                                                         VerticalAlignment="Center"

@@ -5,18 +5,25 @@
     xmlns:local="using:Snap.Hutao.Remastered.UI.Xaml.Control.Button">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="FillButtonForeground" Color="{ThemeResource TextFillColorPrimary}"/>
-            <ThemeResource x:Key="FillButtonBackground" ResourceKey="AcrylicInAppFillColorDefaultBrush"/>
-            <SolidColorBrush x:Key="FillButtonPrimary" Color="{ThemeResource SystemAccentColor}"/>
-            <SolidColorBrush x:Key="FillButtonPrimaryForeground" Color="{ThemeResource TextOnAccentFillColorDefault}"/>
-            <ThemeResource x:Key="FillButtonSoftBackground" ResourceKey="AcrylicInAppFillColorDefaultBrush"/>
+            <SolidColorBrush x:Key="FillButtonForeground" Color="#FFECEBE6"/>
+            <ThemeResource x:Key="FillButtonBackground" ResourceKey="MonoPaintDeepBrush"/>
+            <SolidColorBrush x:Key="FillButtonPrimary" Color="#FFECEBE6"/>
+            <SolidColorBrush x:Key="FillButtonPrimaryForeground" Color="#FF0B0B0B"/>
+            <ThemeResource x:Key="FillButtonSoftBackground" ResourceKey="MonoPaintRaisedBrush"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="FillButtonForeground" Color="#FFECEBE6"/>
+            <ThemeResource x:Key="FillButtonBackground" ResourceKey="MonoPaintDeepBrush"/>
+            <SolidColorBrush x:Key="FillButtonPrimary" Color="#FFECEBE6"/>
+            <SolidColorBrush x:Key="FillButtonPrimaryForeground" Color="#FF0B0B0B"/>
+            <ThemeResource x:Key="FillButtonSoftBackground" ResourceKey="MonoPaintRaisedBrush"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="FillButtonForeground" Color="{ThemeResource TextFillColorPrimary}"/>
-            <ThemeResource x:Key="FillButtonBackground" ResourceKey="AcrylicInAppFillColorDefaultBrush"/>
-            <SolidColorBrush x:Key="FillButtonPrimary" Color="{ThemeResource SystemAccentColor}"/>
-            <SolidColorBrush x:Key="FillButtonPrimaryForeground" Color="{ThemeResource TextOnAccentFillColorDefault}"/>
-            <ThemeResource x:Key="FillButtonSoftBackground" ResourceKey="AcrylicInAppFillColorDefaultInverseBrush"/>
+            <SolidColorBrush x:Key="FillButtonForeground" Color="#FF161614"/>
+            <ThemeResource x:Key="FillButtonBackground" ResourceKey="MonoPaintDeepBrush"/>
+            <SolidColorBrush x:Key="FillButtonPrimary" Color="#FF161614"/>
+            <SolidColorBrush x:Key="FillButtonPrimaryForeground" Color="#FFF7F6F2"/>
+            <ThemeResource x:Key="FillButtonSoftBackground" ResourceKey="MonoPaintRaisedBrush"/>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

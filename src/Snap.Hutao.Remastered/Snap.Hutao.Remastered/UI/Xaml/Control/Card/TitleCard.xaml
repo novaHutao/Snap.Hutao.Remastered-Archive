@@ -6,10 +6,10 @@
     <Style BasedOn="{StaticResource DefaultTitleCardStyle}" TargetType="local:TitleCard"/>
 
     <Style x:Key="DefaultTitleCardStyle" TargetType="local:TitleCard">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoCardBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Padding" Value="24"/>
         <Setter Property="Template">
@@ -34,10 +34,10 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock
-                                Margin="24,0,0,0"
+                                Margin="20,0,0,0"
                                 VerticalAlignment="Center"
-                                FontSize="16"
-                                FontWeight="SemiBold"
+                                FontSize="15"
+                                FontWeight="Light"
                                 Text="{TemplateBinding Title}"/>
 
                             <ContentPresenter

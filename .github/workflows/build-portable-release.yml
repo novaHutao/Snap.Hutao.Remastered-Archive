@@ -1,8 +1,8 @@
-name: Build Portable Release 1.0.1
+name: Build Portable Release 1.0.2
 
 on:
   push:
-    branches: [release/1.0.1]
+    branches: [release/1.0.2]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      PORTABLE_VERSION: '1.0.1.101'
-      RELEASE_TAG: '1.0.1'
-      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-1.0.1-Portable-Full-win-x64.zip'
-      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-1.0.1-Portable-Update-win-x64.zip'
+      PORTABLE_VERSION: '1.0.2.102'
+      RELEASE_TAG: '1.0.2'
+      FULL_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-1.0.2-Portable-Full-win-x64.zip'
+      UPDATE_ZIP_NAME: 'Snap.Hutao.Remastered-Archive-1.0.2-Portable-Update-win-x64.zip'
       FUFU_ISLAND_REPO: 'https://github.com/LOKOP10/FufuLauncher.UnlockerIsland-Lite.git'
       FUFU_ISLAND_COMMIT: '73123dbe8a1c728fe479864b95d6fcda18f7a649'
     steps:
@@ -254,7 +254,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem -LiteralPath $stageRoot -Depth 0 -Filter '*.pdb' -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $stageRoot 'LICENSE.txt') -Force
-          Copy-Item -LiteralPath 'docs/portable-1.0.1.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
+          Copy-Item -LiteralPath 'docs/portable-1.0.2.md' -Destination (Join-Path $stageRoot 'README-PORTABLE.txt') -Force
           Copy-Item -LiteralPath 'scripts/Prepare-OfflineContentDelivery.py' -Destination (Join-Path $stageRoot 'Prepare-OfflineContentDelivery.py') -Force
           Copy-Item -LiteralPath 'scripts/Update-Portable.cmd' -Destination (Join-Path $stageRoot 'Update-Portable.cmd') -Force
           [IO.File]::WriteAllText((Join-Path $stageRoot 'portable-version.txt'), $env:PORTABLE_VERSION, (New-Object System.Text.UTF8Encoding($false)))
@@ -520,64 +520,50 @@ jobs:
 
           $skippedNote = if ($env:IMG_SKIPPED) { $env:IMG_SKIPPED } else { 'None / なし' }
           $notes = @'
-          Portable Windows x64 (Native AOT) **Material Design 3 Remastered** release built from `release/1.0.1` (intentionally **NOT** marked as `Latest`; primary WinUI 3 `0.1.x` releases remain `Latest`).  
-          `release/1.0.1` ブランチからビルドした Windows x64（Native AOT）向けの **Material Design 3 リマスター版**（`1.0.1`・意図的に非 `Latest` 設定。原版 WinUI 3 の `0.1.x` 系統が引き続き `Latest` です）です。
+          Portable Windows x64 (Native AOT) **Monochrom Precision Edition** built from `release/1.0.2` (intentionally **NOT** marked as `Latest`; classic WinUI 3 `0.1.x` releases remain `Latest`).  
+          `release/1.0.2` ブランチからビルドした Windows x64（Native AOT）向けの **Monochrom 精密単色版**（`1.0.2`・意図的に非 `Latest` 設定。原版 WinUI 3 の `0.1.x` 系統が引き続き `Latest` です）です。
 
           ---
 
-          ## Quick Start & Isolated MD3 Silent Auto-Update / クイックスタートと MD3 独立サイレント更新
+          ## Quick Start & Isolated `1.0.x` Silent Auto-Update / クイックスタートと `1.0.x` 独立サイレント更新
 
-          - **Parallel Track Policy / 並行トラック方針**: This `1.0.x` release is the standalone Material Design 3 visual remaster offered alongside the classic `0.1.x` WinUI 3 primary edition. Classic releases (`0.1.0`–`0.1.3`) remain untouched on the Releases page. / 本 `1.0.x` 系統は従来の `0.1.x` WinUI 3 原版と並行提供する Material Design 3 リマスター版です。従来の `0.1.x` リリースはそのまま維持されます。
-          - **Silent Upgrade from `1.0.0` / `1.0.0` からのサイレント更新**: At launch (or via **Settings → Check Update**), `Snap.Hutao.Portable.exe` and `UpdateService` detect `1.0.1` on the `1.0.x` MD3 track and run `Update-Portable.cmd -Silent` hidden in the background while preserving `Snap.Hutao.Data`, `BundledMetadata`, and `BundledImages`. / `1.0.0` 環境からは起動時または設定画面の更新確認から `1.0.x` 系統のサイレント自動更新で `1.0.1` へ移行できます。
+          - **Parallel Track Policy / 並行トラック方針**: This `1.0.x` track provides the redesigned Monochrom Precision Edition alongside the classic `0.1.x` WinUI 3 primary edition. Classic releases (`0.1.0`–`0.1.3`) remain untouched on the Releases page. / 本 `1.0.x` 系統は従来の `0.1.x` WinUI 3 原版と並行提供する Monochrom 精密単色リマスター版です。従来の `0.1.x` リリースはそのまま維持されます。
+          - **Silent Upgrade from `1.0.0` / `1.0.1`**: At launch (or via **Settings → Check Update**), `Snap.Hutao.Portable.exe` and `UpdateService` detect `1.0.2` on the `1.0.x` track and run `Update-Portable.cmd -Silent` hidden in the background while preserving `Snap.Hutao.Data`, `BundledMetadata`, and `BundledImages`. / `1.0.0`・`1.0.1` 環境からは起動時または設定画面の更新確認から `1.0.x` 系統のサイレント自動更新で `1.0.2` へ移行できます。
           - **Fresh Setup / 初回導入**: Extract the full archive into a writable standalone folder and run `Snap.Hutao.Portable.exe`. User profiles and local databases are stored under `Snap.Hutao.Data`. / 完全版アーカイブを書き込み権限のある独立フォルダへ展開し、`Snap.Hutao.Portable.exe` を起動してください。
 
-          ## What Changed in `1.0.1` / `1.0.1` の主な変更点
+          ## What Changed in `1.0.2` / `1.0.2` の主な変更点
 
-          ### Open-Source Telemetry-Free Injection Backend (`LOKOP10/FufuLauncher.UnlockerIsland-Lite`) / 完全オープンソース・テレメトリ除去済みインジェクション基盤へ移行
-          Replaced the legacy closed-source `FullTrust.exe` / `Snap.ContentDelivery` backend for non-FPS injection options with [`LOKOP10/FufuLauncher.UnlockerIsland-Lite`](https://github.com/LOKOP10/FufuLauncher.UnlockerIsland-Lite) (AGPL-3.0, pinned commit `73123dbe`, zero network/telemetry/blacklist code) and an open-source `Snap.Hutao.IslandLauncher.exe` (`CREATE_SUSPENDED` + `QueueUserAPC`) helper under `App\UnlockerIsland\`.  
-          非フレームレート系インジェクションの基盤を、旧来の非公開 `FullTrust.exe` / `Snap.ContentDelivery` 依存から完全オープンソース・ローカル専用・テレメトリ除去済みの `LOKOP10/FufuLauncher.UnlockerIsland-Lite`（AGPL-3.0・固定コミット `73123dbe`）および `Snap.Hutao.IslandLauncher.exe`（`App\UnlockerIsland\`）へ刷新しました。
+          ### Complete Monochrom Precision Visual Overhaul (`DESIGN.md`) / Monochrom 精密単色デザイン言語への全面刷新
+          Completely replaced the previous Material Design 3 interface (removing capsule/pill buttons, rounded card shadows, dynamic rainbow color seeds, and tinted containers) with a cohesive monochrome precision-instrument visual language while preserving 100% of existing features and data bindings.  
+          従来の Material Design 3 UI（カプセルボタン、角丸カードの影、虹色の動的カラーシード等）を全面廃止し、既存の全機能とデータバインディングをそのまま移植した Monochrom 精密単色デザインシステムへ刷新しました。
 
-          - **Live Hot-Reload via `Snap.Hutao.Data\UnlockerIsland\config.ini` / 実行中ホットリロード対応**: Maps FOV, Disable Fog, Disable Character Fade, Disable Underwater Mask, Remove Team Progress, In-Level Clock Speedup, Hide Quest Banner, Disable Event Camera Move, Disable Damage Text, Touch Screen Mode, Quick Craft & Hotkey, Domain Map (`WeakMapCheck`), Resin Choice Filters (all 5 items), Paimon Follow, Hide Grass, Hide UID / Profile Info, and Debug Console directly with Unicode-safe path handling. / FOV・霧無効・キャラ透過無効・水中モザイク解除・編成待機除去・時計加速・任務バナー非表示・カメラ移動無効・ダメージ表記非表示・タッチ操作・快捷合成台・秘境マップ・樹脂選択フィルタ（5 項目）・パイモン常駐・草非表示・UID／プロフィール非表示・デバッグコンソールを `config.ini` でリアルタイム反映します（Unicode パス完全対応）。
-          - **Graceful Handling of Legacy-Only Switches / 旧版専用項目の安全な扱い**: Switches not present in `FufuLauncher.UnlockerIsland-Lite` (Gamepad Hot-Switch, Fast Skip Talk, Redirect Catherine, Legacy Paimon Menu) emit a non-blocking warning instead of failing launch or requesting `FullTrust.exe`. / `FufuLauncher.UnlockerIsland-Lite` に存在しない 4 項目は起動を止めず警告表示のうえ安全にスキップします。
+          - **Chassis Hierarchy (Top Plate + Matte Leather Body) / 頂蓋とマットレザー本体の二層構造**: Glossy black-paint Top Plate (`#1A1A1A → #101010`) terminated by a `1px` specular chamfer (`#3A3A38`) and `1px` pure black seam (`#000000`) above a micro-grained matte leather body (`#0B0B0B`), with a faithful **Silver-Chrome Light** variant (`#F2F1EC` / `#EAE8E1 → #DDDAD1`) when Light theme is chosen.
+          - **Rangefinder Framing, Optical Lens Ring & Strict `0px` Geometry / 亮枠・前圈リング・完全直角 0px 設計**:
+            - Four `18px` `1px` warm-white (`#ECEBE6`) `L`-corner bright-line brackets frame primary headers (Home Overview, Passport, Account Insights, Guide, About).
+            - Concentric chrome front-lens emblem with `#3B2C6B → #1D4A3E` anti-reflective coating anchors the Passport page.
+            - Sharp `0px` right-angle `1px`-outlined buttons, flush hairline `Pivot` category bars, mechanical `44×22` rectangular `ToggleSwitch` tracks, `2px` scale `ProgressBar`s, `Light`-weight `MiSans` titles, condensed `Bahnschrift` / `Cascadia Mono` tabular numerals, and strictly **one** `#E3061A` crimson identity dot per screen on the masthead anchor (zero red buttons, zero unread red dots).
+          - **Body Finish Presets & Darkroom Wallpaper Blend / 質感プリセットと暗室壁紙ブレンド**: Select `Matte Leather`, `Graphite Body`, or `Carbon Noir` in Settings & Guide, with darkroom scrim wallpaper compositing verified to WCAG AA ≥ 4.5:1 across pure white and pure black wallpapers.
 
-          ### Unchanged Standalone GFU FPS Unlocker & Pure Local Launch / 独立 GFU フレームレート解除と純ローカル起動を完全維持
-          - **Pure Local Launch / 通常起動**: Launching with injection disabled continues using the original `ShellExecute("runas")` path with zero injection modules loaded. / インジェクション無効時の通常起動は従来のローカル起動方式のまま変更ありません。
-          - **GFU FPS Driver Unchanged / 独立 `genshin-fps-unlock` 維持**: Frame-rate unlocking continues using standalone MIT-licensed [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, `120` FPS default / `10–240` FPS range). When FPS unlock is the only enabled option, `FufuLauncher.UnlockerIsland.dll` is never loaded; when combined with other injection features, `FufuLauncher.UnlockerIsland.dll` leaves `SetFrameCount` and `VSync` unhooked (`FpsUnlock=0`, `VSync=0`) for conflict-free GFU coexistence. / フレームレート解除は引き続き `genshin-fps-unlock`（`3.6.1` / MIT）が単独担当し、他機能と併用しても `SetFrameCount` / `VSync` をフックしないため競合しません。
+          ### Preserved `1.0.1` Open-Source Telemetry-Free Injection & Standalone GFU FPS Driver / 1.0.1 注入基盤と純ローカル起動の完全継承
+          - **Pure Local Launch / 通常起動**: Launching with injection disabled continues using the original `ShellExecute("runas")` flow with zero injection modules loaded.
+          - **Standalone GFU FPS Driver Unchanged / 独立 `genshin-fps-unlock` 維持**: Frame-rate unlocking continues using MIT-licensed [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, `120` FPS default / `10–240` FPS range).
+          - **Telemetry-Free Injection (`LOKOP10/FufuLauncher.UnlockerIsland-Lite`) / 完全オープンソース注入モジュール**: Retains the `App\UnlockerIsland\` adapter (`FufuLauncher.UnlockerIsland.dll` + `Snap.Hutao.IslandLauncher.exe`, AGPL-3.0, pinned commit `73123dbe`, zero network/telemetry APIs, live `config.ini` hot-reload, conflict-free GFU coexistence).
 
           ## Verification, Integrity & Licenses / 検証環境・整合性・ライセンス
 
-          - **Automated CI Checks / CI 検証**: Verified on GitHub Actions `windows-latest` across Native AOT layout checks, Release unit tests (including `FufuIslandAdapterTest`, `FpsUnlockerRoutingTest`, `Material3ColorEngineTest`, `PublicDataSourcesTest`), `Test-ViewModelBindingDeclarations.ps1`, `Test-XamlCollectionBoundaries.ps1`, x64 PE validation for `UnlockerStub.dll`, `FufuLauncher.UnlockerIsland.dll`, and `Snap.Hutao.IslandLauncher.exe`, zero-network source audit, `Update-Portable.cmd` smoke checks, and end-to-end launcher startup checks. / GitHub Actions `windows-latest` 上で Native AOT 検証、Release 単体テスト（`FufuIslandAdapterTest` 等）、各バイナリの x64 PE 検証、ネットワーク API ゼロ監査、更新スクリプト検査、および E2E 起動チェックをすべて通過しています。
-          - **Unsigned Build Notice / 未署名ビルドについて**: Binaries are unsigned; verify archive hashes against `SHA256SUMS.txt` if SmartScreen warns. / 本ビルドは未署名のため、SmartScreen 警告時は `SHA256SUMS.txt` でハッシュ値を確認してください。
+          - **Automated CI Checks / CI 検証**: Verified on GitHub Actions `windows-latest` across Native AOT layout checks, Release unit tests (including `MonochromThemeEngineTest`, `FufuIslandAdapterTest`, `FpsUnlockerRoutingTest`, `PublicDataSourcesTest`), `Test-ViewModelBindingDeclarations.ps1`, `Test-XamlCollectionBoundaries.ps1`, x64 PE validation for `UnlockerStub.dll`, `FufuLauncher.UnlockerIsland.dll`, and `Snap.Hutao.IslandLauncher.exe`, zero-network source audit, `Update-Portable.cmd` smoke checks, and end-to-end launcher startup checks.
+          - **Unsigned Build Notice / 未署名ビルドについて**: Binaries are unsigned; verify archive hashes against `SHA256SUMS.txt` if SmartScreen warns.
           - **Third-Party Licenses / サードパーティライセンス**:
             - [`34736384/genshin-fps-unlock`](https://github.com/34736384/genshin-fps-unlock) (`3.6.1`, MIT License, Copyright `34736384`) — `App\FpsUnlocker\LICENSE-genshin-fps-unlock.txt`
             - [`LOKOP10/FufuLauncher.UnlockerIsland-Lite`](https://github.com/LOKOP10/FufuLauncher.UnlockerIsland-Lite) (AGPL-3.0 License, commit `73123dbe`, build patch at `scripts/Patch-FufuUnlockerIsland.ps1`) — `App\UnlockerIsland\LICENSE-FufuLauncher.UnlockerIsland-Lite.txt`
 
-          ## Troubleshooting (FAQ) / トラブルシューティング（FAQ）
-
-          <details>
-          <summary>Antivirus / Windows Security flags `UnlockerStub.dll`, `FufuLauncher.UnlockerIsland.dll`, or `Snap.Hutao.IslandLauncher.exe`</summary>
-
-          Restore and allowlist `App\FpsUnlocker\` and `App\UnlockerIsland\` in Windows Security or your antivirus, or run `Update-Portable.cmd -Force` to repair missing components.  
-          Windows セキュリティやウイルス対策ソフトにより `App\FpsUnlocker\` または `App\UnlockerIsland\` 配下が隔離された場合は復元・除外登録するか、`Update-Portable.cmd -Force` で修復してください。
-
-          </details>
-
-          <details>
-          <summary>Game `7.4` or newer compatibility / ゲーム `7.4` 以降の互換性</summary>
-
-          Standalone FPS unlocking continues via `genshin-fps-unlock`, and `FufuLauncher.UnlockerIsland-Lite` includes dynamic wildcard signature fallback for core FOV hooking when version-pinned `7.3` offsets do not match.  
-          フレームレート解除は `genshin-fps-unlock` で継続動作し、`FufuLauncher.UnlockerIsland-Lite` も `7.3` 固定オフセット非一致時には FOV 向け動的パターンフォールバックを備えています。
-
-          </details>
-
           ## Download Packages / ダウンロードパッケージ
 
-          The full package embeds the archived offline resource snapshot (__META_COUNT__ Proto metadata locales: __META_MB__ MB; __IMG_CAT_COUNT__ static icon categories / __IMG_FILE_COUNT__ files: __IMG_MB__ MB; skipped category: __SKIPPED_NOTE__), with active fallback mirrors configured for subsequent online updates.  
-          完全版にはオフラインリソース一式を同梱しており（__META_COUNT__ 言語メタデータ __META_MB__ MB、__IMG_CAT_COUNT__ カテゴリ／__IMG_FILE_COUNT__ ファイルの静的アイコン __IMG_MB__ MB、除外カテゴリ：__SKIPPED_NOTE__）、以降のオンライン更新向けにも稼働中の代替ミラーを設定しています。
+          The full package embeds the archived offline resource snapshot (__META_COUNT__ Proto metadata locales: __META_MB__ MB; __IMG_CAT_COUNT__ static icon categories / __IMG_FILE_COUNT__ files: __IMG_MB__ MB; skipped category: __SKIPPED_NOTE__), with active fallback mirrors configured for subsequent online updates.
 
-          - **Full Portable (`__FULL_ZIP_NAME__`, __FULL_MB__ MB)** — Recommended for first-time setup: Material Design 3 main app, silent portable launcher, `Update-Portable.cmd`, `genshin-fps-unlock` (`3.6.1`), `FufuLauncher.UnlockerIsland-Lite` + `Snap.Hutao.IslandLauncher.exe`, and all bundled offline metadata & icon assets. / **完全ポータブル版（初回導入推奨）**：MD3 本体・サイレントランチャー・更新スクリプト・GFU フレームレート解除・オープンソース注入モジュール・全オフラインリソースを収録。
-          - **Incremental Update (`__UPDATE_ZIP_NAME__`, __UPDATE_MB__ MB)** — Lightweight package without bundled metadata/icons, automatically chosen by `Update-Portable.cmd` when local `BundledMetadata` / `BundledImages` already exist. / **差分更新パック（既存環境向け）**：メタデータ・アイコンを除いた軽量版。ローカル資産がある環境での自動更新時に選択されます。
-          - **Helper Files / 補助ファイル**: `Update-Portable.cmd` (standalone dual-track silent updater targeting `novaHutao/Snap.Hutao.Remastered-Archive` with permanent Repo ID `1512115161` fallback) and `SHA256SUMS.txt` (SHA-256 checksums for the two ZIPs and updater script).
+          - **Full Portable (`__FULL_ZIP_NAME__`, __FULL_MB__ MB)** — Recommended for first-time setup: Monochrom Precision main app, silent portable launcher, `Update-Portable.cmd`, `genshin-fps-unlock` (`3.6.1`), `FufuLauncher.UnlockerIsland-Lite` + `Snap.Hutao.IslandLauncher.exe`, and all bundled offline metadata & icon assets.
+          - **Incremental Update (`__UPDATE_ZIP_NAME__`, __UPDATE_MB__ MB)** — Lightweight package without bundled metadata/icons, automatically chosen by `Update-Portable.cmd` when local `BundledMetadata` / `BundledImages` already exist.
+          - **Helper Files / 補助ファイル**: `Update-Portable.cmd` (standalone dual-track silent updater targeting `novaHutao/Snap.Hutao.Remastered-Archive` with permanent Repo ID `1512115161` fallback) and `SHA256SUMS.txt`.
           '@
           $notes = $notes.Replace('__FULL_ZIP_NAME__', $env:FULL_ZIP_NAME).
             Replace('__UPDATE_ZIP_NAME__', $env:UPDATE_ZIP_NAME).
@@ -597,7 +583,7 @@ jobs:
             if ($LASTEXITCODE -eq 0) { $exists = $true }
           } catch {}
 
-          $releaseTitle = '1.0.1 — Snap.Hutao.Remastered-Archive Material Design 3 (Windows x64 Portable / ポータブル版)'
+          $releaseTitle = '1.0.2 — Snap.Hutao.Remastered-Archive Monochrom Precision Edition (Windows x64 Portable / ポータブル版)'
           if ($exists) {
             Write-Host "Release $env:RELEASE_TAG exists; updating assets and notes..."
             gh release upload $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath -R $env:GITHUB_REPOSITORY --clobber
@@ -607,7 +593,7 @@ jobs:
           } else {
             gh release create $env:RELEASE_TAG $fullPath $updatePath $updaterPath $sumsPath `
               -R $env:GITHUB_REPOSITORY `
-              --target 'release/1.0.1' `
+              --target 'release/1.0.2' `
               --latest=false `
               --title $releaseTitle `
               --notes-file $notesPath

@@ -3,27 +3,114 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:shuxb="using:Snap.Hutao.Remastered.UI.Xaml.Behavior">
 
-    <!--  Shared Material Design 3 Button ControlTemplate (State Layer + Pill Geometry)  -->
-    <ControlTemplate x:Key="M3ButtonTemplate" TargetType="Button">
-        <Grid x:Name="RootGrid" CornerRadius="{TemplateBinding CornerRadius}">
+    <!--
+        Signature Component: Rangefinder Bright-Line Frame (旁轴亮框)
+        Four crisp 18px 1px warm-white L-brackets framing a screen's primary subject,
+        with optional top-left index engraving via the Tag property (e.g. Tag="№ 01").
+    -->
+    <Style x:Key="RangefinderFrameStyle" TargetType="ContentControl">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="Padding" Value="20,18"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="{TemplateBinding Background}">
+                        <!--  Subtle base 1px hairline border  -->
+                        <Border
+                            BorderBrush="{ThemeResource MonoRuleBrush}"
+                            BorderThickness="1"
+                            IsHitTestVisible="False"/>
+
+                        <!--  Top-Left L Bracket (18px, 1px)  -->
+                        <Border
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            BorderBrush="{ThemeResource MonoRangefinderCornerBrush}"
+                            BorderThickness="1,1,0,0"
+                            IsHitTestVisible="False"/>
+
+                        <!--  Top-Right L Bracket (18px, 1px)  -->
+                        <Border
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            BorderBrush="{ThemeResource MonoRangefinderCornerBrush}"
+                            BorderThickness="0,1,1,0"
+                            IsHitTestVisible="False"/>
+
+                        <!--  Bottom-Left L Bracket (18px, 1px)  -->
+                        <Border
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            BorderBrush="{ThemeResource MonoRangefinderCornerBrush}"
+                            BorderThickness="1,0,0,1"
+                            IsHitTestVisible="False"/>
+
+                        <!--  Bottom-Right L Bracket (18px, 1px)  -->
+                        <Border
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            BorderBrush="{ThemeResource MonoRangefinderCornerBrush}"
+                            BorderThickness="0,0,1,1"
+                            IsHitTestVisible="False"/>
+
+                        <!--  Optional engraved frame index label (from Tag)  -->
+                        <ContentPresenter
+                            Margin="24,5,0,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            CharacterSpacing="160"
+                            Content="{TemplateBinding Tag}"
+                            FontFamily="{StaticResource MonoTechnicalFontFamily}"
+                            FontSize="10"
+                            Foreground="{ThemeResource MonoEngrave3Brush}"
+                            IsHitTestVisible="False"/>
+
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            ContentTransitions="{TemplateBinding ContentTransitions}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Shared Monochrom Sharp 0px Outline Button Template  -->
+    <ControlTemplate x:Key="MonoButtonTemplate" TargetType="Button">
+        <Grid x:Name="RootGrid">
             <Border
                 x:Name="BackgroundBorder"
                 Background="{TemplateBinding Background}"
                 BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}">
+                CornerRadius="0">
                 <Border.BackgroundTransition>
-                    <BrushTransition Duration="0:0:0.12"/>
+                    <BrushTransition Duration="0:0:0.10"/>
                 </Border.BackgroundTransition>
             </Border>
             <Border
                 x:Name="StateLayer"
-                Background="{ThemeResource M3StateLayerHoverBrush}"
-                CornerRadius="{TemplateBinding CornerRadius}"
+                Background="{ThemeResource MonoHoverLayerBrush}"
+                CornerRadius="0"
                 IsHitTestVisible="False"
                 Opacity="0">
                 <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.10"/>
+                    <ScalarTransition Duration="0:0:0.08"/>
                 </Border.OpacityTransition>
             </Border>
             <ContentPresenter
@@ -43,17 +130,19 @@
                     <VisualState x:Name="PointerOver">
                         <VisualState.Setters>
                             <Setter Target="StateLayer.Opacity" Value="1"/>
+                            <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Target="StateLayer.Background" Value="{ThemeResource M3StateLayerPressedBrush}"/>
+                            <Setter Target="StateLayer.Background" Value="{ThemeResource MonoPressedLayerBrush}"/>
                             <Setter Target="StateLayer.Opacity" Value="1"/>
+                            <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Target="RootGrid.Opacity" Value="0.38"/>
+                            <Setter Target="RootGrid.Opacity" Value="0.35"/>
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -61,175 +150,91 @@
         </Grid>
     </ControlTemplate>
 
-    <!--  Shared M3 Filled Button ControlTemplate (uses OnPrimary state layer)  -->
-    <ControlTemplate x:Key="M3FilledButtonTemplate" TargetType="Button">
-        <Grid x:Name="RootGrid" CornerRadius="{TemplateBinding CornerRadius}">
-            <Border
-                x:Name="BackgroundBorder"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"/>
-            <Border
-                x:Name="StateLayer"
-                Background="{ThemeResource M3PrimaryStateLayerHoverBrush}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                IsHitTestVisible="False"
-                Opacity="0">
-                <Border.OpacityTransition>
-                    <ScalarTransition Duration="0:0:0.10"/>
-                </Border.OpacityTransition>
-            </Border>
-            <ContentPresenter
-                x:Name="ContentPresenter"
-                Padding="{TemplateBinding Padding}"
-                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                AutomationProperties.AccessibilityView="Raw"
-                Content="{TemplateBinding Content}"
-                ContentTemplate="{TemplateBinding ContentTemplate}"
-                ContentTransitions="{TemplateBinding ContentTransitions}"
-                Control.IsTemplateFocusTarget="True"
-                Foreground="{TemplateBinding Foreground}"/>
-            <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal"/>
-                    <VisualState x:Name="PointerOver">
-                        <VisualState.Setters>
-                            <Setter Target="StateLayer.Opacity" Value="1"/>
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Target="StateLayer.Background" Value="{ThemeResource M3PrimaryStateLayerPressedBrush}"/>
-                            <Setter Target="StateLayer.Opacity" Value="1"/>
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Target="RootGrid.Opacity" Value="0.38"/>
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateManager.VisualStateGroups>
-        </Grid>
-    </ControlTemplate>
-
-    <!--  Explicit Material Design 3 Tablet Button Styles  -->
-    <Style x:Key="M3FilledButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource M3PrimaryBrush}"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="20,9"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="Template" Value="{StaticResource M3FilledButtonTemplate}"/>
-    </Style>
-
-    <Style x:Key="M3TonalButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSecondaryContainerBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="20,9"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
-    </Style>
-
-    <Style x:Key="M3OutlinedButtonStyle" TargetType="Button">
+    <!--  Primary Action Button: 0px right-angle, 1px warm-white engraved outline (NO solid bar, NO pill, NO red fill)  -->
+    <Style x:Key="MonoPrimaryButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="20,9"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Padding" Value="18,8"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
+        <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
     </Style>
 
-    <Style x:Key="M3TextButtonStyle" TargetType="Button">
+    <!--  Secondary Action Button: 0px right-angle, 1px chamfer hairline stroke on matte black metal  -->
+    <Style x:Key="MonoSecondaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="UseSystemFocusVisuals" Value="True"/>
+        <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
+    </Style>
+
+    <!--  Ghost / Icon Button: 0px right-angle, borderless until hovered  -->
+    <Style x:Key="MonoGhostButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngrave2Brush}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="10,6"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
+        <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
     </Style>
 
-    <Style x:Key="M3IconButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceVariantBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="Padding" Value="8"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
-    </Style>
+    <!--  Override AccentButtonStyle -> Sharp 0px 1px Engraved Outline  -->
+    <Style x:Key="AccentButtonStyle" BasedOn="{StaticResource MonoPrimaryButtonStyle}" TargetType="Button"/>
 
-    <!--  Override AccentButtonStyle as MD3 Filled Primary Pill  -->
-    <Style x:Key="AccentButtonStyle" BasedOn="{StaticResource M3FilledButtonStyle}" TargetType="Button"/>
-
-    <!--  Global Implicit Button Style (MD3 Tablet Pill, non-destructive compact floor)  -->
+    <!--  Global Implicit Button Style  -->
     <Style BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="MinHeight" Value="36"/>
-        <Setter Property="Padding" Value="14,7"/>
-        <Setter Property="Template" Value="{StaticResource M3ButtonTemplate}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="Template" Value="{StaticResource MonoButtonTemplate}"/>
     </Style>
 
-    <!--  Global Implicit ToggleButton Style (MD3 Tablet Filter/Tonal Chip Pill)  -->
+    <!--  Global Implicit ToggleButton Style (0px sharp hairline toggle)  -->
     <Style BasedOn="{StaticResource DefaultToggleButtonStyle}" TargetType="ToggleButton">
-        <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="MinHeight" Value="36"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngrave2Brush}"/>
+        <Setter Property="Padding" Value="14,6"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Grid x:Name="RootGrid" CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid x:Name="RootGrid">
                         <Border
                             x:Name="BackgroundBorder"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}">
-                            <Border.BackgroundTransition>
-                                <BrushTransition Duration="0:0:0.12"/>
-                            </Border.BackgroundTransition>
-                        </Border>
+                            CornerRadius="0"/>
                         <Border
                             x:Name="StateLayer"
-                            Background="{ThemeResource M3StateLayerHoverBrush}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Background="{ThemeResource MonoHoverLayerBrush}"
                             IsHitTestVisible="False"
                             Opacity="0"/>
                         <ContentPresenter
@@ -249,44 +254,49 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="StateLayer.Opacity" Value="1"/>
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="StateLayer.Background" Value="{ThemeResource M3StateLayerPressedBrush}"/>
+                                        <Setter Target="StateLayer.Background" Value="{ThemeResource MonoPressedLayerBrush}"/>
                                         <Setter Target="StateLayer.Opacity" Value="1"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="RootGrid.Opacity" Value="0.38"/>
+                                        <Setter Target="RootGrid.Opacity" Value="0.35"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Checked">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource M3OnSecondaryContainerBrush}"/>
+                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource MonoSelectedSurfaceBrush}"/>
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedPointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource M3OnSecondaryContainerBrush}"/>
+                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource MonoSelectedSurfaceBrush}"/>
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
                                         <Setter Target="StateLayer.Opacity" Value="1"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedPressed">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource M3OnSecondaryContainerBrush}"/>
-                                        <Setter Target="StateLayer.Background" Value="{ThemeResource M3StateLayerPressedBrush}"/>
+                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource MonoSelectedSurfaceBrush}"/>
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource MonoEngraveBrush}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+                                        <Setter Target="StateLayer.Background" Value="{ThemeResource MonoPressedLayerBrush}"/>
                                         <Setter Target="StateLayer.Opacity" Value="1"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="CheckedDisabled">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-                                        <Setter Target="RootGrid.Opacity" Value="0.38"/>
+                                        <Setter Target="BackgroundBorder.Background" Value="{ThemeResource MonoSelectedSurfaceBrush}"/>
+                                        <Setter Target="RootGrid.Opacity" Value="0.35"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Indeterminate"/>
@@ -301,17 +311,17 @@
         </Setter>
     </Style>
 
-    <!--  Global Implicit HyperlinkButton Style (MD3 Text Button Pill)  -->
+    <!--  Global Implicit HyperlinkButton Style (Sharp 0px engraved text link)  -->
     <Style BasedOn="{StaticResource DefaultHyperlinkButtonStyle}" TargetType="HyperlinkButton">
-        <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
-        <Setter Property="CornerRadius" Value="16"/>
-        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Padding" Value="8,5"/>
     </Style>
 
-    <!--  Global Implicit ToggleSwitch Style (Material Design 3 Switch 48x28)  -->
+    <!--  Global Implicit ToggleSwitch Style (Precision Mechanical Rectangular Slider Switch: 44x22, 0px corners, NO pill, NO red fill)  -->
     <Style BasedOn="{StaticResource DefaultToggleSwitchStyle}" TargetType="ToggleSwitch">
         <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleSwitch">
@@ -319,27 +329,24 @@
                         Padding="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
+                        BorderThickness="{TemplateBinding BorderThickness}">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal"/>
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="ThumbHalo.Opacity" Value="1"/>
+                                        <Setter Target="OuterBorder.Stroke" Value="{ThemeResource MonoEngraveBrush}"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="ThumbHalo.Opacity" Value="1"/>
-                                        <Setter Target="KnobScale.ScaleX" Value="1.12"/>
-                                        <Setter Target="KnobScale.ScaleY" Value="1.12"/>
+                                        <Setter Target="OuterBorder.Stroke" Value="{ThemeResource MonoEngraveBrush}"/>
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="SwitchRoot.Opacity" Value="0.38"/>
-                                        <Setter Target="HeaderContentPresenter.Opacity" Value="0.38"/>
+                                        <Setter Target="SwitchRoot.Opacity" Value="0.35"/>
+                                        <Setter Target="HeaderContentPresenter.Opacity" Value="0.35"/>
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -350,8 +357,8 @@
                                         <DoubleAnimation
                                             Storyboard.TargetName="KnobTranslateTransform"
                                             Storyboard.TargetProperty="X"
-                                            To="0"
-                                            Duration="0:0:0.16">
+                                            To="4"
+                                            Duration="0:0:0.14">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut"/>
                                             </DoubleAnimation.EasingFunction>
@@ -360,17 +367,17 @@
                                             Storyboard.TargetName="OffKnob"
                                             Storyboard.TargetProperty="Opacity"
                                             To="1"
-                                            Duration="0:0:0.12"/>
+                                            Duration="0:0:0.10"/>
                                         <DoubleAnimation
                                             Storyboard.TargetName="OnKnob"
                                             Storyboard.TargetProperty="Opacity"
                                             To="0"
-                                            Duration="0:0:0.12"/>
+                                            Duration="0:0:0.10"/>
                                         <DoubleAnimation
                                             Storyboard.TargetName="SwitchKnobBounds"
                                             Storyboard.TargetProperty="Opacity"
                                             To="0"
-                                            Duration="0:0:0.14"/>
+                                            Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </VisualState>
                                 <VisualState x:Name="On">
@@ -378,8 +385,8 @@
                                         <DoubleAnimation
                                             Storyboard.TargetName="KnobTranslateTransform"
                                             Storyboard.TargetProperty="X"
-                                            To="20"
-                                            Duration="0:0:0.16">
+                                            To="26"
+                                            Duration="0:0:0.14">
                                             <DoubleAnimation.EasingFunction>
                                                 <CubicEase EasingMode="EaseOut"/>
                                             </DoubleAnimation.EasingFunction>
@@ -388,17 +395,17 @@
                                             Storyboard.TargetName="OffKnob"
                                             Storyboard.TargetProperty="Opacity"
                                             To="0"
-                                            Duration="0:0:0.12"/>
+                                            Duration="0:0:0.10"/>
                                         <DoubleAnimation
                                             Storyboard.TargetName="OnKnob"
                                             Storyboard.TargetProperty="Opacity"
                                             To="1"
-                                            Duration="0:0:0.12"/>
+                                            Duration="0:0:0.10"/>
                                         <DoubleAnimation
                                             Storyboard.TargetName="SwitchKnobBounds"
                                             Storyboard.TargetProperty="Opacity"
                                             To="1"
-                                            Duration="0:0:0.14"/>
+                                            Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </VisualState>
                             </VisualStateGroup>
@@ -431,7 +438,7 @@
                             AutomationProperties.AccessibilityView="Raw"
                             Content="{TemplateBinding Header}"
                             ContentTemplate="{TemplateBinding HeaderTemplate}"
-                            Foreground="{ThemeResource M3OnSurfaceBrush}"
+                            Foreground="{ThemeResource MonoEngraveBrush}"
                             IsHitTestVisible="{TemplateBinding shuxb:ToggleSwitchHeaderHitTestVisibleBehavior.IsHeaderHitTestVisible}"
                             TextWrapping="Wrap"/>
 
@@ -449,67 +456,60 @@
                             <Grid
                                 x:Name="SwitchAreaGrid"
                                 Grid.Column="0"
-                                Width="48"
-                                Height="28"
+                                Width="44"
+                                Height="22"
                                 Background="Transparent"
-                                Control.IsTemplateFocusTarget="True"
-                                CornerRadius="14">
+                                Control.IsTemplateFocusTarget="True">
+                                <!--  Recessed mechanical switch track  -->
                                 <Rectangle
                                     x:Name="OuterBorder"
-                                    Width="48"
-                                    Height="28"
-                                    Fill="{ThemeResource M3SurfaceContainerHighestBrush}"
-                                    RadiusX="14"
-                                    RadiusY="14"
-                                    Stroke="{ThemeResource M3OutlineBrush}"
-                                    StrokeThickness="2"/>
+                                    Width="44"
+                                    Height="22"
+                                    Fill="{ThemeResource MonoLeatherBrush}"
+                                    Stroke="{ThemeResource MonoEngrave3Brush}"
+                                    StrokeThickness="1"/>
+                                <!--  Active track illumination  -->
                                 <Rectangle
                                     x:Name="SwitchKnobBounds"
-                                    Width="48"
-                                    Height="28"
-                                    Fill="{ThemeResource M3PrimaryBrush}"
+                                    Width="44"
+                                    Height="22"
+                                    Fill="{ThemeResource MonoPaintRaisedBrush}"
                                     Opacity="0"
-                                    RadiusX="14"
-                                    RadiusY="14"/>
+                                    Stroke="{ThemeResource MonoEngraveBrush}"
+                                    StrokeThickness="1"/>
+                                <!--  Engraved center detent tick  -->
+                                <Rectangle
+                                    Width="1"
+                                    Height="6"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Fill="{ThemeResource MonoRuleBrush}"
+                                    IsHitTestVisible="False"/>
                                 <Grid
                                     x:Name="SwitchKnob"
-                                    Width="28"
-                                    Height="28"
+                                    Width="14"
+                                    Height="14"
                                     HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    RenderTransformOrigin="0.5,0.5">
+                                    VerticalAlignment="Center">
                                     <Grid.RenderTransform>
-                                        <TransformGroup>
-                                            <ScaleTransform x:Name="KnobScale"/>
-                                            <TranslateTransform x:Name="KnobTranslateTransform"/>
-                                        </TransformGroup>
+                                        <TranslateTransform x:Name="KnobTranslateTransform" X="4"/>
                                     </Grid.RenderTransform>
-                                    <Ellipse
-                                        x:Name="ThumbHalo"
-                                        Width="28"
-                                        Height="28"
-                                        Fill="{ThemeResource M3StateLayerHoverBrush}"
-                                        Opacity="0"/>
-                                    <Ellipse
+                                    <Rectangle
                                         x:Name="OffKnob"
                                         Width="14"
                                         Height="14"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Fill="{ThemeResource M3OutlineBrush}"/>
-                                    <Ellipse
+                                        Fill="{ThemeResource MonoEngrave3Brush}"/>
+                                    <Rectangle
                                         x:Name="OnKnob"
-                                        Width="22"
-                                        Height="22"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Fill="{ThemeResource M3OnPrimaryBrush}"
+                                        Width="14"
+                                        Height="14"
+                                        Fill="{ThemeResource MonoEngraveBrush}"
                                         Opacity="0"/>
                                 </Grid>
                                 <Thumb
                                     x:Name="SwitchThumb"
-                                    Width="48"
-                                    Height="28"
+                                    Width="44"
+                                    Height="22"
                                     AutomationProperties.AccessibilityView="Raw"
                                     Background="Transparent"/>
                             </Grid>
@@ -522,7 +522,7 @@
                                 AutomationProperties.AccessibilityView="Raw"
                                 Content="{TemplateBinding OffContent}"
                                 ContentTemplate="{TemplateBinding OffContentTemplate}"
-                                Foreground="{ThemeResource M3OnSurfaceVariantBrush}"/>
+                                Foreground="{ThemeResource MonoEngrave3Brush}"/>
                             <ContentPresenter
                                 x:Name="OnContentPresenter"
                                 Grid.Column="1"
@@ -531,7 +531,7 @@
                                 AutomationProperties.AccessibilityView="Raw"
                                 Content="{TemplateBinding OnContent}"
                                 ContentTemplate="{TemplateBinding OnContentTemplate}"
-                                Foreground="{ThemeResource M3OnSurfaceBrush}"
+                                Foreground="{ThemeResource MonoEngraveBrush}"
                                 Visibility="Collapsed"/>
                         </Grid>
                     </Grid>
@@ -540,66 +540,67 @@
         </Setter>
     </Style>
 
-    <!--  Global Implicit Input Controls (MD3 Tablet Filled Field, 14px radius)  -->
+    <!--  Global Implicit Input Controls (Sharp 0px hairline fields)  -->
     <Style BasedOn="{StaticResource DefaultTextBoxStyle}" TargetType="TextBox">
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="MinHeight" Value="38"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultPasswordBoxStyle}" TargetType="PasswordBox">
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="MinHeight" Value="38"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultComboBoxStyle}" TargetType="ComboBox">
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="MinHeight" Value="38"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderBrush" Value="{ThemeResource M3OutlineVariantBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintDeepBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoRuleBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}" TargetType="AutoSuggestBox">
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultCheckBoxStyle}" TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultRadioButtonStyle}" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{ThemeResource M3OnSurfaceBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultSliderStyle}" TargetType="Slider">
-        <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
     </Style>
 
+    <!--  Engraved Scale ProgressBar (2px warm-white bar over 1px rule)  -->
     <Style BasedOn="{StaticResource DefaultProgressBarStyle}" TargetType="ProgressBar">
-        <Setter Property="Foreground" Value="{ThemeResource M3PrimaryBrush}"/>
-        <Setter Property="Background" Value="{ThemeResource M3SecondaryContainerBrush}"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="MinHeight" Value="6"/>
+        <Setter Property="Foreground" Value="{ThemeResource MonoEngraveBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource MonoRuleBrush}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="MinHeight" Value="2"/>
     </Style>
 
-    <!--  Global Implicit ContentDialog (MD3 Dialog: 28px radius, tonal elevation)  -->
+    <!--  Global Implicit ContentDialog (Sharp 0px precision sheet with 1px chamfer stroke)  -->
     <Style BasedOn="{StaticResource DefaultContentDialogStyle}" TargetType="ContentDialog">
-        <Setter Property="CornerRadius" Value="28"/>
-        <Setter Property="Background" Value="{ThemeResource M3SurfaceContainerHighBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="PrimaryButtonStyle" Value="{StaticResource M3FilledButtonStyle}"/>
-        <Setter Property="SecondaryButtonStyle" Value="{StaticResource M3TonalButtonStyle}"/>
-        <Setter Property="CloseButtonStyle" Value="{StaticResource M3TextButtonStyle}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Background" Value="{ThemeResource MonoPaintPopupBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource MonoChamferBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="PrimaryButtonStyle" Value="{StaticResource MonoPrimaryButtonStyle}"/>
+        <Setter Property="SecondaryButtonStyle" Value="{StaticResource MonoSecondaryButtonStyle}"/>
+        <Setter Property="CloseButtonStyle" Value="{StaticResource MonoGhostButtonStyle}"/>
     </Style>
 </ResourceDictionary>

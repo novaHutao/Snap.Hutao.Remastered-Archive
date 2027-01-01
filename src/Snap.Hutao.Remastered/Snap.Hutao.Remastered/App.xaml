@@ -11,11 +11,11 @@
                 <ResourceDictionary Source="ms-appx:///CommunityToolkit.WinUI.Controls.SettingsControls/SettingsCard/SettingsCard.xaml"/>
                 <ResourceDictionary Source="ms-appx:///CommunityToolkit.Labs.WinUI.TokenView/TokenItem/TokenItem.xaml"/>
                 <ResourceDictionary Source="ms-appx:///DevWinUI/Themes/Generic.xaml"/>
-                <!--  Material Design 3 Foundation (Colors, Shapes, Typography, Controls)  -->
-                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Material3/M3Colors.xaml"/>
-                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Material3/M3Shapes.xaml"/>
-                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Material3/M3Typography.xaml"/>
-                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Material3/M3Controls.xaml"/>
+                <!--  Monochrom Precision Instrument Foundation (Colors, Shapes, Typography, Controls)  -->
+                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Monochrom/MonoColors.xaml"/>
+                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Monochrom/MonoShapes.xaml"/>
+                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Monochrom/MonoTypography.xaml"/>
+                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Monochrom/MonoControls.xaml"/>
                 <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Elevation.xaml"/>
                 <ItemIconResources xmlns="using:Snap.Hutao.Remastered.UI.Xaml.Control"/>
                 <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Loading.xaml"/>

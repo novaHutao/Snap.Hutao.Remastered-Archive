@@ -290,7 +290,7 @@
                                                                                 <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.HardChallenge" x:DataType="aot:HardChallengeMonsterTag">
                                                                                     <Border
                                                                                         Padding="6,4"
-                                                                                        CornerRadius="12"
+                                                                                        CornerRadius="0"
                                                                                         Style="{ThemeResource BorderShimmerStyle}">
                                                                                         <shuxct:DescriptionRichTextBlock Margin="0,-1,0,0" Description="{Binding Description, Mode=OneTime}"/>
                                                                                     </Border>
