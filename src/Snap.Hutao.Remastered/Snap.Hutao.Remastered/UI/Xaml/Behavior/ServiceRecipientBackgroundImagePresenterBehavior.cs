@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Snap.Hutao.Remastered.Core.Logging;
@@ -14,7 +15,7 @@ using System.Runtime.InteropServices;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
-public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<Image>, IDisposable
+public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : BehaviorBase<Image>, IDisposable
 {
     private CancellationTokenSource? unloadCts;
     private readonly AsyncLock backgroundImageLock = new();
@@ -64,14 +65,14 @@ public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : g
         }
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override bool Uninitialize()
     {
         BackgroundImageTypeCallback = null;
         BackgroundImagePathCallback = null;
         unloadCts?.Cancel();
         unloadCts?.Dispose();
         unloadCts = null;
-        base.OnAssociatedObjectUnloaded();
+        return base.Uninitialize();
     }
 
     [Command("UpdateBackgroundCommand")]
@@ -123,9 +124,9 @@ public sealed partial class ServiceRecipientBackgroundImagePresenterBehavior : g
 
                     double targetOpacity = backgroundImage is null
                         ? 0
-                        : ThemeHelper.IsDarkMode(backgroundImagePresenter.ActualTheme)
+                        : 0.62 + (0.38 * Math.Clamp(ThemeHelper.IsDarkMode(backgroundImagePresenter.ActualTheme)
                             ? 1 - backgroundImage.Luminance
-                            : backgroundImage.Luminance;
+                            : backgroundImage.Luminance, 0D, 1D));
 
                     await OpacityTransition.StartAsync(backgroundImagePresenter, targetOpacity, Constants.ImageOpacityFadeInOut, token)
                         .ConfigureAwait(false);

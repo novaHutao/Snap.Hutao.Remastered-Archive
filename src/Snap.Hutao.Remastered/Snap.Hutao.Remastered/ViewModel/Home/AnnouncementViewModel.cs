@@ -5,30 +5,27 @@
 
 using CommunityToolkit.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.DataTransfer;
 using Snap.Hutao.Remastered.Core.DependencyInjection.Abstraction;
 using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Service;
-using Snap.Hutao.Remastered.Service.Announcement;
-using Snap.Hutao.Remastered.Service.Hutao;
-using Snap.Hutao.Remastered.Service.Network;
+using Snap.Hutao.Remastered.Service.Calendar;
 using Snap.Hutao.Remastered.Service.Metadata;
+using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.User;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Card;
 using Snap.Hutao.Remastered.UI.Xaml.View.Card;
-using Snap.Hutao.Remastered.ViewModel.User;
+using Snap.Hutao.Remastered.ViewModel.Calendar;
 using Snap.Hutao.Remastered.Web;
 using Snap.Hutao.Remastered.Web.Hoyolab.Bbs.Home;
 using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Common.Announcement;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.Miyolive;
-using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord;
-using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar;
 using Snap.Hutao.Remastered.Web.Request.Builder;
 using Snap.Hutao.Remastered.Web.Response;
 using System.Collections.Immutable;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Http;
 using System.Text.RegularExpressions;
@@ -37,44 +34,23 @@ namespace Snap.Hutao.Remastered.ViewModel.Home;
 
 [BindableCustomPropertyProvider]
 [Service(ServiceLifetime.Scoped)]
-public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IRecipient<UserAndUidChangedMessage>
+public sealed partial class AnnouncementViewModel : Abstraction.ViewModel
 {
-    private readonly IAnnouncementService announcementService;
     private readonly IServiceProvider serviceProvider;
-    private readonly IHutaoAsAService hutaoAsAService;
+    private readonly AppOptions appOptions;
     private readonly CultureOptions cultureOptions;
     private readonly ITaskContext taskContext;
-    private readonly AppOptions appOptions;
-    private readonly INetworkRetryCoordinator networkRetryCoordinator;
     private readonly IMetadataService metadataService;
-
-    private const string InGameRetryKey = "AnnouncementViewModel.InGame";
-    private const string HutaoRetryKey = "AnnouncementViewModel.HutaoAnnouncements";
-    private const string MiyoliveRetryKey = "AnnouncementViewModel.Miyolive";
-    private const string CalendarRetryKey = "AnnouncementViewModel.Calendar";
-    private IDisposable[]? homeRetryRegistrations;
-    private readonly AsyncLoadOperation inGameLoad = new();
-    private readonly AsyncLoadOperation hutaoLoad = new();
-    private readonly AsyncLoadOperation miyoliveLoad = new();
-    private AsyncLoadOperation calendarLoad = new();
-    private (Guid User, string Uid)? calendarUser;
-    private int calendarUserVersion;
 
     [GeneratedConstructor]
     public partial AnnouncementViewModel(IServiceProvider serviceProvider);
 
     [ObservableProperty]
-    public partial AnnouncementWrapper? Announcement { get; set; }
-
-    [ObservableProperty]
-    public partial ObservableCollection<Web.Hutao.HutaoAsAService.Announcement>? HutaoAnnouncements { get; set; }
-
-    [ObservableProperty]
-    public partial string GreetingText { get; set; } = SH.ViewPageHomeGreetingTextDefault;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RedeemCodeItems))]
+    [NotifyPropertyChangedFor(nameof(HasRedeemCodes))]
     public partial ImmutableArray<CodeWrapper> RedeemCodes { get; set; } = [];
+
+    public bool HasRedeemCodes => !RedeemCodes.IsDefaultOrEmpty;
 
     // Keep immutable service results inside the view model; cross the WinRT
     // ItemsSource boundary with a reference-type list rather than a boxed struct.
@@ -84,160 +60,172 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     public partial List<CardReference>? Cards { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsActivityCalendarPresented))]
-    public partial ActCalendar ActivityCalendar { get; set; }
+    public partial ImmutableArray<HomeActivity> Activities { get; set; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsActivityCalendarPresented))]
-    public partial bool IsActivityCalendarLoading { get; set; } = true;
+    public partial AnnouncementListWrapper Events { get; set; } = new() { TypeId = 1, TypeLabel = SH.ViewPageHomeEvents, List = [] };
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DisplayedActivityCardItems))]
-    public partial ImmutableArray<Act> DisplayedActivityCards { get; set; } = [];
+    public partial AnnouncementListWrapper GameNews { get; set; } = new() { TypeId = 2, TypeLabel = SH.ViewPageHomeGameNews, List = [] };
 
-    public List<Act> DisplayedActivityCardItems => DisplayedActivityCards.IsDefaultOrEmpty ? [] : new(DisplayedActivityCards);
+    [ObservableProperty]
+    public partial AnnouncementListWrapper Miliastra { get; set; } = new() { TypeId = 26, TypeLabel = SH.ViewPageHomeMiliastra, List = [] };
 
-    public bool IsHomeAnnouncementActivityCalendarPresented
-    {
-        get => LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true);
-    }
-
-    public bool IsActivityCalendarPresented
-    {
-        get => LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true)
-            && (ActivityCalendar is not null || IsActivityCalendarLoading);
-    }
-
-    public void Receive(UserAndUidChangedMessage message)
-    {
-        if (XamlApplicationLifetime.Exiting || IsViewUnloaded.Value) return;
-        Interlocked.Increment(ref calendarUserVersion);
-        if (message.UserAndUid is { IsOversea: false } userAndUid)
-        {
-            RefreshActivityCalendarOnUserChangedAsync(userAndUid).SafeForget();
-        }
-        else
-        {
-            taskContext.InvokeOnMainThread(() =>
-            {
-                calendarUser = null;
-                calendarLoad = new();
-                ActivityCalendar = default!;
-                DisplayedActivityCards = [];
-                IsActivityCalendarLoading = false;
-            });
-        }
-    }
+    [ObservableProperty]
+    public partial bool NewsUnavailable { get; set; }
 
     [GeneratedRegex("act_id=(.*?)&")]
     private static partial Regex ActIdExtractor { get; }
 
     protected override async ValueTask<bool> LoadOverrideAsync(CancellationToken token)
     {
-        homeRetryRegistrations ??=
-        [
-            networkRetryCoordinator.Register(InGameRetryKey, RetryInGameAsync),
-            networkRetryCoordinator.Register(HutaoRetryKey, RetryHutaoAsync),
-            networkRetryCoordinator.Register(MiyoliveRetryKey, RetryMiyoliveAsync),
-            networkRetryCoordinator.Register(CalendarRetryKey, RetryCalendarAsync),
-        ];
-        // Show the dashboard/loading cards while metadata is being prepared.
-        // Its load operation still stays pending, keeping navigation locked.
         await taskContext.SwitchToMainThreadAsync();
         token.ThrowIfCancellationRequested();
-        RefreshDashboard();
-        UpdateGreetingText();
+        InitializeDashboard();
+        LoadGameNewsAsync(token).SafeForget();
 
-        await metadataService.InitializeAsync().AsTask().WaitAsync(token).ConfigureAwait(false);
+        bool hasMetadata = await metadataService.InitializeAsync().AsTask().WaitAsync(token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
 
-        // Metadata/Git and the dashboard are the navigation prerequisites.
-        // Slow optional feeds must not keep the whole NavigationView disabled.
-        LoadOptionalContentAsync(token).SafeForget();
+        // Optional content never holds the navigation lock or shows an offline banner.
+        LoadOptionalContentAsync(hasMetadata, token).SafeForget();
         return true;
     }
 
-    private async Task LoadOptionalContentAsync(CancellationToken token)
+    [Command("ReloadNewsCommand")]
+    private Task ReloadNewsAsync() => LoadGameNewsAsync(CancellationToken);
+
+    private async Task LoadGameNewsAsync(CancellationToken token)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+        token.ThrowIfCancellationRequested();
+        string region = appOptions.Region.Value.Value;
+        string language = cultureOptions.LanguageCode;
+        string cache = HutaoRuntime.LocalCacheDirectory;
+        PublicFeedClient client = PublicFeedClient.Shared;
+        Task<List<GameNoticeContent>> details = client.GetContentsAsync(language, region, cache, token);
+        List<GameNotice> notices = await client.GetNoticesAsync(language, region, cache, token).ConfigureAwait(false);
+        if (token.IsCancellationRequested || XamlApplicationLifetime.Exiting || IsViewUnloaded.Value)
+        {
+            return;
+        }
+
+        // The service can reorder or omit sections. Join by type_id and ann_id, never by position.
+        // A failed detail fetch must not hide banners, times or the other tabs.
+        AnnouncementListWrapper events = Category(1, SH.ViewPageHomeEvents);
+        AnnouncementListWrapper game = Category(2, SH.ViewPageHomeGameNews);
+        AnnouncementListWrapper miliastra = Category(26, SH.ViewPageHomeMiliastra);
+        await taskContext.SwitchToMainThreadAsync();
+        if (token.IsCancellationRequested || XamlApplicationLifetime.Exiting || IsViewUnloaded.Value)
+        {
+            return;
+        }
+
+        Events = events;
+        GameNews = game;
+        Miliastra = miliastra;
+        NewsUnavailable = notices.Count == 0;
+
+        Dictionary<int, GameNoticeContent> content = (await details.ConfigureAwait(false))
+            .DistinctBy(item => item.Id).ToDictionary(item => item.Id);
+        await taskContext.SwitchToMainThreadAsync();
+        if (token.IsCancellationRequested || XamlApplicationLifetime.Exiting || IsViewUnloaded.Value)
+        {
+            return;
+        }
+
+        foreach (Announcement item in events.List.Concat(game.List).Concat(miliastra.List))
+        {
+            if (content.TryGetValue(item.AnnId, out GameNoticeContent? detail))
+            {
+                item.Content = detail.Html;
+            }
+        }
+
+        AnnouncementListWrapper Category(int type, string fallback)
+        {
+            GameNotice[] rows = notices.Where(item => item.Category == type).ToArray();
+            return new()
+            {
+                TypeId = type,
+                TypeLabel = rows.FirstOrDefault()?.Label is { Length: > 0 } label ? label : fallback,
+                List = [.. rows.Select(item => new Announcement
+                {
+                    AnnId = item.Id,
+                    Type = type,
+                    Title = item.Title,
+                    Subtitle = item.Subtitle,
+                    Banner = item.Banner,
+                    StartTime = item.Start,
+                    EndTime = item.End,
+                    Content = string.Empty,
+                })],
+            };
+        }
+    }
+
+    private async Task LoadOptionalContentAsync(bool hasMetadata, CancellationToken token)
     {
         await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
         token.ThrowIfCancellationRequested();
-        RetryInGameAsync(token).AsTask().SafeForget();
-        RetryHutaoAsync(token).AsTask().SafeForget();
-        RetryMiyoliveAsync(token).AsTask().SafeForget();
-        RetryCalendarAsync(token).AsTask().SafeForget();
-    }
-
-    protected override void UninitializeOverride()
-    {
-        if (homeRetryRegistrations is not null)
-            foreach (IDisposable registration in homeRetryRegistrations) registration.Dispose();
-        homeRetryRegistrations = null;
-    }
-
-    [SuppressMessage("", "SH003")]
-    private async ValueTask<bool> InitializeInGameAnnouncementAsync(CancellationToken token)
-    {
-        try
+        InitializeMiyoliveCodeAsync(token).AsTask().SafeForget();
+        if (!LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true))
         {
-            AnnouncementWrapper? announcementWrapper = await announcementService.GetAnnouncementWrapperAsync(cultureOptions.LanguageCode, appOptions.Region.Value, token).ConfigureAwait(false);
-            if (announcementWrapper is null)
+            return;
+        }
+
+        List<PublicActivity> schedule = await PublicFeedClient.Shared
+            .GetScheduleAsync(cultureOptions.LanguageCode, HutaoRuntime.LocalCacheDirectory, token).ConfigureAwait(false);
+        if (schedule.Count == 0 || XamlApplicationLifetime.Exiting || IsViewUnloaded.Value)
+        {
+            return;
+        }
+
+        CalendarMetadataContext? metadata = hasMetadata
+            ? await metadataService.GetContextAsync<CalendarMetadataContext>(token).ConfigureAwait(false)
+            : null;
+        bool previews = LocalSetting.Get(SettingKeys.HomeAnnouncementActPreviewEnabled, false);
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ImmutableArray<HomeActivity> cards = [.. schedule.Where(a => a.IsVisible(now, previews)).Select(a => new HomeActivity(a, metadata, now))];
+
+        token.ThrowIfCancellationRequested();
+        await taskContext.SwitchToMainThreadAsync();
+        if (token.IsCancellationRequested || XamlApplicationLifetime.Exiting || IsViewUnloaded.Value ||
+            !LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true))
+        {
+            return;
+        }
+
+        Activities = cards;
+        // Recalculate locally. Do not poll a provider every minute. The page
+        // cancels this token on unload, including when navigating to settings.
+        using PeriodicTimer timer = new(TimeSpan.FromMinutes(1));
+        while (!Activities.IsDefaultOrEmpty && await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
+        {
+            await taskContext.SwitchToMainThreadAsync();
+            if (XamlApplicationLifetime.Exiting || IsViewUnloaded.Value || token.IsCancellationRequested)
             {
-                return false;
+                return;
             }
 
-            token.ThrowIfCancellationRequested();
-            await taskContext.SwitchToMainThreadAsync();
-            token.ThrowIfCancellationRequested();
-            Announcement = announcementWrapper;
-            return true;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) when (IsNetworkRelatedException(ex))
-        {
-            return false;
-        }
-    }
-
-    [SuppressMessage("", "SH003")]
-    private async ValueTask<bool> InitializeHutaoAnnouncementAsync(CancellationToken token)
-    {
-        try
-        {
-            ObservableCollection<Web.Hutao.HutaoAsAService.Announcement>? hutaoAnnouncements = await hutaoAsAService.GetHutaoAnnouncementCollectionAsync(token).ConfigureAwait(false);
-            if (hutaoAnnouncements is null)
+            now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            ImmutableArray<HomeActivity> active = [.. Activities.Where(card => card.Refresh(now))];
+            if (active.Length != Activities.Length)
             {
-                return false;
+                Activities = active;
             }
-
-            token.ThrowIfCancellationRequested();
-            await taskContext.SwitchToMainThreadAsync();
-            token.ThrowIfCancellationRequested();
-            HutaoAnnouncements = hutaoAnnouncements;
-            DeferContentLoader?.Load("HutaoAnnouncementControl");
-            return true;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) when (IsNetworkRelatedException(ex))
-        {
-            return false;
         }
     }
 
     [SuppressMessage("", "SH003")]
-    private async ValueTask<bool> InitializeMiyoliveCodeAsync(CancellationToken token)
+    private async ValueTask InitializeMiyoliveCodeAsync(CancellationToken token)
     {
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
             IUserService userService = scope.ServiceProvider.GetRequiredService<IUserService>();
             if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { IsOversea: false } userAndUid)
             {
-                return true;
+                return;
             }
 
             token.ThrowIfCancellationRequested();
@@ -251,7 +239,7 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
 
                 if (!ResponseValidator.TryValidateWithoutUINotification(newHomeInfoResponse, out NewHomeNewInfo? newHomeInfo))
                 {
-                    return true;
+                    return;
                 }
 
                 Uri url;
@@ -265,12 +253,12 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
                 }
                 else
                 {
-                    return true;
+                    return;
                 }
 
                 if (ActIdExtractor.Match(url.OriginalString) is not { Success: true, Groups: [_, { Value: { } actId }, ..] })
                 {
-                    return true;
+                    return;
                 }
 
                 IMiyoliveClient miyoliveClient = scope.ServiceProvider
@@ -280,21 +268,20 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
                 Response<CodeListWrapper> codeListResponse = await miyoliveClient.RefreshCodeAsync(actId, token).ConfigureAwait(false);
                 if (!ResponseValidator.TryValidateWithoutUINotification(codeListResponse, out CodeListWrapper? wrapper))
                 {
-                    return true;
+                    return;
                 }
 
                 ImmutableArray<CodeWrapper> wrappers = wrapper.CodeList.SelectAsArray(static wrapper => wrapper.WithTitle(wrapper.Title.DecodeHtml()));
                 wrappers = [.. wrappers.Where(static wrapper => !string.IsNullOrEmpty(wrapper.Code))];
                 if (wrappers.IsEmpty)
                 {
-                    return true;
+                    return;
                 }
 
                 token.ThrowIfCancellationRequested();
                 await taskContext.SwitchToMainThreadAsync();
                 token.ThrowIfCancellationRequested();
                 RedeemCodes = wrappers;
-                return true;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -302,161 +289,8 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             }
             catch (Exception ex) when (IsNetworkRelatedException(ex))
             {
-                return false;
+                // Redeem codes are optional. Leave the flyout hidden while offline.
             }
-        }
-    }
-
-    private async ValueTask<bool> InitializeActivityCalendarAsync(CancellationToken token)
-    {
-        int userVersion = Volatile.Read(ref calendarUserVersion);
-        if (!LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true))
-        {
-            return true;
-        }
-
-        try
-        {
-            using (IServiceScope scope = serviceProvider.CreateScope())
-            {
-                IUserService userService = scope.ServiceProvider.GetRequiredService<IUserService>();
-                if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { IsOversea: false } userAndUid)
-                {
-                    token.ThrowIfCancellationRequested();
-                    await taskContext.SwitchToMainThreadAsync();
-                    token.ThrowIfCancellationRequested();
-                    IsActivityCalendarLoading = false;
-                    return true;
-                }
-
-                if (userVersion != Volatile.Read(ref calendarUserVersion)) return true;
-                return await RefreshActivityCalendarCoreAsync(userAndUid, token).ConfigureAwait(false);
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex) when (IsNetworkRelatedException(ex))
-        {
-            return false;
-        }
-    }
-
-    [SuppressMessage("", "SH003")]
-    private async ValueTask RefreshActivityCalendarOnUserChangedAsync(UserAndUid userAndUid)
-    {
-        try
-        {
-            bool success = await RefreshActivityCalendarCoreAsync(userAndUid, CancellationToken).ConfigureAwait(false);
-            if (success) networkRetryCoordinator.ClearPending(CalendarRetryKey);
-            else MarkCalendarPendingForRetry();
-        }
-        catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested || XamlApplicationLifetime.Exiting)
-        {
-        }
-        catch (Exception ex) when (IsNetworkRelatedException(ex))
-        {
-            MarkCalendarPendingForRetry();
-        }
-    }
-
-    [SuppressMessage("", "SH003")]
-    private async ValueTask<bool> RefreshActivityCalendarCoreAsync(UserAndUid userAndUid, CancellationToken token)
-    {
-        if (!LocalSetting.Get(SettingKeys.IsHomeAnnouncementActivityCalendarPresented, true))
-        {
-            return true;
-        }
-
-        token.ThrowIfCancellationRequested();
-        await taskContext.SwitchToMainThreadAsync();
-        token.ThrowIfCancellationRequested();
-        (Guid User, string Uid) key = (userAndUid.User.InnerId, userAndUid.Uid.Value);
-        if (calendarUser != key)
-        {
-            calendarUser = key;
-            calendarLoad = new();
-            ActivityCalendar = default!;
-            DisplayedActivityCards = [];
-        }
-
-        return await calendarLoad.RunAsync(async requestToken =>
-        {
-            IsActivityCalendarLoading = true;
-            try
-            {
-                return await FetchActivityCalendarAsync(userAndUid, key, requestToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                if (!XamlApplicationLifetime.Exiting && !token.IsCancellationRequested)
-                {
-                    await taskContext.SwitchToMainThreadAsync();
-                    if (calendarUser == key) IsActivityCalendarLoading = false;
-                }
-            }
-        }, token).ConfigureAwait(false);
-    }
-
-    private async Task<bool> FetchActivityCalendarAsync(UserAndUid userAndUid, (Guid User, string Uid) key, CancellationToken token)
-    {
-
-        IGameRecordClient gameRecordClient = serviceProvider
-            .GetRequiredService<IOverseaSupportFactory<IGameRecordClient>>()
-            .CreateFor(userAndUid);
-
-        Response<ActCalendar> response = await gameRecordClient.GetActCalendarAsync(userAndUid, token).ConfigureAwait(false);
-
-        if (ResponseValidator.TryValidateWithoutUINotification(response, out ActCalendar? calendar))
-        {
-            token.ThrowIfCancellationRequested();
-            await taskContext.SwitchToMainThreadAsync();
-            token.ThrowIfCancellationRequested();
-            if (calendarUser != key) return true;
-            ActivityCalendar = calendar;
-            UpdateDisplayedActivityCards();
-            return true;
-        }
-
-        return false;
-    }
-
-    private ValueTask<bool> RetryInGameAsync(CancellationToken token) =>
-        RetryOptionalPartAsync(InGameRetryKey, ct => inGameLoad.RunAsync(loadToken => InitializeInGameAnnouncementAsync(loadToken).AsTask(), ct), token);
-
-    private ValueTask<bool> RetryHutaoAsync(CancellationToken token) =>
-        RetryOptionalPartAsync(HutaoRetryKey, ct => hutaoLoad.RunAsync(loadToken => InitializeHutaoAnnouncementAsync(loadToken).AsTask(), ct), token);
-
-    private ValueTask<bool> RetryMiyoliveAsync(CancellationToken token) =>
-        RetryOptionalPartAsync(MiyoliveRetryKey, ct => miyoliveLoad.RunAsync(loadToken => InitializeMiyoliveCodeAsync(loadToken).AsTask(), ct), token);
-
-    private ValueTask<bool> RetryCalendarAsync(CancellationToken token) =>
-        RetryOptionalPartAsync(CalendarRetryKey, ct => InitializeActivityCalendarAsync(ct).AsTask(), token);
-
-    private async ValueTask<bool> RetryOptionalPartAsync(string key, Func<CancellationToken, Task<bool>> load, CancellationToken token)
-    {
-        using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, CancellationToken, XamlApplicationLifetime.ShutdownToken);
-        token = linked.Token;
-        try
-        {
-            await metadataService.InitializeAsync().AsTask().WaitAsync(token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            bool success = await load(token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            if (success) networkRetryCoordinator.ClearPending(key);
-            else networkRetryCoordinator.MarkPending(key, SH.ViewModelMainNetworkConnectionFailedWillAutoRetry);
-            return success;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception exception) when (IsNetworkRelatedException(exception))
-        {
-            token.ThrowIfCancellationRequested();
-            networkRetryCoordinator.MarkPending(key, SH.ViewModelMainNetworkConnectionFailedWillAutoRetry);
-            return false;
         }
     }
 
@@ -486,68 +320,6 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
 
         await serviceProvider.GetRequiredService<IClipboardProvider>().SetTextAsync(code).ConfigureAwait(false);
         serviceProvider.GetRequiredService<IMessenger>().Send(InfoBarMessage.Success(SH.ViewPageAnnouncementRedeemCodeCopySucceed));
-    }
-
-    private void UpdateGreetingText()
-    {
-        taskContext.InvokeOnMainThread(UpdateGreetingTextCore);
-    }
-
-    private void UpdateGreetingTextCore()
-    {
-        // TODO avatar birthday override.
-        int rand = Random.Shared.Next(0, 1000);
-
-        if (rand is >= 0 and < 6)
-        {
-            GreetingText = SH.ViewPageHomeGreetingTextEasterEgg;
-        }
-        else if (rand is >= 6 and < 57)
-        {
-            // TODO: retrieve days
-            // GreetingText = string.Format(SH.ViewPageHomeGreetingTextEpic1, 0);
-        }
-        else if (rand is >= 57 and < 1000)
-        {
-            rand = Random.Shared.Next(0, 2);
-            if (rand is 0)
-            {
-                // TODO: impl game launch times
-                // GreetingText = string.Format(SH.ViewPageHomeGreetingTextCommon1, 0);
-            }
-            else if (rand is 1)
-            {
-                GreetingText = SH.FormatViewPageHomeGreetingTextCommon2(LocalSetting.Get(SettingKeys.LaunchTimes, 0));
-            }
-        }
-    }
-
-    private void RefreshDashboard()
-    {
-        taskContext.InvokeOnMainThread(InitializeDashboard);
-    }
-
-    private void MarkCalendarPendingForRetry()
-    {
-        if (XamlApplicationLifetime.Exiting || CancellationToken.IsCancellationRequested) return;
-        networkRetryCoordinator.MarkPending(CalendarRetryKey, SH.ViewModelMainNetworkConnectionFailedWillAutoRetry);
-    }
-
-    private void UpdateDisplayedActivityCards()
-    {
-        if (ActivityCalendar is null)
-        {
-            DisplayedActivityCards = [];
-            return;
-        }
-
-        bool includeUnscheduledActs = LocalSetting.Get(SettingKeys.HomeAnnouncementActPreviewEnabled, false);
-
-        ImmutableArray<Act> filtered = includeUnscheduledActs
-            ? ActivityCalendar.CompositeActs
-            : ActivityCalendar.CompositeActs.Where(static act => act.StartTimestamp > 0 && act.EndTimestamp > 0).ToImmutableArray();
-
-        DisplayedActivityCards = filtered;
     }
 
     private void InitializeDashboard()

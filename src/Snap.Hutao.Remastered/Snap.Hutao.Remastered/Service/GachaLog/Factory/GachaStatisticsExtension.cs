@@ -1,7 +1,6 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata.Abstraction;
 using Snap.Hutao.Remastered.ViewModel.GachaLog;
 using System.Collections.Concurrent;
@@ -26,18 +25,12 @@ public static class GachaStatisticsExtension
             // Mark the IsGuarantee
             foreach (SummaryItem item in summaryItems)
             {
-                // An item newer than the local metadata has no known rarity, so it must not decide whether
-                // the next featured 5-star was a guarantee.
-                if (item.Quality is not QualityType.QUALITY_NONE)
+                if (item.IsUp && !isPreviousUp)
                 {
-                    if (item.IsUp && !isPreviousUp)
-                    {
-                        item.IsGuarantee = true;
-                    }
-
-                    isPreviousUp = item.IsUp;
+                    item.IsGuarantee = true;
                 }
 
+                isPreviousUp = item.IsUp;
                 item.Color = GetUniqueColorByName(item.Name);
                 item.GuaranteeOrangeThreshold = guaranteeOrangeThreshold;
             }

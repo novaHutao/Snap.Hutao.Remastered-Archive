@@ -5,12 +5,12 @@
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <x:Double x:Key="CompatShadowThemeOpacity">0.14</x:Double>
-            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#E6FFFFFF"/>
+            <x:Double x:Key="CompatShadowThemeOpacity">0.07</x:Double>
+            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#F5FFFAF8"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <x:Double x:Key="CompatShadowThemeOpacity">0.28</x:Double>
-            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#D92C2C2C"/>
+            <x:Double x:Key="CompatShadowThemeOpacity">0.13</x:Double>
+            <SolidColorBrush x:Key="NativeHomeCardBackgroundBrush" Color="#F5262023"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <x:Double x:Key="CompatShadowThemeOpacity">0</x:Double>
@@ -82,10 +82,10 @@
         x:Key="NativeHomeCardButtonStyle"
         BasedOn="{StaticResource DefaultButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource SystemControlAcrylicElementBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource NativeHomeCardBackgroundBrush}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Template" Value="{StaticResource NativeHomeCardButtonTemplate}"/>
@@ -96,20 +96,20 @@
         x:Key="CompatCardShadow"
         BlurRadius="8"
         Opacity="{ThemeResource CompatShadowThemeOpacity}"
-        Offset="0,4,0"/>
+        Offset="0,2,0"/>
 
     <Style x:Key="BorderCardStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style x:Key="BorderShimmerStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
         <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource ControlAltFillColorSecondaryBrush}"/>
     </Style>
@@ -117,7 +117,7 @@
     <Style x:Key="SecondaryBorderCardStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
         <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
     </Style>
@@ -128,7 +128,7 @@
         TargetType="Border">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlAcrylicElementBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style
@@ -137,29 +137,29 @@
         TargetType="Border">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlChromeMediumAcrylicElementMediumBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style x:Key="GridCardStyle" TargetType="Grid">
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style x:Key="StackPanelCardStyle" TargetType="StackPanel">
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style x:Key="GridShimmerStyle" TargetType="Grid">
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
         <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource ControlAltFillColorSecondaryBrush}"/>
     </Style>
@@ -170,13 +170,13 @@
     -->
     <Style x:Key="HomeCardOverlayGridStyle" TargetType="Grid">
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource ControlAltFillColorTransparentBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlChromeMediumAcrylicElementMediumBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style x:Key="SecondaryGridCardStyle" TargetType="Grid">
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
         <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
     </Style>
@@ -187,7 +187,7 @@
         TargetType="Grid">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlAcrylicElementBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style
@@ -196,7 +196,7 @@
         TargetType="StackPanel">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoCardBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlAcrylicElementBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style
@@ -205,7 +205,7 @@
         TargetType="Grid">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="shuxcth:MaterialBackground.GlassBrush" Value="{ThemeResource HutaoSurfaceBrush}"/>
-        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource SystemControlChromeMediumAcrylicElementMediumBrush}"/>
+        <Setter Property="shuxcth:MaterialBackground.NativeBrush" Value="{ThemeResource Md3Surface}"/>
     </Style>
 
     <Style

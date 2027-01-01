@@ -1,0 +1,112 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="Md3HeroColor">#FFFFF8F7</Color>
+            <Color x:Key="Md3HeroEndColor">#18FFF8F7</Color>
+            <SolidColorBrush x:Key="Md3Primary" Color="#863C49"/>
+            <SolidColorBrush x:Key="Md3OnPrimary" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="Md3Container" Color="#F8FFD9DE"/>
+            <SolidColorBrush x:Key="Md3OnContainer" Color="#39101B"/>
+            <SolidColorBrush x:Key="Md3Surface" Color="#F5FFFAF8"/>
+            <SolidColorBrush x:Key="Md3Layer" Color="#F4F6ECEC"/>
+            <SolidColorBrush x:Key="Md3Base" Color="#FFFFF8F7"/>
+            <SolidColorBrush x:Key="Md3Ink" Color="#24191C"/>
+            <SolidColorBrush x:Key="Md3Outline" Color="#5E887176"/>
+            <SolidColorBrush x:Key="Md3Veil" Color="#3DFFF8F7"/>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#09FFF8F7"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#FFFFD9DE"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#39101B"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#FFF8C5CE"/>
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F2FFF8F7"/>
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F2FFF8F7"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#F5FFFAF8"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F3F7EDEE"/>
+            <SolidColorBrush x:Key="ButtonBackground" Color="#EFF6ECEC"/>
+            <SolidColorBrush x:Key="ButtonForeground" Color="#392C30"/>
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#863C49"/>
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="Md3HeroColor">#FF231B1E</Color>
+            <Color x:Key="Md3HeroEndColor">#18231B1E</Color>
+            <SolidColorBrush x:Key="Md3Primary" Color="#FFB2BB"/>
+            <SolidColorBrush x:Key="Md3OnPrimary" Color="#521122"/>
+            <SolidColorBrush x:Key="Md3Container" Color="#F8692736"/>
+            <SolidColorBrush x:Key="Md3OnContainer" Color="#FFDBDE"/>
+            <SolidColorBrush x:Key="Md3Surface" Color="#F5262023"/>
+            <SolidColorBrush x:Key="Md3Layer" Color="#F4332B30"/>
+            <SolidColorBrush x:Key="Md3Base" Color="#FF191316"/>
+            <SolidColorBrush x:Key="Md3Ink" Color="#F5E0E4"/>
+            <SolidColorBrush x:Key="Md3Outline" Color="#668F797F"/>
+            <SolidColorBrush x:Key="Md3Veil" Color="#40181114"/>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#0A181114"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#FF692736"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FFDBDE"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#FF823F50"/>
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F21C171A"/>
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F21C171A"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#F5272023"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F3332B30"/>
+            <SolidColorBrush x:Key="ButtonBackground" Color="#EF3E3338"/>
+            <SolidColorBrush x:Key="ButtonForeground" Color="#F5E0E4"/>
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFB2BB"/>
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#521122"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="Md3HeroColor" ResourceKey="SystemColorWindowColor"/>
+            <StaticResource x:Key="Md3HeroEndColor" ResourceKey="SystemColorWindowColor"/>
+            <SolidColorBrush x:Key="Md3Primary" Color="{ThemeResource SystemColorHighlightColor}"/>
+            <SolidColorBrush x:Key="Md3OnPrimary" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+            <SolidColorBrush x:Key="Md3Container" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="Md3OnContainer" Color="{ThemeResource SystemColorWindowTextColor}"/>
+            <SolidColorBrush x:Key="Md3Surface" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="Md3Layer" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="Md3Base" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="Md3Ink" Color="{ThemeResource SystemColorWindowTextColor}"/>
+            <SolidColorBrush x:Key="Md3Outline" Color="{ThemeResource SystemColorWindowTextColor}"/>
+            <SolidColorBrush x:Key="Md3Veil" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{ThemeResource SystemColorHighlightColor}"/>
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+            <SolidColorBrush x:Key="ButtonBackground" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+            <SolidColorBrush x:Key="ButtonForeground" Color="{ThemeResource SystemColorButtonTextColor}"/>
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHighlightColor}"/>
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <CornerRadius x:Key="ControlCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">24</CornerRadius>
+    <CornerRadius x:Key="NavigationViewItemCornerRadius">24</CornerRadius>
+    <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
+    <Style x:Key="Md3Action" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinWidth" Value="48"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="{ThemeResource Md3Container}"/>
+        <Setter Property="Foreground" Value="{ThemeResource Md3OnContainer}"/>
+    </Style>
+    <Style x:Key="Md3PrimaryAction" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="MinHeight" Value="44"/>
+        <Setter Property="Padding" Value="20,8"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="{ThemeResource Md3Primary}"/>
+        <Setter Property="Foreground" Value="{ThemeResource Md3OnPrimary}"/>
+    </Style>
+    <Style x:Key="Md3Dialog" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
+        <Setter Property="CornerRadius" Value="28"/>
+        <Setter Property="Background" Value="{ThemeResource Md3Surface}"/>
+        <Setter Property="Foreground" Value="{ThemeResource Md3Ink}"/>
+        <Setter Property="PrimaryButtonStyle" Value="{StaticResource Md3PrimaryAction}"/>
+        <Setter Property="SecondaryButtonStyle" Value="{StaticResource Md3Action}"/>
+        <Setter Property="CloseButtonStyle" Value="{StaticResource Md3Action}"/>
+    </Style>
+</ResourceDictionary>

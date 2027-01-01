@@ -2,15 +2,18 @@
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Entity;
+using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
 using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.Service;
+using Snap.Hutao.Remastered.Service.Calendar;
 using Snap.Hutao.Remastered.Service.Cultivation;
 using Snap.Hutao.Remastered.Service.Metadata;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
@@ -53,18 +56,56 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
         CultivateProject? cultivateProject = await cultivationService.GetCurrentProjectAsync().ConfigureAwait(false);
         TimeSpan serverTimeZoneOffset = cultivateProject?.ServerTimeZoneOffset ?? appOptions.CalendarServerTimeZoneOffset.Value;
 
+        CalendarMetadataContext metadata = await metadataService.GetContextAsync<CalendarMetadataContext>().ConfigureAwait(false);
+        DateTimeOffset today = PublicCalendarData.ServerDate(DateTimeOffset.UtcNow, serverTimeZoneOffset);
         IAdvancedCollectionView<CalendarDay> weekDays;
         using (ValueStopwatch.MeasureExecution(logger, nameof(CreateWeekDays)))
         {
-            weekDays = await CreateWeekDays(serverTimeZoneOffset).ConfigureAwait(false);
+            weekDays = await CreateWeekDays(metadata, today).ConfigureAwait(false);
         }
 
-        DateTime effectiveToday = DateTimeOffset.Now.ToOffset(serverTimeZoneOffset).Date;
         await taskContext.SwitchToMainThreadAsync();
 
         WeekDays = weekDays;
-        WeekDays.MoveCurrentTo(WeekDays.Source.SingleOrDefault(d => d.Date == effectiveToday));
+        WeekDays.MoveCurrentTo(WeekDays.Source.SingleOrDefault(d => d.Date == today));
         IsInitialized = true;
+        RefreshBirthdaysAsync(weekDays, metadata.Avatars).SafeForget();
+    }
+
+    private async Task RefreshBirthdaysAsync(IAdvancedCollectionView<CalendarDay> weekDays, ImmutableArray<Avatar> avatars)
+    {
+        // Show the local week before starting any network I/O. Do not reset the
+        // selection or rebuild the material lists when the public roster arrives.
+        await taskContext.SwitchToBackgroundAsync();
+        List<PublicBirthday> online = await PublicFeedClient.Shared
+            .GetBirthdaysAsync(cultureOptions.LanguageCode, HutaoRuntime.LocalCacheDirectory, XamlApplicationLifetime.ShutdownToken)
+            .ConfigureAwait(false);
+        if (online.Count == 0 || XamlApplicationLifetime.Exiting)
+        {
+            return;
+        }
+
+        IEnumerable<PublicBirthday> local = avatars.Select(a => new PublicBirthday(a.Id, a.Name,
+            (int)a.FetterInfo.BirthMonth, (int)a.FetterInfo.BirthDay, (int)a.Quality));
+        List<PublicBirthday> merged = PublicCalendarData.MergeBirthdays(local, online);
+        await taskContext.SwitchToMainThreadAsync();
+        if (IsViewUnloaded.Value || XamlApplicationLifetime.Exiting || !ReferenceEquals(WeekDays, weekDays))
+        {
+            return;
+        }
+
+        foreach (CalendarDay day in weekDays.Source)
+        {
+            day.BirthDayAvatars = [.. merged
+                .Where(b => b.Month == day.Date.Month && b.Day == day.Date.Day)
+                .Select(b => avatars.FirstOrDefault(a => (uint)a.Id == b.Id)?.ToItem<Item>() ?? new Item
+                {
+                    Id = b.Id,
+                    Name = b.Name,
+                    Quality = (QualityType)b.Rank,
+                    Icon = InstalledLocation.ToAbsoluteUri("ms-appx:///Resource/ItemIcon/UI_ImgSign_ItemIcon.png"),
+                })];
+        }
     }
 
     private static CalendarDay CreateCalendarDay(DateTimeOffset date, CalendarMetadataContext2 context2, ImmutableArray<CalendarMaterial> materials)
@@ -156,9 +197,8 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
         return default;
     }
 
-    private async ValueTask<IAdvancedCollectionView<CalendarDay>> CreateWeekDays(TimeSpan serverTimeZoneOffset)
+    private async ValueTask<IAdvancedCollectionView<CalendarDay>> CreateWeekDays(CalendarMetadataContext metadataContext, DateTimeOffset effectiveToday)
     {
-        CalendarMetadataContext metadataContext = await metadataService.GetContextAsync<CalendarMetadataContext>().ConfigureAwait(false);
         ILookup<MonthAndDay, Avatar> avatarBirthdays = metadataContext.Avatars.ToLookup(MonthAndDay.Create);
         ILookup<MaterialId, CalendarItem> materialItems = GetMaterialItemLookup(metadataContext);
 
@@ -198,7 +238,6 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
             [DayOfWeek.Saturday] = materials36,
         };
 
-        DateTimeOffset effectiveToday = DateTimeOffset.Now.ToOffset(serverTimeZoneOffset).Date;
         DayOfWeek firstDayOfWeek = cultureOptions.FirstDayOfWeek.Value;
         DateTimeOffset nearestStartOfWeek = effectiveToday.AddDays((int)firstDayOfWeek - (int)effectiveToday.DayOfWeek);
         if (nearestStartOfWeek > effectiveToday)
@@ -213,7 +252,7 @@ public sealed partial class CalendarViewModel : Abstraction.ViewModelSlim<Cultiv
                 DateTimeOffset date = nearestStartOfWeek.AddDays(i);
                 // 卡池/版本全开窗口内的日期与周日同理：不逐项列出素材，
                 // 让日历卡片在 Materials 为空时显示"全部材料副本均可挑战"的文字提示
-                ImmutableArray<CalendarMaterial> materials = metadataContext.GachaEvents.IsDateInAllMaterialsOpenWindow(DateOnly.FromDateTime(date.DateTime), serverTimeZoneOffset)
+                ImmutableArray<CalendarMaterial> materials = metadataContext.GachaEvents.IsDateInAllMaterialsOpenWindow(DateOnly.FromDateTime(date.DateTime), effectiveToday.Offset)
                     ? []
                     : dailyMaterials.GetValueOrDefault(date.DayOfWeek, []);
                 return CreateCalendarDay(date, context2, materials);

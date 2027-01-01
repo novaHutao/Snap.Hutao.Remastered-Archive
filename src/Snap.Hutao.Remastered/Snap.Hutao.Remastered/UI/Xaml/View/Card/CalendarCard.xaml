@@ -18,6 +18,7 @@
     xmlns:shvc="using:Snap.Hutao.Remastered.ViewModel.Calendar"
     xmlns:wl="using:WinUI.LiquidGlass"
     Height="{ThemeResource HomeAdaptiveCardHeight}"
+    AutomationProperties.AutomationId="HomeBirthdayCalendar"
     Padding="0"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch"
@@ -135,7 +136,7 @@
                                         Quality="{x:Bind Quality, Mode=OneWay}"/>
                                 </shuxcc:HorizontalCard.Left>
                                 <shuxcc:HorizontalCard.Right>
-                                    <TextBlock Margin="6,0" Text="{x:Bind Name, Mode=OneWay}"/>
+                                    <TextBlock Margin="6,0" AutomationProperties.AutomationId="HomeBirthdayName" Text="{x:Bind Name, Mode=OneWay}"/>
                                 </shuxcc:HorizontalCard.Right>
                             </shuxcc:HorizontalCard>
                         </DataTemplate>

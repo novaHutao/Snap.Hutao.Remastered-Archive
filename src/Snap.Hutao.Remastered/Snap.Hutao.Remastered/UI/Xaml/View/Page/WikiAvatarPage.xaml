@@ -23,7 +23,6 @@
     xmlns:shuxdcs="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter.Specialized"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shuxvs="using:Snap.Hutao.Remastered.UI.Xaml.View.Specialized"
-    xmlns:shvc="using:Snap.Hutao.Remastered.ViewModel.Complex"
     xmlns:shvw="using:Snap.Hutao.Remastered.ViewModel.Wiki"
     xmlns:wl="using:WinUI.LiquidGlass"
     x:Name="RootPage"
@@ -233,70 +232,20 @@
             </Grid>
         </DataTemplate>
 
-        <DataTemplate x:Key="CollocationTemplate" x:DataType="shvc:CollocationView">
+        <DataTemplate x:Key="WikiEquipmentTemplate" x:DataType="shvw:WikiEquipmentItem">
             <Grid>
                 <shuxcc:HorizontalCard>
                     <shuxcc:HorizontalCard.Left>
-                        <shuxc:ItemIcon
-                            Width="48"
-                            Height="48"
-                            Icon="{x:Bind Icon, Mode=OneWay}"
-                            Quality="{x:Bind Quality, Mode=OneWay}"/>
+                        <shuxc:ItemIcon Width="48" Height="48" Icon="{x:Bind Icon}" Quality="{x:Bind Quality}"/>
                     </shuxcc:HorizontalCard.Left>
                     <shuxcc:HorizontalCard.Right>
-                        <StackPanel Margin="8,0,0,0" HorizontalAlignment="Left">
-                            <TextBlock Text="{x:Bind Name, Mode=OneWay}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock
-                                    Opacity="0.7"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind Rate, Mode=OneWay}"/>
-                                <shuxct:RateDeltaTextBlock
-                                    Opacity="0.7"
-                                    Text="{x:Bind RateDelta, Mode=OneWay}"
-                                    TextStyle="{StaticResource CaptionTextBlockStyle}"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </shuxcc:HorizontalCard.Right>
-                </shuxcc:HorizontalCard>
-            </Grid>
-        </DataTemplate>
-
-        <DataTemplate x:Key="CollocationReliquaryTemplate" x:DataType="shvc:ReliquarySetView">
-            <Grid>
-                <shuxcc:HorizontalCard>
-                    <shuxcc:HorizontalCard.Left>
-                        <Grid Width="48" Height="48">
-                            <shuxc:ItemIcon
-                                Width="48"
-                                Height="48"
-                                Icon="{x:Bind Icon, Mode=OneWay}"
-                                Quality="QUALITY_ORANGE"/>
-                            <shuxci:CachedImage
-                                Width="32"
-                                Margin="0,0,2,2"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Source="{x:Bind SecondaryIcon, Mode=OneWay}"
-                                Visibility="{x:Bind SecondaryIcon, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
-                        </Grid>
-                    </shuxcc:HorizontalCard.Left>
-                    <shuxcc:HorizontalCard.Right>
-                        <StackPanel Margin="8,0,8,0" HorizontalAlignment="Left">
+                        <StackPanel Margin="8,0" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}"/>
                             <TextBlock
-                                Text="{x:Bind Name, Mode=OneWay}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap"/>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock
-                                    Opacity="0.7"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind Rate, Mode=OneWay}"/>
-                                <shuxct:RateDeltaTextBlock
-                                    Opacity="0.7"
-                                    Text="{x:Bind RateDelta, Mode=OneWay}"
-                                    TextStyle="{StaticResource CaptionTextBlockStyle}"/>
-                            </StackPanel>
+                                Opacity="0.7"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Category}"
+                                TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </shuxcc:HorizontalCard.Right>
                 </shuxcc:HorizontalCard>
@@ -739,58 +688,41 @@
 
                                                 <!--  搭配  -->
                                                 <Border
-                                                    Height="176"
                                                     Padding="16"
                                                     Style="{ThemeResource BorderShimmerStyle}"
-                                                    Visibility="{x:Bind ViewModel.IsCollocationLoading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                                <Border
-                                                    Padding="16"
-                                                    Style="{ThemeResource BorderShimmerStyle}"
-                                                    Visibility="{x:Bind ViewModel.Avatars.CurrentItem.CollocationView, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
-                                                    <Grid ColumnSpacing="8" RowSpacing="8">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition/>
-                                                            <ColumnDefinition/>
-                                                            <ColumnDefinition/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition/>
-                                                            <RowDefinition/>
-                                                        </Grid.RowDefinitions>
+                                                    Visibility="{x:Bind ViewModel.EquipmentGuide.Items.IsDefaultOrEmpty, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+                                                    <StackPanel Spacing="8">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                AutomationProperties.AutomationId="WikiAvatarPairings"
+                                                                Style="{StaticResource BaseTextBlockStyle}"
+                                                                Text="{x:Bind ViewModel.EquipmentGuide.Header, Mode=OneWay}"/>
+                                                            <HyperlinkButton
+                                                                Content="BWIKI"
+                                                                NavigateUri="{x:Bind ViewModel.EquipmentGuide.Source, Mode=OneWay}"
+                                                                Visibility="{x:Bind ViewModel.EquipmentGuide.Source, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
+                                                            <HyperlinkButton
+                                                                Content="CC BY-NC-SA 4.0"
+                                                                NavigateUri="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                                                                Visibility="{x:Bind ViewModel.EquipmentGuide.IsGuide, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                                                        </StackPanel>
                                                         <TextBlock
-                                                            Grid.Row="0"
-                                                            Grid.Column="0"
-                                                            Style="{StaticResource BaseTextBlockStyle}"
-                                                            Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarTeamCombinationHeader}"/>
-                                                        <TextBlock
-                                                            Grid.Row="0"
-                                                            Grid.Column="1"
-                                                            Style="{StaticResource BaseTextBlockStyle}"
-                                                            Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarWeaponCombinationHeader}"/>
-                                                        <TextBlock
-                                                            Grid.Row="0"
-                                                            Grid.Column="2"
-                                                            Style="{StaticResource BaseTextBlockStyle}"
-                                                            Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarArtifactSetCombinationHeader}"/>
+                                                            AutomationProperties.AutomationId="WikiAvatarAbyss"
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Text="{x:Bind ViewModel.EquipmentGuide.Pairings, Mode=OneWay}"
+                                                            TextWrapping="Wrap"
+                                                            Visibility="{x:Bind ViewModel.EquipmentGuide.Pairings, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
                                                         <ItemsControl
-                                                            Grid.Row="1"
-                                                            Grid.Column="0"
-                                                            ItemTemplate="{StaticResource CollocationTemplate}"
-                                                            ItemsPanel="{StaticResource StackPanelSpacing4Template}"
-                                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(ViewModel.Avatars.CurrentItem.CollocationView.Avatars, ViewModel.Avatars.CurrentItem.CollocationView.Avatars.IsDefaultOrEmpty), Mode=OneWay}"/>
-                                                        <ItemsControl
-                                                            Grid.Row="1"
-                                                            Grid.Column="1"
-                                                            ItemTemplate="{StaticResource CollocationTemplate}"
-                                                            ItemsPanel="{StaticResource StackPanelSpacing4Template}"
-                                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(ViewModel.Avatars.CurrentItem.CollocationView.Weapons, ViewModel.Avatars.CurrentItem.CollocationView.Weapons.IsDefaultOrEmpty), Mode=OneWay}"/>
-                                                        <ItemsControl
-                                                            Grid.Row="1"
-                                                            Grid.Column="2"
-                                                            ItemTemplate="{StaticResource CollocationReliquaryTemplate}"
-                                                            ItemsPanel="{StaticResource StackPanelSpacing4Template}"
-                                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(ViewModel.Avatars.CurrentItem.CollocationView.ReliquarySets, ViewModel.Avatars.CurrentItem.CollocationView.ReliquarySets.IsDefaultOrEmpty), Mode=OneWay}"/>
-                                                    </Grid>
+                                                            ItemTemplate="{StaticResource WikiEquipmentTemplate}"
+                                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(ViewModel.EquipmentGuide.Items, ViewModel.EquipmentGuide.Items.IsDefaultOrEmpty), Mode=OneWay}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <shuxcp:UniformPanel ColumnSpacing="8" MinItemWidth="190" RowSpacing="8"/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                        </ItemsControl>
+                                                    </StackPanel>
                                                 </Border>
 
                                                 <!--  立绘  -->
@@ -887,7 +819,7 @@
                                                                     <shuxci:CachedImage
                                                                         Grid.RowSpan="2"
                                                                         Grid.Column="0"
-                                                                        Source="https://api.snaphutaorp.org/static/raw/AvatarIconCircle/UI_AvatarIcon_71045_Circle.png"
+                                                                        Source="https://static-hutao.dakang233.com/static/raw/AvatarIconCircle/UI_AvatarIcon_71045_Circle.png"
                                                                         Stretch="Uniform"/>
                                                                 </Grid>
                                                             </Grid>

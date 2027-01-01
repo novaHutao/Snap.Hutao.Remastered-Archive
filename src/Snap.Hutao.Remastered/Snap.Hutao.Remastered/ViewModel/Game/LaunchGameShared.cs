@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Millennium-Science-Technology-R-D-Inst. All rights reserved.
 // Licensed under the MIT license.
@@ -6,6 +6,7 @@
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
+using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game;
 using Snap.Hutao.Remastered.Service.Game.AdvancedStart;
 using Snap.Hutao.Remastered.Service.Game.AdvancedStart.Model;
@@ -20,6 +21,7 @@ using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
 using Snap.Hutao.Remastered.UI.Xaml.View.Page;
 using Snap.Hutao.Remastered.ViewModel.User;
+using System.IO;
 
 namespace Snap.Hutao.Remastered.ViewModel.Game;
 
@@ -33,7 +35,6 @@ public sealed partial class LaunchGameShared
     private readonly ITaskContext taskContext;
     private readonly IGameService gameService;
     private readonly IMessenger messenger;
-    private readonly IAdvancedStartProgramLauncher advancedStartProgramLauncher;
 
     private bool resuming;
 
@@ -113,10 +114,6 @@ public sealed partial class LaunchGameShared
 
                 await invoker.InvokeAsync(context).ConfigureAwait(false);
             }
-            catch (LaunchGuidanceException ex)
-            {
-                scope.ServiceProvider.GetRequiredService<IMessenger>().Send(InfoBarMessage.Error(ex.Title, ex.Message));
-            }
             catch (Exception ex)
             {
                 scope.ServiceProvider.GetRequiredService<IMessenger>().Send(InfoBarMessage.Error(ex));
@@ -161,10 +158,6 @@ public sealed partial class LaunchGameShared
                     };
 
                     await new ResumeLaunchExecutionInvoker().InvokeAsync(context).ConfigureAwait(false);
-                }
-                catch (LaunchGuidanceException ex)
-                {
-                    messenger.Send(InfoBarMessage.Error(ex.Title, ex.Message));
                 }
                 catch (Exception ex)
                 {
@@ -231,7 +224,7 @@ public sealed partial class LaunchGameShared
                     }
                 }
 
-                if (!advancedStartProgramLauncher.IsAvailable(entry.Path))
+                if (string.IsNullOrWhiteSpace(entry.Path) || !File.Exists(entry.Path))
                 {
                     messenger.Send(InfoBarMessage.Error(SH.ViewModelLaunchGameAdvancedStartProgramNotExists, entry.Path));
                     return;
@@ -239,7 +232,7 @@ public sealed partial class LaunchGameShared
 
                 try
                 {
-                    advancedStartProgramLauncher.Launch(entry.Path);
+                    ProcessFactory.StartUsingShellExecute(string.Empty, entry.Path);
                 }
                 catch (Exception ex)
                 {
@@ -290,8 +283,8 @@ public sealed partial class LaunchGameShared
 
                 await taskContext.SwitchToMainThreadAsync();
 
-                dialog.KnownSchemes = KnownLaunchSchemes.EnumerateNotCompatOnly(isOversea).ToList();
-                dialog.SelectedScheme = dialog.KnownSchemes.First();
+                dialog.KnownSchemes = KnownLaunchSchemes.Values.Where(scheme => scheme.IsOversea == isOversea).ToList();
+                dialog.SelectedScheme = dialog.KnownSchemes.First(scheme => scheme.IsNotCompatOnly);
 
                 if (await dialog.GetLaunchSchemeAsync().ConfigureAwait(false) is not (true, { } launchScheme))
                 {

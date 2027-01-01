@@ -16,7 +16,7 @@ namespace Snap.Hutao.Remastered.Model.Entity.Database.Compiled;
 public partial class AppDbContextModel
 {
     private AppDbContextModel()
-        : base(skipDetectChanges: false, modelId: new Guid("bf1774e1-8cfa-d64e-8433-250ec96776f5"), entityTypeCount: 26)
+        : base(skipDetectChanges: false, modelId: new Guid("89a22548-4403-14b2-8195-92135fa271e9"), entityTypeCount: 25)
     {
     }
 
@@ -41,7 +41,6 @@ public partial class AppDbContextModel
         var gameAccount = GameAccountEntityType.Create(this);
         var hardChallengeEntry = HardChallengeEntryEntityType.Create(this);
         var inventoryItem = InventoryItemEntityType.Create(this);
-        var launchGamePresetConfig = LaunchGamePresetConfigEntityType.Create(this);
         var objectCacheEntry = ObjectCacheEntryEntityType.Create(this);
         var roleCombatEntry = RoleCombatEntryEntityType.Create(this);
         var settingEntry = SettingEntryEntityType.Create(this);
@@ -78,7 +77,6 @@ public partial class AppDbContextModel
         GameAccountEntityType.CreateAnnotations(gameAccount);
         HardChallengeEntryEntityType.CreateAnnotations(hardChallengeEntry);
         InventoryItemEntityType.CreateAnnotations(inventoryItem);
-        LaunchGamePresetConfigEntityType.CreateAnnotations(launchGamePresetConfig);
         ObjectCacheEntryEntityType.CreateAnnotations(objectCacheEntry);
         RoleCombatEntryEntityType.CreateAnnotations(roleCombatEntry);
         SettingEntryEntityType.CreateAnnotations(settingEntry);
@@ -1400,56 +1398,10 @@ public partial class AppDbContextModel
         RelationalModel.CreateColumnMapping(itemIdColumn3, inventoryItem.FindProperty("ItemId")!, inventory_itemsTableMapping);
         RelationalModel.CreateColumnMapping(projectIdColumn0, inventoryItem.FindProperty("ProjectId")!, inventory_itemsTableMapping);
 
-        var launchGamePresetConfig = FindEntityType("Snap.Hutao.Remastered.Model.Entity.LaunchGamePresetConfig")!;
-
-        var defaultTableMappings18 = new List<TableMappingBase<ColumnMappingBase>>();
-        launchGamePresetConfig.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings18);
-        var snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.LaunchGamePresetConfig", null, relationalModel);
-        var innerIdColumnBase16 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase);
-        snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase.Columns.Add("InnerId", innerIdColumnBase16);
-        var isActiveColumnBase0 = new ColumnBase<ColumnMappingBase>("IsActive", "INTEGER", snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase);
-        snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase.Columns.Add("IsActive", isActiveColumnBase0);
-        var nameColumnBase4 = new ColumnBase<ColumnMappingBase>("Name", "TEXT", snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase);
-        snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase.Columns.Add("Name", nameColumnBase4);
-        var settingsJsonColumnBase = new ColumnBase<ColumnMappingBase>("SettingsJson", "TEXT", snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase);
-        snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase.Columns.Add("SettingsJson", settingsJsonColumnBase);
-        relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.LaunchGamePresetConfig", snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase);
-        var snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase = new TableMappingBase<ColumnMappingBase>(launchGamePresetConfig, snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase, null);
-        snapHutaoRemasteredModelEntityLaunchGamePresetConfigTableBase.AddTypeMapping(snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase, false);
-        defaultTableMappings18.Add(snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase16, launchGamePresetConfig.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)isActiveColumnBase0, launchGamePresetConfig.FindProperty("IsActive")!, snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)nameColumnBase4, launchGamePresetConfig.FindProperty("Name")!, snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)settingsJsonColumnBase, launchGamePresetConfig.FindProperty("SettingsJson")!, snapHutaoRemasteredModelEntityLaunchGamePresetConfigMappingBase);
-
-        var tableMappings18 = new List<TableMapping>();
-        launchGamePresetConfig.SetRuntimeAnnotation("Relational:TableMappings", tableMappings18);
-        var launch_game_preset_configTable = new Table("launch_game_preset_config", null, relationalModel);
-        var innerIdColumn16 = new Column("InnerId", "TEXT", launch_game_preset_configTable);
-        launch_game_preset_configTable.Columns.Add("InnerId", innerIdColumn16);
-        innerIdColumn16.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn16);
-        var isActiveColumn0 = new Column("IsActive", "INTEGER", launch_game_preset_configTable);
-        launch_game_preset_configTable.Columns.Add("IsActive", isActiveColumn0);
-        isActiveColumn0.Accessors = ColumnAccessorsFactory.CreateGeneric<bool>(isActiveColumn0);
-        var nameColumn4 = new Column("Name", "TEXT", launch_game_preset_configTable);
-        launch_game_preset_configTable.Columns.Add("Name", nameColumn4);
-        nameColumn4.Accessors = ColumnAccessorsFactory.CreateGeneric<string>(nameColumn4);
-        var settingsJsonColumn = new Column("SettingsJson", "TEXT", launch_game_preset_configTable);
-        launch_game_preset_configTable.Columns.Add("SettingsJson", settingsJsonColumn);
-        settingsJsonColumn.Accessors = ColumnAccessorsFactory.CreateGeneric<string>(settingsJsonColumn);
-        relationalModel.Tables.Add(("launch_game_preset_config", null), launch_game_preset_configTable);
-        var launch_game_preset_configTableMapping = new TableMapping(launchGamePresetConfig, launch_game_preset_configTable, null);
-        launch_game_preset_configTable.AddTypeMapping(launch_game_preset_configTableMapping, false);
-        tableMappings18.Add(launch_game_preset_configTableMapping);
-        RelationalModel.CreateColumnMapping(innerIdColumn16, launchGamePresetConfig.FindProperty("InnerId")!, launch_game_preset_configTableMapping);
-        RelationalModel.CreateColumnMapping(isActiveColumn0, launchGamePresetConfig.FindProperty("IsActive")!, launch_game_preset_configTableMapping);
-        RelationalModel.CreateColumnMapping(nameColumn4, launchGamePresetConfig.FindProperty("Name")!, launch_game_preset_configTableMapping);
-        RelationalModel.CreateColumnMapping(settingsJsonColumn, launchGamePresetConfig.FindProperty("SettingsJson")!, launch_game_preset_configTableMapping);
-
         var objectCacheEntry = FindEntityType("Snap.Hutao.Remastered.Model.Entity.ObjectCacheEntry")!;
 
-        var defaultTableMappings19 = new List<TableMappingBase<ColumnMappingBase>>();
-        objectCacheEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings19);
+        var defaultTableMappings18 = new List<TableMappingBase<ColumnMappingBase>>();
+        objectCacheEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings18);
         var snapHutaoRemasteredModelEntityObjectCacheEntryTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.ObjectCacheEntry", null, relationalModel);
         var expireTimeColumnBase = new ColumnBase<ColumnMappingBase>("ExpireTime", "TEXT", snapHutaoRemasteredModelEntityObjectCacheEntryTableBase);
         snapHutaoRemasteredModelEntityObjectCacheEntryTableBase.Columns.Add("ExpireTime", expireTimeColumnBase);
@@ -1463,13 +1415,13 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.ObjectCacheEntry", snapHutaoRemasteredModelEntityObjectCacheEntryTableBase);
         var snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase = new TableMappingBase<ColumnMappingBase>(objectCacheEntry, snapHutaoRemasteredModelEntityObjectCacheEntryTableBase, null);
         snapHutaoRemasteredModelEntityObjectCacheEntryTableBase.AddTypeMapping(snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase, false);
-        defaultTableMappings19.Add(snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase);
+        defaultTableMappings18.Add(snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)keyColumnBase, objectCacheEntry.FindProperty("Key")!, snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)expireTimeColumnBase, objectCacheEntry.FindProperty("ExpireTime")!, snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)valueColumnBase, objectCacheEntry.FindProperty("Value")!, snapHutaoRemasteredModelEntityObjectCacheEntryMappingBase);
 
-        var tableMappings19 = new List<TableMapping>();
-        objectCacheEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings19);
+        var tableMappings18 = new List<TableMapping>();
+        objectCacheEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings18);
         var object_cacheTable = new Table("object_cache", null, relationalModel);
         var keyColumn = new Column("Key", "TEXT", object_cacheTable);
         object_cacheTable.Columns.Add("Key", keyColumn);
@@ -1486,18 +1438,18 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("object_cache", null), object_cacheTable);
         var object_cacheTableMapping = new TableMapping(objectCacheEntry, object_cacheTable, null);
         object_cacheTable.AddTypeMapping(object_cacheTableMapping, false);
-        tableMappings19.Add(object_cacheTableMapping);
+        tableMappings18.Add(object_cacheTableMapping);
         RelationalModel.CreateColumnMapping(keyColumn, objectCacheEntry.FindProperty("Key")!, object_cacheTableMapping);
         RelationalModel.CreateColumnMapping(expireTimeColumn, objectCacheEntry.FindProperty("ExpireTime")!, object_cacheTableMapping);
         RelationalModel.CreateColumnMapping(valueColumn, objectCacheEntry.FindProperty("Value")!, object_cacheTableMapping);
 
         var roleCombatEntry = FindEntityType("Snap.Hutao.Remastered.Model.Entity.RoleCombatEntry")!;
 
-        var defaultTableMappings20 = new List<TableMappingBase<ColumnMappingBase>>();
-        roleCombatEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings20);
+        var defaultTableMappings19 = new List<TableMappingBase<ColumnMappingBase>>();
+        roleCombatEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings19);
         var snapHutaoRemasteredModelEntityRoleCombatEntryTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.RoleCombatEntry", null, relationalModel);
-        var innerIdColumnBase17 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityRoleCombatEntryTableBase);
-        snapHutaoRemasteredModelEntityRoleCombatEntryTableBase.Columns.Add("InnerId", innerIdColumnBase17);
+        var innerIdColumnBase16 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityRoleCombatEntryTableBase);
+        snapHutaoRemasteredModelEntityRoleCombatEntryTableBase.Columns.Add("InnerId", innerIdColumnBase16);
         var roleCombatDataColumnBase = new ColumnBase<ColumnMappingBase>("RoleCombatData", "TEXT", snapHutaoRemasteredModelEntityRoleCombatEntryTableBase);
         snapHutaoRemasteredModelEntityRoleCombatEntryTableBase.Columns.Add("RoleCombatData", roleCombatDataColumnBase);
         var scheduleIdColumnBase1 = new ColumnBase<ColumnMappingBase>("ScheduleId", "INTEGER", snapHutaoRemasteredModelEntityRoleCombatEntryTableBase);
@@ -1507,18 +1459,18 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.RoleCombatEntry", snapHutaoRemasteredModelEntityRoleCombatEntryTableBase);
         var snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase = new TableMappingBase<ColumnMappingBase>(roleCombatEntry, snapHutaoRemasteredModelEntityRoleCombatEntryTableBase, null);
         snapHutaoRemasteredModelEntityRoleCombatEntryTableBase.AddTypeMapping(snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase, false);
-        defaultTableMappings20.Add(snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase17, roleCombatEntry.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
+        defaultTableMappings19.Add(snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
+        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase16, roleCombatEntry.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)roleCombatDataColumnBase, roleCombatEntry.FindProperty("RoleCombatData")!, snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)scheduleIdColumnBase1, roleCombatEntry.FindProperty("ScheduleId")!, snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)uidColumnBase3, roleCombatEntry.FindProperty("Uid")!, snapHutaoRemasteredModelEntityRoleCombatEntryMappingBase);
 
-        var tableMappings20 = new List<TableMapping>();
-        roleCombatEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings20);
+        var tableMappings19 = new List<TableMapping>();
+        roleCombatEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings19);
         var role_combatsTable = new Table("role_combats", null, relationalModel);
-        var innerIdColumn17 = new Column("InnerId", "TEXT", role_combatsTable);
-        role_combatsTable.Columns.Add("InnerId", innerIdColumn17);
-        innerIdColumn17.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn17);
+        var innerIdColumn16 = new Column("InnerId", "TEXT", role_combatsTable);
+        role_combatsTable.Columns.Add("InnerId", innerIdColumn16);
+        innerIdColumn16.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn16);
         var roleCombatDataColumn = new Column("RoleCombatData", "TEXT", role_combatsTable);
         role_combatsTable.Columns.Add("RoleCombatData", roleCombatDataColumn);
         roleCombatDataColumn.Accessors = ColumnAccessorsFactory.CreateGeneric<string>(roleCombatDataColumn);
@@ -1531,16 +1483,16 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("role_combats", null), role_combatsTable);
         var role_combatsTableMapping = new TableMapping(roleCombatEntry, role_combatsTable, null);
         role_combatsTable.AddTypeMapping(role_combatsTableMapping, false);
-        tableMappings20.Add(role_combatsTableMapping);
-        RelationalModel.CreateColumnMapping(innerIdColumn17, roleCombatEntry.FindProperty("InnerId")!, role_combatsTableMapping);
+        tableMappings19.Add(role_combatsTableMapping);
+        RelationalModel.CreateColumnMapping(innerIdColumn16, roleCombatEntry.FindProperty("InnerId")!, role_combatsTableMapping);
         RelationalModel.CreateColumnMapping(roleCombatDataColumn, roleCombatEntry.FindProperty("RoleCombatData")!, role_combatsTableMapping);
         RelationalModel.CreateColumnMapping(scheduleIdColumn1, roleCombatEntry.FindProperty("ScheduleId")!, role_combatsTableMapping);
         RelationalModel.CreateColumnMapping(uidColumn3, roleCombatEntry.FindProperty("Uid")!, role_combatsTableMapping);
 
         var settingEntry = FindEntityType("Snap.Hutao.Remastered.Model.Entity.SettingEntry")!;
 
-        var defaultTableMappings21 = new List<TableMappingBase<ColumnMappingBase>>();
-        settingEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings21);
+        var defaultTableMappings20 = new List<TableMappingBase<ColumnMappingBase>>();
+        settingEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings20);
         var snapHutaoRemasteredModelEntitySettingEntryTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.SettingEntry", null, relationalModel);
         var keyColumnBase0 = new ColumnBase<ColumnMappingBase>("Key", "TEXT", snapHutaoRemasteredModelEntitySettingEntryTableBase);
         snapHutaoRemasteredModelEntitySettingEntryTableBase.Columns.Add("Key", keyColumnBase0);
@@ -1552,12 +1504,12 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.SettingEntry", snapHutaoRemasteredModelEntitySettingEntryTableBase);
         var snapHutaoRemasteredModelEntitySettingEntryMappingBase = new TableMappingBase<ColumnMappingBase>(settingEntry, snapHutaoRemasteredModelEntitySettingEntryTableBase, null);
         snapHutaoRemasteredModelEntitySettingEntryTableBase.AddTypeMapping(snapHutaoRemasteredModelEntitySettingEntryMappingBase, false);
-        defaultTableMappings21.Add(snapHutaoRemasteredModelEntitySettingEntryMappingBase);
+        defaultTableMappings20.Add(snapHutaoRemasteredModelEntitySettingEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)keyColumnBase0, settingEntry.FindProperty("Key")!, snapHutaoRemasteredModelEntitySettingEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)valueColumnBase0, settingEntry.FindProperty("Value")!, snapHutaoRemasteredModelEntitySettingEntryMappingBase);
 
-        var tableMappings21 = new List<TableMapping>();
-        settingEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings21);
+        var tableMappings20 = new List<TableMapping>();
+        settingEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings20);
         var settingsTable = new Table("settings", null, relationalModel);
         var keyColumn0 = new Column("Key", "TEXT", settingsTable);
         settingsTable.Columns.Add("Key", keyColumn0);
@@ -1571,17 +1523,17 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("settings", null), settingsTable);
         var settingsTableMapping = new TableMapping(settingEntry, settingsTable, null);
         settingsTable.AddTypeMapping(settingsTableMapping, false);
-        tableMappings21.Add(settingsTableMapping);
+        tableMappings20.Add(settingsTableMapping);
         RelationalModel.CreateColumnMapping(keyColumn0, settingEntry.FindProperty("Key")!, settingsTableMapping);
         RelationalModel.CreateColumnMapping(valueColumn0, settingEntry.FindProperty("Value")!, settingsTableMapping);
 
         var spiralAbyssEntry = FindEntityType("Snap.Hutao.Remastered.Model.Entity.SpiralAbyssEntry")!;
 
-        var defaultTableMappings22 = new List<TableMappingBase<ColumnMappingBase>>();
-        spiralAbyssEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings22);
+        var defaultTableMappings21 = new List<TableMappingBase<ColumnMappingBase>>();
+        spiralAbyssEntry.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings21);
         var snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.SpiralAbyssEntry", null, relationalModel);
-        var innerIdColumnBase18 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase);
-        snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase.Columns.Add("InnerId", innerIdColumnBase18);
+        var innerIdColumnBase17 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase);
+        snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase.Columns.Add("InnerId", innerIdColumnBase17);
         var scheduleIdColumnBase2 = new ColumnBase<ColumnMappingBase>("ScheduleId", "INTEGER", snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase);
         snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase.Columns.Add("ScheduleId", scheduleIdColumnBase2);
         var spiralAbyssColumnBase = new ColumnBase<ColumnMappingBase>("SpiralAbyss", "TEXT", snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase);
@@ -1591,18 +1543,18 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.SpiralAbyssEntry", snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase);
         var snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase = new TableMappingBase<ColumnMappingBase>(spiralAbyssEntry, snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase, null);
         snapHutaoRemasteredModelEntitySpiralAbyssEntryTableBase.AddTypeMapping(snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase, false);
-        defaultTableMappings22.Add(snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase18, spiralAbyssEntry.FindProperty("InnerId")!, snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
+        defaultTableMappings21.Add(snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
+        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase17, spiralAbyssEntry.FindProperty("InnerId")!, snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)scheduleIdColumnBase2, spiralAbyssEntry.FindProperty("ScheduleId")!, snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)spiralAbyssColumnBase, spiralAbyssEntry.FindProperty("SpiralAbyss")!, snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)uidColumnBase4, spiralAbyssEntry.FindProperty("Uid")!, snapHutaoRemasteredModelEntitySpiralAbyssEntryMappingBase);
 
-        var tableMappings22 = new List<TableMapping>();
-        spiralAbyssEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings22);
+        var tableMappings21 = new List<TableMapping>();
+        spiralAbyssEntry.SetRuntimeAnnotation("Relational:TableMappings", tableMappings21);
         var spiral_abyssesTable = new Table("spiral_abysses", null, relationalModel);
-        var innerIdColumn18 = new Column("InnerId", "TEXT", spiral_abyssesTable);
-        spiral_abyssesTable.Columns.Add("InnerId", innerIdColumn18);
-        innerIdColumn18.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn18);
+        var innerIdColumn17 = new Column("InnerId", "TEXT", spiral_abyssesTable);
+        spiral_abyssesTable.Columns.Add("InnerId", innerIdColumn17);
+        innerIdColumn17.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn17);
         var scheduleIdColumn2 = new Column("ScheduleId", "INTEGER", spiral_abyssesTable);
         spiral_abyssesTable.Columns.Add("ScheduleId", scheduleIdColumn2);
         scheduleIdColumn2.Accessors = ColumnAccessorsFactory.CreateGeneric<uint>(scheduleIdColumn2);
@@ -1615,23 +1567,23 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("spiral_abysses", null), spiral_abyssesTable);
         var spiral_abyssesTableMapping = new TableMapping(spiralAbyssEntry, spiral_abyssesTable, null);
         spiral_abyssesTable.AddTypeMapping(spiral_abyssesTableMapping, false);
-        tableMappings22.Add(spiral_abyssesTableMapping);
-        RelationalModel.CreateColumnMapping(innerIdColumn18, spiralAbyssEntry.FindProperty("InnerId")!, spiral_abyssesTableMapping);
+        tableMappings21.Add(spiral_abyssesTableMapping);
+        RelationalModel.CreateColumnMapping(innerIdColumn17, spiralAbyssEntry.FindProperty("InnerId")!, spiral_abyssesTableMapping);
         RelationalModel.CreateColumnMapping(scheduleIdColumn2, spiralAbyssEntry.FindProperty("ScheduleId")!, spiral_abyssesTableMapping);
         RelationalModel.CreateColumnMapping(spiralAbyssColumn, spiralAbyssEntry.FindProperty("SpiralAbyss")!, spiral_abyssesTableMapping);
         RelationalModel.CreateColumnMapping(uidColumn4, spiralAbyssEntry.FindProperty("Uid")!, spiral_abyssesTableMapping);
 
         var uidProfilePicture = FindEntityType("Snap.Hutao.Remastered.Model.Entity.UidProfilePicture")!;
 
-        var defaultTableMappings23 = new List<TableMappingBase<ColumnMappingBase>>();
-        uidProfilePicture.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings23);
+        var defaultTableMappings22 = new List<TableMappingBase<ColumnMappingBase>>();
+        uidProfilePicture.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings22);
         var snapHutaoRemasteredModelEntityUidProfilePictureTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.UidProfilePicture", null, relationalModel);
         var avatarIdColumnBase1 = new ColumnBase<ColumnMappingBase>("AvatarId", "INTEGER", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
         snapHutaoRemasteredModelEntityUidProfilePictureTableBase.Columns.Add("AvatarId", avatarIdColumnBase1);
         var costumeIdColumnBase = new ColumnBase<ColumnMappingBase>("CostumeId", "INTEGER", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
         snapHutaoRemasteredModelEntityUidProfilePictureTableBase.Columns.Add("CostumeId", costumeIdColumnBase);
-        var innerIdColumnBase19 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
-        snapHutaoRemasteredModelEntityUidProfilePictureTableBase.Columns.Add("InnerId", innerIdColumnBase19);
+        var innerIdColumnBase18 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
+        snapHutaoRemasteredModelEntityUidProfilePictureTableBase.Columns.Add("InnerId", innerIdColumnBase18);
         var profilePictureIdColumnBase = new ColumnBase<ColumnMappingBase>("ProfilePictureId", "INTEGER", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
         snapHutaoRemasteredModelEntityUidProfilePictureTableBase.Columns.Add("ProfilePictureId", profilePictureIdColumnBase);
         var refreshTimeColumnBase1 = new ColumnBase<ColumnMappingBase>("RefreshTime", "TEXT", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
@@ -1641,20 +1593,20 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.UidProfilePicture", snapHutaoRemasteredModelEntityUidProfilePictureTableBase);
         var snapHutaoRemasteredModelEntityUidProfilePictureMappingBase = new TableMappingBase<ColumnMappingBase>(uidProfilePicture, snapHutaoRemasteredModelEntityUidProfilePictureTableBase, null);
         snapHutaoRemasteredModelEntityUidProfilePictureTableBase.AddTypeMapping(snapHutaoRemasteredModelEntityUidProfilePictureMappingBase, false);
-        defaultTableMappings23.Add(snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase19, uidProfilePicture.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
+        defaultTableMappings22.Add(snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
+        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase18, uidProfilePicture.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)avatarIdColumnBase1, uidProfilePicture.FindProperty("AvatarId")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)costumeIdColumnBase, uidProfilePicture.FindProperty("CostumeId")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)profilePictureIdColumnBase, uidProfilePicture.FindProperty("ProfilePictureId")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)refreshTimeColumnBase1, uidProfilePicture.FindProperty("RefreshTime")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)uidColumnBase5, uidProfilePicture.FindProperty("Uid")!, snapHutaoRemasteredModelEntityUidProfilePictureMappingBase);
 
-        var tableMappings23 = new List<TableMapping>();
-        uidProfilePicture.SetRuntimeAnnotation("Relational:TableMappings", tableMappings23);
+        var tableMappings22 = new List<TableMapping>();
+        uidProfilePicture.SetRuntimeAnnotation("Relational:TableMappings", tableMappings22);
         var uid_profile_picturesTable = new Table("uid_profile_pictures", null, relationalModel);
-        var innerIdColumn19 = new Column("InnerId", "TEXT", uid_profile_picturesTable);
-        uid_profile_picturesTable.Columns.Add("InnerId", innerIdColumn19);
-        innerIdColumn19.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn19);
+        var innerIdColumn18 = new Column("InnerId", "TEXT", uid_profile_picturesTable);
+        uid_profile_picturesTable.Columns.Add("InnerId", innerIdColumn18);
+        innerIdColumn18.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn18);
         var avatarIdColumn1 = new Column("AvatarId", "INTEGER", uid_profile_picturesTable);
         uid_profile_picturesTable.Columns.Add("AvatarId", avatarIdColumn1);
         avatarIdColumn1.Accessors = ColumnAccessorsFactory.CreateGeneric<uint>(avatarIdColumn1);
@@ -1673,8 +1625,8 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("uid_profile_pictures", null), uid_profile_picturesTable);
         var uid_profile_picturesTableMapping = new TableMapping(uidProfilePicture, uid_profile_picturesTable, null);
         uid_profile_picturesTable.AddTypeMapping(uid_profile_picturesTableMapping, false);
-        tableMappings23.Add(uid_profile_picturesTableMapping);
-        RelationalModel.CreateColumnMapping(innerIdColumn19, uidProfilePicture.FindProperty("InnerId")!, uid_profile_picturesTableMapping);
+        tableMappings22.Add(uid_profile_picturesTableMapping);
+        RelationalModel.CreateColumnMapping(innerIdColumn18, uidProfilePicture.FindProperty("InnerId")!, uid_profile_picturesTableMapping);
         RelationalModel.CreateColumnMapping(avatarIdColumn1, uidProfilePicture.FindProperty("AvatarId")!, uid_profile_picturesTableMapping);
         RelationalModel.CreateColumnMapping(costumeIdColumn, uidProfilePicture.FindProperty("CostumeId")!, uid_profile_picturesTableMapping);
         RelationalModel.CreateColumnMapping(profilePictureIdColumn, uidProfilePicture.FindProperty("ProfilePictureId")!, uid_profile_picturesTableMapping);
@@ -1683,8 +1635,8 @@ public partial class AppDbContextModel
 
         var user = FindEntityType("Snap.Hutao.Remastered.Model.Entity.User")!;
 
-        var defaultTableMappings24 = new List<TableMappingBase<ColumnMappingBase>>();
-        user.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings24);
+        var defaultTableMappings23 = new List<TableMappingBase<ColumnMappingBase>>();
+        user.SetRuntimeAnnotation("Relational:DefaultMappings", defaultTableMappings23);
         var snapHutaoRemasteredModelEntityUserTableBase = new TableBase("Snap.Hutao.Remastered.Model.Entity.User", null, relationalModel);
         var aidColumnBase = new ColumnBase<ColumnMappingBase>("Aid", "TEXT", snapHutaoRemasteredModelEntityUserTableBase)
         {
@@ -1707,8 +1659,8 @@ public partial class AppDbContextModel
         snapHutaoRemasteredModelEntityUserTableBase.Columns.Add("FingerprintLastUpdateTime", fingerprintLastUpdateTimeColumnBase);
         var indexColumnBase0 = new ColumnBase<ColumnMappingBase>("Index", "INTEGER", snapHutaoRemasteredModelEntityUserTableBase);
         snapHutaoRemasteredModelEntityUserTableBase.Columns.Add("Index", indexColumnBase0);
-        var innerIdColumnBase20 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityUserTableBase);
-        snapHutaoRemasteredModelEntityUserTableBase.Columns.Add("InnerId", innerIdColumnBase20);
+        var innerIdColumnBase19 = new ColumnBase<ColumnMappingBase>("InnerId", "TEXT", snapHutaoRemasteredModelEntityUserTableBase);
+        snapHutaoRemasteredModelEntityUserTableBase.Columns.Add("InnerId", innerIdColumnBase19);
         var isOverseaColumnBase = new ColumnBase<ColumnMappingBase>("IsOversea", "INTEGER", snapHutaoRemasteredModelEntityUserTableBase);
         snapHutaoRemasteredModelEntityUserTableBase.Columns.Add("IsOversea", isOverseaColumnBase);
         var isSelectedColumnBase3 = new ColumnBase<ColumnMappingBase>("IsSelected", "INTEGER", snapHutaoRemasteredModelEntityUserTableBase);
@@ -1736,8 +1688,8 @@ public partial class AppDbContextModel
         relationalModel.DefaultTables.Add("Snap.Hutao.Remastered.Model.Entity.User", snapHutaoRemasteredModelEntityUserTableBase);
         var snapHutaoRemasteredModelEntityUserMappingBase = new TableMappingBase<ColumnMappingBase>(user, snapHutaoRemasteredModelEntityUserTableBase, null);
         snapHutaoRemasteredModelEntityUserTableBase.AddTypeMapping(snapHutaoRemasteredModelEntityUserMappingBase, false);
-        defaultTableMappings24.Add(snapHutaoRemasteredModelEntityUserMappingBase);
-        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase20, user.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityUserMappingBase);
+        defaultTableMappings23.Add(snapHutaoRemasteredModelEntityUserMappingBase);
+        RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)innerIdColumnBase19, user.FindProperty("InnerId")!, snapHutaoRemasteredModelEntityUserMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)aidColumnBase, user.FindProperty("Aid")!, snapHutaoRemasteredModelEntityUserMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)cookieTokenColumnBase, user.FindProperty("CookieToken")!, snapHutaoRemasteredModelEntityUserMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)cookieTokenLastUpdateTimeColumnBase, user.FindProperty("CookieTokenLastUpdateTime")!, snapHutaoRemasteredModelEntityUserMappingBase);
@@ -1751,12 +1703,12 @@ public partial class AppDbContextModel
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)preferredUidColumnBase, user.FindProperty("PreferredUid")!, snapHutaoRemasteredModelEntityUserMappingBase);
         RelationalModel.CreateColumnMapping((ColumnBase<ColumnMappingBase>)stokenColumnBase, user.FindProperty("SToken")!, snapHutaoRemasteredModelEntityUserMappingBase);
 
-        var tableMappings24 = new List<TableMapping>();
-        user.SetRuntimeAnnotation("Relational:TableMappings", tableMappings24);
+        var tableMappings23 = new List<TableMapping>();
+        user.SetRuntimeAnnotation("Relational:TableMappings", tableMappings23);
         var usersTable = new Table("users", null, relationalModel);
-        var innerIdColumn20 = new Column("InnerId", "TEXT", usersTable);
-        usersTable.Columns.Add("InnerId", innerIdColumn20);
-        innerIdColumn20.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn20);
+        var innerIdColumn19 = new Column("InnerId", "TEXT", usersTable);
+        usersTable.Columns.Add("InnerId", innerIdColumn19);
+        innerIdColumn19.Accessors = ColumnAccessorsFactory.CreateGeneric<Guid>(innerIdColumn19);
         var aidColumn = new Column("Aid", "TEXT", usersTable)
         {
             IsNullable = true
@@ -1817,8 +1769,8 @@ public partial class AppDbContextModel
         relationalModel.Tables.Add(("users", null), usersTable);
         var usersTableMapping = new TableMapping(user, usersTable, null);
         usersTable.AddTypeMapping(usersTableMapping, false);
-        tableMappings24.Add(usersTableMapping);
-        RelationalModel.CreateColumnMapping(innerIdColumn20, user.FindProperty("InnerId")!, usersTableMapping);
+        tableMappings23.Add(usersTableMapping);
+        RelationalModel.CreateColumnMapping(innerIdColumn19, user.FindProperty("InnerId")!, usersTableMapping);
         RelationalModel.CreateColumnMapping(aidColumn, user.FindProperty("Aid")!, usersTableMapping);
         RelationalModel.CreateColumnMapping(cookieTokenColumn, user.FindProperty("CookieToken")!, usersTableMapping);
         RelationalModel.CreateColumnMapping(cookieTokenLastUpdateTimeColumn, user.FindProperty("CookieTokenLastUpdateTime")!, usersTableMapping);
@@ -2083,15 +2035,6 @@ public partial class AppDbContextModel
         iX_inventory_items_ProjectId.MappedIndexes.Add(iX_inventory_items_ProjectIdIx);
         RelationalModel.GetOrCreateTableIndexes(iX_inventory_items_ProjectIdIx).Add(iX_inventory_items_ProjectId);
         inventory_itemsTable.Indexes.Add("IX_inventory_items_ProjectId", iX_inventory_items_ProjectId);
-        var pK_launch_game_preset_config = new UniqueConstraint("PK_launch_game_preset_config", launch_game_preset_configTable, new[] { innerIdColumn16 });
-        launch_game_preset_configTable.PrimaryKey = pK_launch_game_preset_config;
-        pK_launch_game_preset_config.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<Guid>(pK_launch_game_preset_config));
-        var pK_launch_game_preset_configKey = RelationalModel.GetKey(this,
-            "Snap.Hutao.Remastered.Model.Entity.LaunchGamePresetConfig",
-            new[] { "InnerId" });
-        pK_launch_game_preset_config.MappedKeys.Add(pK_launch_game_preset_configKey);
-        RelationalModel.GetOrCreateUniqueConstraints(pK_launch_game_preset_configKey).Add(pK_launch_game_preset_config);
-        launch_game_preset_configTable.UniqueConstraints.Add("PK_launch_game_preset_config", pK_launch_game_preset_config);
         var pK_object_cache = new UniqueConstraint("PK_object_cache", object_cacheTable, new[] { keyColumn });
         object_cacheTable.PrimaryKey = pK_object_cache;
         pK_object_cache.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<string>(pK_object_cache));
@@ -2101,7 +2044,7 @@ public partial class AppDbContextModel
         pK_object_cache.MappedKeys.Add(pK_object_cacheKey);
         RelationalModel.GetOrCreateUniqueConstraints(pK_object_cacheKey).Add(pK_object_cache);
         object_cacheTable.UniqueConstraints.Add("PK_object_cache", pK_object_cache);
-        var pK_role_combats = new UniqueConstraint("PK_role_combats", role_combatsTable, new[] { innerIdColumn17 });
+        var pK_role_combats = new UniqueConstraint("PK_role_combats", role_combatsTable, new[] { innerIdColumn16 });
         role_combatsTable.PrimaryKey = pK_role_combats;
         pK_role_combats.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<Guid>(pK_role_combats));
         var pK_role_combatsKey = RelationalModel.GetKey(this,
@@ -2119,7 +2062,7 @@ public partial class AppDbContextModel
         pK_settings.MappedKeys.Add(pK_settingsKey);
         RelationalModel.GetOrCreateUniqueConstraints(pK_settingsKey).Add(pK_settings);
         settingsTable.UniqueConstraints.Add("PK_settings", pK_settings);
-        var pK_spiral_abysses = new UniqueConstraint("PK_spiral_abysses", spiral_abyssesTable, new[] { innerIdColumn18 });
+        var pK_spiral_abysses = new UniqueConstraint("PK_spiral_abysses", spiral_abyssesTable, new[] { innerIdColumn17 });
         spiral_abyssesTable.PrimaryKey = pK_spiral_abysses;
         pK_spiral_abysses.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<Guid>(pK_spiral_abysses));
         var pK_spiral_abyssesKey = RelationalModel.GetKey(this,
@@ -2128,7 +2071,7 @@ public partial class AppDbContextModel
         pK_spiral_abysses.MappedKeys.Add(pK_spiral_abyssesKey);
         RelationalModel.GetOrCreateUniqueConstraints(pK_spiral_abyssesKey).Add(pK_spiral_abysses);
         spiral_abyssesTable.UniqueConstraints.Add("PK_spiral_abysses", pK_spiral_abysses);
-        var pK_uid_profile_pictures = new UniqueConstraint("PK_uid_profile_pictures", uid_profile_picturesTable, new[] { innerIdColumn19 });
+        var pK_uid_profile_pictures = new UniqueConstraint("PK_uid_profile_pictures", uid_profile_picturesTable, new[] { innerIdColumn18 });
         uid_profile_picturesTable.PrimaryKey = pK_uid_profile_pictures;
         pK_uid_profile_pictures.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<Guid>(pK_uid_profile_pictures));
         var pK_uid_profile_picturesKey = RelationalModel.GetKey(this,
@@ -2137,7 +2080,7 @@ public partial class AppDbContextModel
         pK_uid_profile_pictures.MappedKeys.Add(pK_uid_profile_picturesKey);
         RelationalModel.GetOrCreateUniqueConstraints(pK_uid_profile_picturesKey).Add(pK_uid_profile_pictures);
         uid_profile_picturesTable.UniqueConstraints.Add("PK_uid_profile_pictures", pK_uid_profile_pictures);
-        var pK_users = new UniqueConstraint("PK_users", usersTable, new[] { innerIdColumn20 });
+        var pK_users = new UniqueConstraint("PK_users", usersTable, new[] { innerIdColumn19 });
         usersTable.PrimaryKey = pK_users;
         pK_users.SetRowKeyValueFactory(new SimpleRowKeyValueFactory<Guid>(pK_users));
         var pK_usersKey = RelationalModel.GetKey(this,

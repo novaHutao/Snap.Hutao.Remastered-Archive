@@ -6,6 +6,7 @@ using Windows.Foundation;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Control.Panel;
 
+[DependencyProperty<bool>("BalanceLastRow", NotNull = true)]
 [DependencyProperty<double>("MinItemWidth", NotNull = true)]
 [DependencyProperty<double>("ColumnSpacing", NotNull = true)]
 [DependencyProperty<double>("RowSpacing", NotNull = true)]
@@ -13,17 +14,25 @@ public sealed partial class UniformPanel : Microsoft.UI.Xaml.Controls.Panel
 {
     private int columnCount;
 
+    // Only opt-in dashboards redistribute a partial row. Data tables keep aligned columns.
+    private double ItemWidth(double width, int index)
+    {
+        int rowStart = index / columnCount * columnCount;
+        int columns = BalanceLastRow ? Math.Min(columnCount, Children.Count - rowStart) : columnCount;
+        return Math.Max(0, ((width + ColumnSpacing) / columns) - ColumnSpacing);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         // https://hut.ao/tasks/86
         // Handle when MinItemWith > availableSize.Width
         columnCount = Math.Max(1, (int)((availableSize.Width + ColumnSpacing) / (MinItemWidth + ColumnSpacing)));
-        double availableItemWidth = ((availableSize.Width + ColumnSpacing) / columnCount) - ColumnSpacing;
 
         double maxDesiredHeight = 0;
-        foreach (UIElement child in Children)
+        for (int index = 0; index < Children.Count; index++)
         {
-            child.Measure(new(availableItemWidth, availableSize.Height));
+            UIElement child = Children[index];
+            child.Measure(new(ItemWidth(availableSize.Width, index), availableSize.Height));
             maxDesiredHeight = Math.Max(maxDesiredHeight, child.DesiredSize.Height);
         }
 
@@ -45,8 +54,6 @@ public sealed partial class UniformPanel : Microsoft.UI.Xaml.Controls.Panel
             }
         }
 
-        double itemWidth = ((finalSize.Width + ColumnSpacing) / columnCount) - ColumnSpacing;
-
         for (int index = 0; index < Children.Count; index++)
         {
             UIElement child = Children[index];
@@ -54,6 +61,7 @@ public sealed partial class UniformPanel : Microsoft.UI.Xaml.Controls.Panel
             int row = index / columnCount;
             int column = index % columnCount;
 
+            double itemWidth = ItemWidth(finalSize.Width, index);
             double x = column * (itemWidth + ColumnSpacing);
             double y = row * (maxItemHeight + RowSpacing);
 

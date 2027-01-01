@@ -2,11 +2,7 @@
 // Licensed under the MIT license.
 
 using Snap.Hutao.Remastered.Model.Entity;
-using Snap.Hutao.Remastered.Service.GachaLog.Factory;
 using Snap.Hutao.Remastered.Service.Hutao;
-using Snap.Hutao.Remastered.Service.Metadata;
-using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
-using Snap.Hutao.Remastered.ViewModel.GachaLog;
 using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Event.GachaInfo;
 using Snap.Hutao.Remastered.Web.Hutao.GachaLog;
 using Snap.Hutao.Remastered.Web.Hutao.Response;
@@ -20,7 +16,6 @@ public sealed partial class GachaLogHutaoCloudService : IGachaLogHutaoCloudServi
 {
     private readonly IGachaLogRepository gachaLogRepository;
     private readonly HutaoUserOptions hutaoUserOptions;
-    private readonly IMetadataService metadataService;
     private readonly IServiceProvider serviceProvider;
 
     [GeneratedConstructor]
@@ -117,43 +112,6 @@ public sealed partial class GachaLogHutaoCloudService : IGachaLogHutaoCloudServi
             string? accessToken = await hutaoUserOptions.GetAccessTokenAsync(token).ConfigureAwait(false);
             HomaGachaLogClient homaGachaLogClient = scope.ServiceProvider.GetRequiredService<HomaGachaLogClient>();
             return await homaGachaLogClient.DeleteGachaItemsAsync(accessToken, uid, token).ConfigureAwait(false);
-        }
-    }
-
-    public async ValueTask<ValueResult<bool, HutaoStatistics>> GetCurrentEventStatisticsAsync(CancellationToken token = default)
-    {
-        GachaEventStatistics? raw;
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            string? accessToken = await hutaoUserOptions.GetAccessTokenAsync(token).ConfigureAwait(false);
-            HomaGachaLogClient homaGachaLogClient = scope.ServiceProvider.GetRequiredService<HomaGachaLogClient>();
-            Response<GachaEventStatistics> response = await homaGachaLogClient.GetGachaEventStatisticsAsync(accessToken, token).ConfigureAwait(false);
-
-            if (!ResponseValidator.TryValidate(response, scope.ServiceProvider, out raw))
-            {
-                return new(false, default!);
-            }
-        }
-
-        if (!await metadataService.InitializeAsync().ConfigureAwait(false))
-        {
-            return new(false, default!);
-        }
-
-        HutaoStatisticsFactoryMetadataContext context = await metadataService
-            .GetContextAsync<HutaoStatisticsFactoryMetadataContext>(token)
-            .ConfigureAwait(false);
-
-        try
-        {
-            HutaoStatisticsFactory factory = new(context);
-            HutaoStatistics statistics = factory.Create(raw);
-            return new(true, statistics);
-        }
-        catch
-        {
-            // 元数据未能即时更新导致异常
-            return new(false, default!);
         }
     }
 

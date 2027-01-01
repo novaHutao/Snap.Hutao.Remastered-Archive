@@ -11,9 +11,7 @@ using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Notification;
-using Snap.Hutao.Remastered.Web.Hutao;
 using Snap.Hutao.Remastered.Web.Hutao.Algolia;
-using Snap.Hutao.Remastered.Web.Response;
 using System.Runtime.InteropServices;
 using Windows.System;
 
@@ -25,8 +23,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
 {
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly IClipboardProvider clipboardProvider;
-    private readonly IServiceProvider serviceProvider;
-    private readonly CultureOptions cultureOptions;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
 
@@ -45,26 +41,6 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     [ObservableProperty]
     public partial List<AlgoliaHit>? SearchResults { get; set; }
 
-    [ObservableProperty]
-    public partial IPInformation? IPInformation { get; private set; }
-
-    protected override async ValueTask<bool> LoadOverrideAsync(CancellationToken token)
-    {
-        IPInformation? info;
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            HutaoInfrastructureClient hutaoInfrastructureClient = scope.ServiceProvider.GetRequiredService<HutaoInfrastructureClient>();
-            Response<IPInformation> resp = await hutaoInfrastructureClient.GetIPInformationAsync(token).ConfigureAwait(false);
-            ResponseValidator.TryValidate(resp, messenger, out info);
-        }
-
-        info ??= IPInformation.Default;
-        await taskContext.SwitchToMainThreadAsync();
-        IPInformation = info;
-
-        return true;
-    }
-
     [Command("NavigateToUriCommand")]
     private static async Task NavigateToUri(string? uri)
     {
@@ -79,38 +55,33 @@ public sealed partial class FeedbackViewModel : Abstraction.ViewModel
     }
 
     [Command("SearchDocumentCommand")]
-    private async Task SearchDocumentAsync(string? search)
+    private void SearchDocument(string? search)
     {
-        SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Search", "FeedbackViewModel.Command", [("text", search ?? "<null>")]));
-
-        IsInitialized = false;
-        SearchResults = null;
-
-        if (string.IsNullOrEmpty(search))
-        {
-            IsInitialized = true;
-            return;
-        }
-
-        string language = LocaleNames.GetLanguageCodeForDocumentationSearchFromLocaleName(cultureOptions.LocaleName);
-        AlgoliaResponse? response;
-        using (IServiceScope scope = serviceProvider.CreateScope())
-        {
-            HutaoDocumentationClient hutaoDocumentationClient = scope.ServiceProvider.GetRequiredService<HutaoDocumentationClient>();
-            response = await hutaoDocumentationClient.QueryAsync(search, language).ConfigureAwait(false);
-        }
-
-        await taskContext.SwitchToMainThreadAsync();
-        if (response is { Results: [{ Hits: { Count: > 0 } hits }, ..] })
-        {
-            SearchResults = [.. hits.DistinctBy(hit => hit.Url)];
-        }
-        else
-        {
-            SearchResults = null;
-        }
-
-        IsInitialized = true;
+        // Localized headings plus common Chinese and English terms. The search
+        // text stays on the PC, and links are fixed to this release's guide.
+        const string guide = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/blob/main/docs/SERVICES.md#";
+        (string Title, string Anchor, string Keywords)[] pages =
+        [
+            (SH.ViewAnnouncementHeader, "home", "home notices announcements calendar 主页 公告 日历"),
+            (SH.ViewLaunchGameHeader, "launch", "launcher path FPS 启动 游戏路径 帧率"),
+            (SH.ViewGachaLogHeader, "wishes", "wish import export UIGF pulls 祈愿 抽卡 导入 导出"),
+            (SH.ViewAchievementHeader, "achievements", "achievements 成就"),
+            (SH.ViewDailyNoteHeader, "notes", "daily notes resin 实时便笺 树脂"),
+            (SH.ViewAvatarPropertyHeader, "characters", "characters 角色"),
+            (SH.ViewSpiralAbyssHeader, "abyss", "spiral abyss stats teams 深渊 深境螺旋 配队 使用率 统计"),
+            (SH.ViewRoleCombatHeader, "theater", "imaginarium theater stats 幻想真境剧诗 剧诗 统计"),
+            (SH.ViewCultivationHeader, "planning", "plan materials 养成 材料"),
+            (SH.ViewWikiAvatarHeader, "wiki", "wiki guide characters 资料 攻略 角色"),
+            (SH.ViewWikiWeaponHeader, "wiki", "wiki guide weapons 资料 攻略 武器"),
+            (SH.ViewWikiMonsterHeader, "wiki", "wiki monsters 资料 怪物"),
+            (SH.ViewSettingHeader, "settings", "settings language 设置 语言"),
+            (SH.ViewStatsServiceGuide, "sources", "network data service 服务器 换源 接口"),
+            (SH.ViewStatsLegacyTitle, "accounts", "login passport cloud 通行证 云端 登录"),
+            (SH.ViewSettingHeader, "updates", "portable update 升级 更新 便携版"),
+        ];
+        SearchResults = string.IsNullOrWhiteSpace(search) ? null : [.. pages
+            .Where(page => $"{page.Title} {page.Keywords}".Contains(search.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Select(page => new AlgoliaHit { Url = guide + page.Anchor, Hierarchy = new() { Lvl1 = SH.ViewPageFeedbackFeatureGuideHeader, Lvl2 = page.Title } })];
     }
 
     [Command("CopyDeviceIdCommand")]

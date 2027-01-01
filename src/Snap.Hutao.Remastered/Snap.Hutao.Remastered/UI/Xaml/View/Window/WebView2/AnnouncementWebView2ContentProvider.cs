@@ -9,6 +9,7 @@ using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Common.Announcement;
 using Snap.Hutao.Remastered.Win32;
 using Snap.Hutao.Remastered.Win32.Foundation;
 using System.Collections.Frozen;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -20,14 +21,6 @@ namespace Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2;
 [DependencyProperty<Announcement>("Announcement")]
 public sealed partial class AnnouncementWebView2ContentProvider : DependencyObject, IWebView2ContentProvider
 {
-    // support click open browser.
-    private const string MihoyoSDKDefinition = """
-        window.miHoYoGameJSSDK = {
-            openInBrowser: function(url){ window.chrome.webview.postMessage(url); },
-            openInWebview: function(url){ location.href = url }
-        }
-        """;
-
     private static readonly FrozenDictionary<string, string> DarkLightReverts = WinRTAdaptive.ToFrozenDictionary(
     [
         KeyValuePair.Create("color:rgba(0,0,0,1)", "color:rgba(255,255,255,1)"),
@@ -53,27 +46,30 @@ public sealed partial class AnnouncementWebView2ContentProvider : DependencyObje
     [GeneratedRegex("[0-9]+\\.[0-9]+rem")]
     private static partial Regex RemRegex { get; }
 
-    public async ValueTask InitializeAsync(IServiceProvider serviceProvider, CancellationToken token)
+    // Convert the official SDK's link wrappers to ordinary HTTPS anchors.
+    // No remote JavaScript or native web-message bridge is needed to read news.
+    [GeneratedRegex("""href="javascript:miHoYoGameJSSDK\.openIn(?:Browser|Webview)\('(https://[^"'<>\s]+)'\);?\x22""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BrowserLink { get; }
+
+    [GeneratedRegex("""&lt;t class="t_(?:gl|lc)"[^<]*?&gt;(.*?)&lt;/t&gt;""", RegexOptions.Multiline)]
+    private static partial Regex ServerTime { get; }
+
+    public ValueTask InitializeAsync(IServiceProvider serviceProvider, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(CoreWebView2);
-
-        try
-        {
-            CoreWebView2.WebMessageReceived += OnWebMessageReceived;
-            await CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(MihoyoSDKDefinition);
-        }
-        catch
-        {
-            CoreWebView2.WebMessageReceived -= OnWebMessageReceived;
-            return;
-        }
-
+        CoreWebView2.NavigationStarting += OnNavigationStarting;
+        CoreWebView2.NewWindowRequested += OnNewWindowRequested;
         LoadAnnouncement(CoreWebView2);
+        return ValueTask.CompletedTask;
     }
 
     public void Unload()
     {
-        CoreWebView2?.WebMessageReceived -= OnWebMessageReceived;
+        if (CoreWebView2 is not null)
+        {
+            CoreWebView2.NavigationStarting -= OnNavigationStarting;
+            CoreWebView2.NewWindowRequested -= OnNewWindowRequested;
+        }
     }
 
     public RectInt32 InitializePosition(RectInt32 parentRect, double parentDpi)
@@ -93,9 +89,11 @@ public sealed partial class AnnouncementWebView2ContentProvider : DependencyObje
 
         if (string.IsNullOrWhiteSpace(content))
         {
-            return null;
+            content = WebUtility.HtmlEncode(announcement.TimeFormatted);
         }
 
+        content = BrowserLink.Replace(content, "href=\"$1\"");
+        content = ServerTime.Replace(content, "$1");
         content = StyleRegex.Replace(content, string.Empty);
         content = RemRegex.Replace(content, "calc($0 * 10)");
 
@@ -118,7 +116,9 @@ public sealed partial class AnnouncementWebView2ContentProvider : DependencyObje
             <html>
 
             <head>
-                <title>{{announcement.Subtitle}} - {{announcement.Title}}</title>
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://*.mihoyo.com https://*.hoyoverse.com https://*.hoyolab.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+                <meta name="referrer" content="no-referrer">
+                <title>{{WebUtility.HtmlEncode(announcement.Subtitle)}} - {{WebUtility.HtmlEncode(announcement.Title)}}</title>
                 <style>
                     body::-webkit-scrollbar {
                         display: none;
@@ -133,8 +133,8 @@ public sealed partial class AnnouncementWebView2ContentProvider : DependencyObje
             </head>
 
             <body style="{{(isDarkMode ? "color:rgba(255,255,255,1)" : "color:rgba(0,0,0,1)")}}; background-color: transparent;">
-                <h3>{{announcement.Title}}</h3>
-                <img src="{{announcement.Banner}}"/>
+                <h3>{{WebUtility.HtmlEncode(announcement.Title)}}</h3>
+                <img src="{{WebUtility.HtmlEncode(announcement.Banner)}}" alt=""/>
                 <br>
                 {{content}}
             </body>
@@ -161,11 +161,27 @@ public sealed partial class AnnouncementWebView2ContentProvider : DependencyObje
         }
     }
 
-    private void OnWebMessageReceived(CoreWebView2 coreWebView2, CoreWebView2WebMessageReceivedEventArgs args)
+    private static void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs args)
     {
-        string url = args.TryGetWebMessageAsString();
+        if (args.Uri == "about:blank")
+        {
+            return;
+        }
 
-        if (Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out Uri? uri))
+        args.Cancel = true;
+        OpenExternalLink(args.Uri, args.IsUserInitiated);
+    }
+
+    private static void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs args)
+    {
+        args.Handled = true;
+        OpenExternalLink(args.Uri, args.IsUserInitiated);
+    }
+
+    private static void OpenExternalLink(string address, bool userInitiated)
+    {
+        if (userInitiated && Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) &&
+            uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0)
         {
             _ = Launcher.LaunchUriAsync(uri);
         }

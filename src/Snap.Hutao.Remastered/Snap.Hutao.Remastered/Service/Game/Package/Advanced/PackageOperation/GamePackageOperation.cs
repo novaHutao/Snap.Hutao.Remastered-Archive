@@ -27,15 +27,15 @@ public abstract class GamePackageOperation : IGamePackageOperation
         }
     }
 
-    // Returns whether any file was repaired. Finish is reported by the top-level operation, after its last write.
-    protected static async ValueTask<bool> PrivateVerifyAndRepairAsync(GamePackageServiceContext context, SophonDecodedBuild build, long totalBytes, int totalBlockCount)
+    protected static async ValueTask PrivateVerifyAndRepairAsync(GamePackageServiceContext context, SophonDecodedBuild build, long totalBytes, int totalBlockCount)
     {
         context.Progress.Report(new GamePackageOperationReport.Reset(SH.ServiceGamePackageAdvancedVerifyingIntegrity, 0, totalBlockCount, totalBytes));
         GamePackageIntegrityInfo info = await context.Operation.Asset.VerifyGamePackageIntegrityAsync(context, build).ConfigureAwait(false);
 
         if (info.NoConflict)
         {
-            return false;
+            context.Progress.Report(new GamePackageOperationReport.Finish(context.Operation.Kind));
+            return;
         }
 
         (int conflictedBlocks, long conflictedBytes) = info.GetConflictedBlockCountAndByteCount(context.Operation.GameChannelSDK);
@@ -43,12 +43,11 @@ public abstract class GamePackageOperation : IGamePackageOperation
 
         await context.Operation.Asset.RepairGamePackageAsync(context, info).ConfigureAwait(false);
 
-        await context.WaitForExecutionAsync().ConfigureAwait(false);
         if (Directory.Exists(context.Operation.EffectiveChunksDirectory))
         {
             Directory.Delete(context.Operation.EffectiveChunksDirectory, true);
         }
 
-        return true;
+        context.Progress.Report(new GamePackageOperationReport.Finish(context.Operation.Kind, context.Operation.Kind is GamePackageOperationKind.Verify));
     }
 }

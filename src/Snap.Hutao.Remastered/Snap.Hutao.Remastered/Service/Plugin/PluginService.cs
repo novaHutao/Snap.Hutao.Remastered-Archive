@@ -44,7 +44,7 @@ internal sealed partial class PluginService
     internal event Action? Changed;
 
     private string CrashMarker => Path.Combine(PluginPackageStore.StateRoot, "running");
-    private Version HostVersion => new(AppVersion.CurrentVersion.Major, AppVersion.CurrentVersion.Minor, Math.Max(0, AppVersion.CurrentVersion.Build));
+    private Version HostVersion => new(HutaoRuntime.Version.Major, HutaoRuntime.Version.Minor, Math.Max(0, HutaoRuntime.Version.Build));
 
     internal void AttachRoot(XamlRoot value) => root = new(value);
     private XamlRoot? GetRoot() => root is not null && root.TryGetTarget(out XamlRoot? value) ? value : null;

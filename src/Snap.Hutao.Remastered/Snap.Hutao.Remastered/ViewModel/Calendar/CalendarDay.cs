@@ -16,7 +16,7 @@ public sealed partial class CalendarDay : ObservableObject, IPropertyValuesProvi
 
     public required string DayName { get; init => SetProperty(ref field, value); }
 
-    public required ImmutableArray<Item> BirthDayAvatars { get; init => SetProperty(ref field, value); }
+    public required ImmutableArray<Item> BirthDayAvatars { get; set => SetProperty(ref field, value); }
 
     public required ImmutableArray<CalendarMaterial> Materials { get; init => SetProperty(ref field, value); }
 }

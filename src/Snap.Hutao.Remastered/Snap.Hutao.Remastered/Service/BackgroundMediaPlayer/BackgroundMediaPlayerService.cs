@@ -6,7 +6,6 @@ using Snap.Hutao.Remastered.Core.IO;
 using Snap.Hutao.Remastered.Web.Hoyolab.HoyoPlay;
 using Windows.Media.Core;
 using Windows.Media.Playback;
-using System.Collections.Frozen;
 using System.Runtime.InteropServices;
 
 namespace Snap.Hutao.Remastered.Service.BackgroundMediaPlayer;
@@ -18,11 +17,6 @@ public sealed partial class BackgroundMediaPlayerService : IBackgroundMediaPlaye
     {
         ".mp4", ".mkv", ".webm", ".m4v", ".mov", ".wmv", ".avi"
     };
-
-    private static readonly FrozenDictionary<string, string> videoUriMapper = new Dictionary<string, string>()
-    {
-        { "https://launcher-webstatic.mihoyo.com/launcher-public/2026/08/05/8e1c78aaa6e33ed60b88e12a461f8ee5_6759941859929004894.webm", "https://static.snaphutaorp.org/static/launcher/20260812.mp4" }
-    }.ToFrozenDictionary();
 
     private readonly AppOptions appOptions;
     private readonly ILogger<BackgroundMediaPlayerService> logger;
@@ -173,17 +167,13 @@ public sealed partial class BackgroundMediaPlayerService : IBackgroundMediaPlaye
             try
             {
                 string? videoUrl = await launcherClient.GetBackgroundVideoUrlAsync(token).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(videoUrl))
+                // Keep the HTTPS address supplied by the official launcher. Older
+                // builds replaced one video with an unreachable third-party URL.
+                if (!Uri.TryCreate(videoUrl, UriKind.Absolute, out Uri? targetUri) ||
+                    targetUri.Scheme != Uri.UriSchemeHttps || Web.Endpoint.Hutao.PublicServiceRoutes.Retired(targetUri))
                 {
                     return null;
                 }
-
-                if (videoUriMapper.TryGetValue(videoUrl, out string? mappedUrl))
-                {
-                    videoUrl = mappedUrl;
-                }
-
-                Uri targetUri = new(videoUrl);
 
                 IImageCache? imageCache = scope.ServiceProvider.GetService<IImageCache>();
                 if (imageCache is null)

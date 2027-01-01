@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 // Adapted from Snap.Nicole.
 
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -12,7 +13,7 @@ namespace Snap.Hutao.Remastered.UI.Xaml.Behavior.AI;
 [DependencyProperty<object>("ItemsSource", PropertyChangedCallbackName = nameof(OnItemsSourceChanged))]
 [DependencyProperty<object>("SelectedValue", PropertyChangedCallbackName = nameof(OnSelectedValueChanged))]
 [DependencyProperty<string>("SelectedValuePath", PropertyChangedCallbackName = nameof(OnSelectedValuePathChanged))]
-internal sealed partial class SelectorSelectedValueBindingWorkaroundBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<Selector>
+internal sealed partial class SelectorSelectedValueBindingWorkaroundBehavior : BehaviorBase<Selector>
 {
     // ItemsSource/SelectedValue/SelectedValuePath changed, updating associated object
     private bool isUpdatingAssociatedObject;
@@ -20,16 +21,27 @@ internal sealed partial class SelectorSelectedValueBindingWorkaroundBehavior : g
     // Associated object selection changed, updating SelectedValue
     private bool isUpdatingSelectedValue;
 
+    protected override bool Initialize()
+    {
+        if (!base.Initialize())
+        {
+            return false;
+        }
+
+        AssociatedObject.SelectionChanged += OnAssociatedObjectSelectionChanged;
+        UpdateAssociatedObject();
+        return true;
+    }
+
     protected override void OnAssociatedObjectLoaded()
     {
-        AssociatedObject.SelectionChanged += OnAssociatedObjectSelectionChanged;
         UpdateAssociatedObject();
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override bool Uninitialize()
     {
         AssociatedObject.SelectionChanged -= OnAssociatedObjectSelectionChanged;
-        base.OnAssociatedObjectUnloaded();
+        return base.Uninitialize();
     }
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

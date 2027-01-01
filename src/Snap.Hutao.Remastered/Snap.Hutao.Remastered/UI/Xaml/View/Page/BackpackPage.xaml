@@ -516,10 +516,10 @@
                             <ColumnDefinition Width="auto"/>
                         </Grid.ColumnDefinitions>
                         <shuxca:AutoSuggestTokenBox
-                            Width="800"
                             Height="44"
                             Margin="6,-2,6,6"
-                            HorizontalAlignment="Right"
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.AutomationId="Md3BackpackFilter"
                             AvailableTokens="{x:Bind DataContext.SearchData.AvailableTokens, Mode=OneWay}"
                             FilterCommand="{x:Bind DataContext.FilterCommand, Mode=OneWay}"
                             ItemsSource="{x:Bind DataContext.SearchData.FilterTokens, Mode=OneWay}"

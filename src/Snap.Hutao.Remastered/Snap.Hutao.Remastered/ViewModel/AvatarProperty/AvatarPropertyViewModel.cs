@@ -13,7 +13,6 @@ using Snap.Hutao.Remastered.Model.Calculable;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Model.Entity.Primitive;
 using Snap.Hutao.Remastered.Model.Intrinsic;
-using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.AvatarInfo;
 using Snap.Hutao.Remastered.Service.AvatarInfo.Factory;
@@ -494,12 +493,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         }
 
         ArgumentNullException.ThrowIfNull(metadataContext);
-        if (IsAvatarMetadataMissing(deltaOptions.Delta, metadataContext) || IsWeaponMetadataMissing(deltaOptions.Delta, metadataContext))
-        {
-            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryMetadataMissing));
-            return;
-        }
-
         CalculatorBatchConsumption batchConsumption = OfflineCalculator.CalculateBatchConsumption(deltaOptions.Delta, metadataContext);
 
         if (!await SaveCultivationAsync(batchConsumption.Items.Single(), deltaOptions).ConfigureAwait(false))
@@ -539,12 +532,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             LevelTarget = weapon.LevelCurrent,
         };
 
-        if (IsAvatarMetadataMissing(deltaOptions.Delta, metadataContext))
-        {
-            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryMetadataMissing));
-            return;
-        }
-
         CalculatorBatchConsumption batchConsumption = OfflineCalculator.CalculateBatchConsumption(deltaOptions.Delta, metadataContext);
 
         if (!await SaveAvatarOnlyCultivationAsync(batchConsumption.Items.Single(), deltaOptions).ConfigureAwait(false))
@@ -581,12 +568,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         deltaOptions.Delta.AvatarLevelCurrent = avatar.LevelNumber;
         deltaOptions.Delta.AvatarLevelTarget = avatar.LevelNumber;
         deltaOptions.Delta.SkillList = [];
-
-        if (IsWeaponMetadataMissing(deltaOptions.Delta, metadataContext))
-        {
-            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryMetadataMissing));
-            return;
-        }
 
         CalculatorBatchConsumption batchConsumption = OfflineCalculator.CalculateBatchConsumption(deltaOptions.Delta, metadataContext);
 
@@ -651,15 +632,10 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         BatchCultivateResult result = default;
         using (await scopeContext.ContentDialogFactory.BlockAsync(progressDialog).ConfigureAwait(false))
         {
-            ArgumentNullException.ThrowIfNull(metadataContext);
-
             ImmutableArray<CalculatorAvatarPromotionDelta>.Builder deltasBuilder = ImmutableArray.CreateBuilder<CalculatorAvatarPromotionDelta>();
             foreach (AvatarView avatar in targetAvatars)
             {
-                // A character or weapon newer than the local metadata cannot be calculated.
-                if (!baseline.Delta.TryGetNonErrorCopy(avatar, out CalculatorAvatarPromotionDelta? copy)
-                    || IsAvatarMetadataMissing(copy, metadataContext)
-                    || IsWeaponMetadataMissing(copy, metadataContext))
+                if (!baseline.Delta.TryGetNonErrorCopy(avatar, out CalculatorAvatarPromotionDelta? copy))
                 {
                     ++result.SkippedCount;
                     continue;
@@ -670,6 +646,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
 
             ImmutableArray<CalculatorAvatarPromotionDelta> deltas = deltasBuilder.ToImmutable();
 
+            ArgumentNullException.ThrowIfNull(metadataContext);
             CalculatorBatchConsumption batchConsumption = OfflineCalculator.CalculateBatchConsumption(deltas, metadataContext);
 
             foreach ((CalculatorConsumption consumption, CalculatorAvatarPromotionDelta delta) in batchConsumption.Items.Zip(deltas))
@@ -688,17 +665,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             : InfoBarMessage.Success(SH.FormatViewModelCultivationBatchAddCompleted(result.SucceedCount, result.SkippedCount));
 
         scopeContext.Messenger.Send(message);
-    }
-
-    private static bool IsAvatarMetadataMissing(CalculatorAvatarPromotionDelta delta, SummaryFactoryMetadataContext context)
-    {
-        return UnknownMetadata.IsUnknown(context.GetAvatar(delta.AvatarId));
-    }
-
-    private static bool IsWeaponMetadataMissing(CalculatorAvatarPromotionDelta delta, SummaryFactoryMetadataContext context)
-    {
-        ArgumentNullException.ThrowIfNull(delta.Weapon);
-        return UnknownMetadata.IsUnknown(context.GetWeapon(delta.Weapon.Id));
     }
 
     private async ValueTask<bool> SaveAvatarOnlyCultivationAsync(CalculatorConsumption consumption, CultivatePromotionDeltaOptions options, bool isBatch = false)

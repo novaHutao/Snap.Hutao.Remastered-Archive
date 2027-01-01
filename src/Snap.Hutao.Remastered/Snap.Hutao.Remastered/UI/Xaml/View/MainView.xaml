@@ -28,9 +28,9 @@
 
     <UserControl.Resources>
         <!--  ReSharper disable Xaml.RedundantResource  -->
-        <Thickness x:Key="NavigationViewContentGridBorderThickness">0,1,0,0</Thickness>
+        <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
         <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
-        <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent"/>
+
         <!--  ReSharper restore Xaml.RedundantResource  -->
         <shuxdcs:BackdropTypeToOpacityConverter x:Key="BackdropTypeToOpacityConverter"/>
     </UserControl.Resources>
@@ -65,6 +65,7 @@
                 <shuxb:PeriodicInvokeCommandOrOnActualThemeChangedBehavior Command="{x:Bind MediaPlayerElementRecipient.UpdateMediaPlayerElementCommand}" Period="0:5:0"/>
             </mxi:Interaction.Behaviors>
         </MediaPlayerElement>
+        <Border Background="{ThemeResource Md3Veil}" IsHitTestVisible="False"/>
 
         <Grid>
             <Grid.RowDefinitions>
@@ -73,7 +74,7 @@
             </Grid.RowDefinitions>
 
             <TitleBar
-                x:Name="TitleBar"
+                x:Name="TitleBar" Background="{ThemeResource Md3Surface}"
                 Title="{x:Bind shvm:MainViewModel.Title, Mode=OneWay}"
                 Grid.Row="0"
                 x:FieldModifier="Public"
@@ -278,106 +279,92 @@
             <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
             <NavigationView
                 Grid.Row="1"
-                Margin="0,0,0,0"
-                shuxc:NavigationViewHelper.PaneCornerRadius="0"
-                CompactPaneLength="45"
+                Margin="8,8,8,8"
+                shuxc:NavigationViewHelper.PaneCornerRadius="24"
+                CompactPaneLength="72" CompactModeThresholdWidth="620" ExpandedModeThresholdWidth="1160"
                 IsBackButtonVisible="Collapsed"
                 IsEnabled="{Binding ElementName=ContentFrame, Path=Content.DataContext.IsInitialized, Mode=OneWay}"
                 IsPaneOpen="True"
                 IsPaneToggleButtonVisible="False"
-                OpenPaneLength="205"
+                OpenPaneLength="224"
                 PaneDisplayMode="Auto"
                 UseLayoutRounding="False">
                 <mxi:Interaction.Behaviors>
                     <shuxb:ServiceRecipientNavigationViewBehavior/>
                 </mxi:Interaction.Behaviors>
                 <NavigationView.MenuItems>
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavAnnouncement"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AnnouncementPage"
                         Content="{shuxm:ResourceString Name=ViewAnnouncementHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Announcement.png}"/>
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:HutaoPassportPage"
-                        Content="{shuxm:ResourceString Name=ViewHutaoPassportHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Passport.png}"/>
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:FeedbackPage"
-                        Content="{shuxm:ResourceString Name=ViewFeedbackHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Feedback.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:PluginPage"
-                        Content="{shuxm:ResourceString Name=ViewPluginHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Plugin.png}"/>
-                    <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewToolHeader}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavLaunchGame"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:LaunchGamePage"
                         Content="{shuxm:ResourceString Name=ViewLaunchGameHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/LaunchGame.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:GachaLogPage"
-                        Content="{shuxm:ResourceString Name=ViewGachaLogHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/GachaLog.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AchievementPage"
-                        Content="{shuxm:ResourceString Name=ViewAchievementHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Achievement.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavDailyNote"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:DailyNotePage"
                         Content="{shuxm:ResourceString Name=ViewDailyNoteHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/DailyNote.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavGachaLog"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:GachaLogPage"
+                        Content="{shuxm:ResourceString Name=ViewGachaLogHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/GachaLog.png}"/>
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavAchievement"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AchievementPage"
+                        Content="{shuxm:ResourceString Name=ViewAchievementHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Achievement.png}"/>
+                    <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewToolHeader}"/>
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavAvatarProperty"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:AvatarPropertyPage"
                         Content="{shuxm:ResourceString Name=ViewAvatarPropertyHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/AvatarProperty.png}"/>
-
-                    <NavigationViewItem
-                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:BackpackPage"
-                        Content="{shuxm:ResourceString Name=ViewBackpackHeader}"
-                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Backpack.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavCultivation"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:CultivationPage"
                         Content="{shuxm:ResourceString Name=ViewCultivationHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Cultivation.png}"/>
-
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavBackpack"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:BackpackPage"
+                        Content="{shuxm:ResourceString Name=ViewBackpackHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Backpack.png}"/>
                     <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewPeriodHeader}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavSpiralAbyssRecord"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:SpiralAbyssRecordPage"
                         Content="{shuxm:ResourceString Name=ViewSpiralAbyssHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/SpiralAbyss.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavRoleCombat"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:RoleCombatPage"
                         Content="{shuxm:ResourceString Name=ViewRoleCombatHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/RoleCombat.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavHardChallenge"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:HardChallengePage"
                         Content="{shuxm:ResourceString Name=ViewHardChallengeHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/HardChallenge.png}"/>
-
                     <NavigationViewItemHeader Content="{shuxm:ResourceString Name=ViewDataHeader}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavWikiAvatar"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiAvatarPage"
                         Content="{shuxm:ResourceString Name=ViewWikiAvatarHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiAvatar.png}"/>
-
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavWikiWeapon"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiWeaponPage"
                         Content="{shuxm:ResourceString Name=ViewWikiWeaponHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiWeapon.png}"/>
-                    <NavigationViewItem
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavWikiMonster"
                         shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:WikiMonsterPage"
                         Content="{shuxm:ResourceString Name=ViewWikiMonsterHeader}"
                         Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/WikiMonster.png}"/>
+                    <NavigationViewItemSeparator/>
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavPlugin"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:PluginPage"
+                        Content="{shuxm:ResourceString Name=ViewPluginHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Plugin.png}"/>
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavHutaoPassport"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:HutaoPassportPage"
+                        Content="{shuxm:ResourceString Name=ViewHutaoPassportHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Passport.png}"/>
+                    <NavigationViewItem MinHeight="44" CornerRadius="22" AutomationProperties.AutomationId="NavFeedback"
+                        shuxc:NavigationViewItemHelper.NavigateTo="shuxvp:FeedbackPage"
+                        Content="{shuxm:ResourceString Name=ViewFeedbackHeader}"
+                        Icon="{shuxm:BitmapIcon Source=ms-appx:///Resource/Navigation/Feedback.png}"/>
                 </NavigationView.MenuItems>
 
                 <NavigationView.PaneFooter>

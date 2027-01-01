@@ -4,7 +4,6 @@
 using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Core.IO.Http;
 using Snap.Hutao.Remastered.Core.Text.Json;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 using Snap.Hutao.Remastered.Web.Enka.Model;
 using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Request.Builder;
@@ -23,36 +22,23 @@ public sealed partial class EnkaClient
     private const string EnkaInfoAPI = "https://enka.network/api/uid/{0}?info";
 
     private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
-    private readonly IHutaoEndpointsFactory hutaoEndpointsFactory;
     private readonly JsonSerializerOptions options;
     private readonly HttpClient httpClient;
 
     [GeneratedConstructor]
     public partial EnkaClient(IServiceProvider serviceProvider, HttpClient httpClient);
 
-    public ValueTask<EnkaResponse?> GetForwardPlayerInfoAsync(in PlayerUid playerUid, CancellationToken token = default)
-    {
-        string url = hutaoEndpointsFactory.Create().EnkaPlayerInfo(playerUid);
-        return TryGetEnkaResponseAsync(url, true, token);
-    }
-
     public ValueTask<EnkaResponse?> GetPlayerInfoAsync(in PlayerUid playerUid, CancellationToken token = default)
     {
-        return TryGetEnkaResponseAsync(string.Format(CultureInfo.CurrentCulture, EnkaInfoAPI, playerUid), false, token);
-    }
-
-    public ValueTask<EnkaResponse?> GetForwardDataAsync(in PlayerUid playerUid, CancellationToken token = default)
-    {
-        string url = hutaoEndpointsFactory.Create().Enka(playerUid);
-        return TryGetEnkaResponseAsync(url, true, token);
+        return TryGetEnkaResponseAsync(string.Format(CultureInfo.InvariantCulture, EnkaInfoAPI, playerUid), token);
     }
 
     public ValueTask<EnkaResponse?> GetDataAsync(in PlayerUid playerUid, CancellationToken token = default)
     {
-        return TryGetEnkaResponseAsync(string.Format(CultureInfo.CurrentCulture, EnkaAPI, playerUid), false, token);
+        return TryGetEnkaResponseAsync(string.Format(CultureInfo.InvariantCulture, EnkaAPI, playerUid), token);
     }
 
-    private async ValueTask<EnkaResponse?> TryGetEnkaResponseAsync(string url, bool isForward, CancellationToken token = default)
+    private async ValueTask<EnkaResponse?> TryGetEnkaResponseAsync(string url, CancellationToken token = default)
     {
         try
         {
@@ -66,15 +52,6 @@ public sealed partial class EnkaClient
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync(JsonSerialize.GetTypeInfo<EnkaResponse>(options), token).ConfigureAwait(false);
-                }
-
-                if (isForward)
-                {
-                    string content = await response.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-                    if (content.Contains("nginx", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return null;
-                    }
                 }
 
                 // https://github.com/yoimiya-kokomi/miao-plugin/pull/441

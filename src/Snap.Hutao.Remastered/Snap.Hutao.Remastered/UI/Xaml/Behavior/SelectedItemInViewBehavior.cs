@@ -2,12 +2,23 @@
 // Licensed under the MIT license.
 
 using CommunityToolkit.WinUI;
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
-public sealed class SelectedItemInViewBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<ListViewBase>
+public sealed class SelectedItemInViewBehavior : BehaviorBase<ListViewBase>
 {
+    protected override bool Initialize()
+    {
+        if (AssociatedObject.SelectedItem is { } item)
+        {
+            AssociatedObject.SmoothScrollIntoViewWithItemAsync(item, ScrollItemPlacement.Center).SafeForget();
+        }
+
+        return true;
+    }
+
     protected override void OnAssociatedObjectLoaded()
     {
         if (AssociatedObject.SelectedItem is { } item)

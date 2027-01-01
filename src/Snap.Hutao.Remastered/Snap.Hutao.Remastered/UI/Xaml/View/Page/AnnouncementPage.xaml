@@ -2,14 +2,11 @@
     x:Class="Snap.Hutao.Remastered.UI.Xaml.View.Page.AnnouncementPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:clw="using:CommunityToolkit.Labs.WinUI"
     xmlns:cw="using:CommunityToolkit.WinUI"
     xmlns:cwa="using:CommunityToolkit.WinUI.Animations"
     xmlns:cwc="using:CommunityToolkit.WinUI.Controls"
-    xmlns:cwconv="using:CommunityToolkit.WinUI.Converters"
     xmlns:cwm="using:CommunityToolkit.WinUI.Media"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:essential="using:WinUI3Package"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mxi="using:Microsoft.Xaml.Interactivity"
     xmlns:shux="using:Snap.Hutao.Remastered.UI.Xaml"
@@ -24,10 +21,8 @@
     xmlns:shuxma="using:Snap.Hutao.Remastered.UI.Xaml.Media.Animation"
     xmlns:shuxvww="using:Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2"
     xmlns:shvh="using:Snap.Hutao.Remastered.ViewModel.Home"
-    xmlns:shwhh="using:Snap.Hutao.Remastered.Web.Hutao.HutaoAsAService"
     xmlns:shwhhca="using:Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Common.Announcement"
     xmlns:shwhtem="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.Miyolive"
-    xmlns:shwhtga="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar"
     xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvh:AnnouncementViewModel}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
@@ -39,35 +34,27 @@
 
     <shuxc:ScopedPage.Resources>
 
-        <DataTemplate x:Key="HutaoAnnouncementTemplate" x:DataType="shwhh:Announcement">
-            <InfoBar
-                Title="{x:Bind Title, Mode=OneWay}"
-                Margin="0,0,0,0"
-                shuxc:InfoBarHelper.IsTextSelectionEnabled="True"
-                CloseButtonCommand="{x:Bind DismissCommand, Mode=OneWay}"
-                CloseButtonCommandParameter="{x:Bind Mode=OneWay}"
-                IsClosable="{x:Bind CanDismiss, Mode=OneWay}"
-                IsOpen="True"
-                Message="{x:Bind Content, Mode=OneWay}"
-                Severity="{x:Bind Severity, Mode=OneWay}">
-                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                    <wl:LiquidGlassHyperlinkButton
-                        shuxcth:ControlMaterialState.IsManaged="True"
-                        Content="{shuxm:ResourceString Name=ViewPageAnnouncementViewDetails}"
-                        NavigateUri="{x:Bind Link, Mode=OneWay}"
-                        Visibility="{x:Bind Link, Converter={StaticResource EmptyStringToBoolConverter}, Mode=OneWay}"/>
-                    <TextBlock
-                        Margin="8,0,0,2"
-                        VerticalAlignment="Center"
-                        Opacity="0.7"
-                        Text="{x:Bind UpdateTimeFormatted, Mode=OneWay}"/>
-                </StackPanel>
-            </InfoBar>
+        <DataTemplate x:Key="CardTemplate" x:DataType="shuxcc:CardReference">
+            <Border>
+                <cw:Effects.Shadow>
+                    <!--  Keep the shadow host unclipped; its inner cutout must match the card, not the default radius of 4.  -->
+                    <cwm:AttachedCardShadow
+                        BlurRadius="8"
+                        CornerRadius="{x:Bind ((shuxcth:MaterialCardButton)Card).CornerRadius.TopLeft, Mode=OneWay}"
+                        Opacity="{ThemeResource CompatShadowThemeOpacity}"
+                        Offset="0,4,0"/>
+                </cw:Effects.Shadow>
+                <!--  The card owns its sole native/glass surface and corner radius.  -->
+                <ContentControl HorizontalContentAlignment="Stretch" Content="{x:Bind Card, Mode=OneWay}"/>
+            </Border>
         </DataTemplate>
 
         <DataTemplate x:Key="AnnouncementTemplate" x:DataType="shwhhca:Announcement">
-            <ItemContainer cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Background="{ThemeResource SystemControlAcrylicElementMediumHighBrush}" Style="{StaticResource AcrylicBorderCardStyle}">
+            <ItemContainer
+                AutomationProperties.AutomationId="GameAnnouncementCard"
+                AutomationProperties.Name="{x:Bind Title, Mode=OneWay}"
+                cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                <Border Background="{ThemeResource Md3Surface}" Style="{StaticResource AcrylicBorderCardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition/>
@@ -109,19 +96,17 @@
                                     CornerRadius="{StaticResource ControlCornerRadius}"
                                     IsHitTestVisible="False"
                                     Visibility="{x:Bind ShouldShowTimeDescription, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                                    <TextBlock FontWeight="SemiBold" Text="{x:Bind TimeDescription, Mode=OneWay}"/>
+                                    <TextBlock
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind TimeDescription, Mode=OneWay}"/>
                                 </Border>
                                 <ProgressBar
                                     Height="3"
-                                    MinHeight="3"
                                     VerticalAlignment="Bottom"
-                                    AutomationProperties.Name="{x:Bind TimeDescription, Mode=OneWay}"
-                                    Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                    Foreground="{x:Bind ActivityRemainingBrush, Mode=OneWay}"
                                     IsHitTestVisible="False"
                                     Maximum="1"
-                                    Value="{x:Bind ActivityRemainingFraction, Mode=OneWay}"
-                                    Visibility="{x:Bind ShouldShowActivityRemaining, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                                    Visibility="{x:Bind ShouldShowTimePercent, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
+                                    Value="{x:Bind TimePercent, Mode=OneWay}"/>
                             </Grid>
                         </Border>
                         <!--  General Description  -->
@@ -168,807 +153,102 @@
         </DataTemplate>
 
         <DataTemplate x:Key="AnnouncementPivotItemContentTemplate" x:DataType="shwhhca:AnnouncementListWrapper">
-            <ItemsControl ItemTemplate="{StaticResource AnnouncementTemplate}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(List, List.IsDefaultOrEmpty), Mode=OneWay}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <shuxcp:UniformPanel
-                            Margin="16"
-                            ColumnSpacing="12"
-                            MinItemWidth="300"
-                            RowSpacing="12"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
+            <Grid Margin="16">
+                <TextBlock
+                    Margin="12"
+                    HorizontalAlignment="Center"
+                    Opacity="0.7"
+                    Text="{shuxm:ResourceString Name=ViewPageHomeNewsUnavailable}"
+                    Visibility="{x:Bind List.IsDefaultOrEmpty, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                <ItemsControl ItemTemplate="{StaticResource AnnouncementTemplate}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(List, List.IsDefaultOrEmpty), Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <shuxcp:UniformPanel
+                                ColumnSpacing="12"
+                                MinItemWidth="288"
+                                RowSpacing="12"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Grid>
         </DataTemplate>
 
-        <DataTemplate x:Key="CardTemplate" x:DataType="shuxcc:CardReference">
-            <Border>
-                <cw:Effects.Shadow>
-                    <!--  Keep the shadow host unclipped; its inner cutout must match the card, not the default radius of 4.  -->
-                    <cwm:AttachedCardShadow
-                        BlurRadius="8"
-                        CornerRadius="{x:Bind ((shuxcth:MaterialCardButton)Card).CornerRadius.TopLeft, Mode=OneWay}"
-                        Opacity="{ThemeResource CompatShadowThemeOpacity}"
-                        Offset="0,4,0"/>
-                </cw:Effects.Shadow>
-                <!--  The card owns its sole native/glass surface and corner radius.  -->
-                <ContentControl HorizontalContentAlignment="Stretch" Content="{x:Bind Card, Mode=OneWay}"/>
-            </Border>
+        <DataTemplate x:Key="HomeActivityTemplate" x:DataType="shvh:HomeActivity">
+            <Grid
+                Padding="10,8"
+                AutomationProperties.Name="{x:Bind Name, Mode=OneTime}"
+                RowSpacing="6"
+                Style="{ThemeResource GridShimmerStyle}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Style="{ThemeResource BaseTextBlockStyle}"
+                        Text="{x:Bind Name, Mode=OneTime}"
+                        TextWrapping="WrapWholeWords"/>
+                    <Border
+                        Grid.Column="1"
+                        Padding="6,2"
+                        VerticalAlignment="Top"
+                        CornerRadius="{ThemeResource ControlCornerRadius}">
+                        <Border.Background>
+                            <SolidColorBrush Opacity="0.18" Color="{ThemeResource SystemAccentColor}"/>
+                        </Border.Background>
+                        <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind Status, Mode=OneWay}"/>
+                    </Border>
+                </Grid>
+                <ItemsControl
+                    Grid.Row="1"
+                    ItemsPanel="{StaticResource WrapPanelSpacing6Template}"
+                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(Items, Items.IsDefaultOrEmpty), Mode=OneTime}"
+                    Visibility="{x:Bind Items.IsDefaultOrEmpty, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneTime}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="shvh:HomeActivityItem">
+                            <Grid
+                                Width="36"
+                                Height="36"
+                                AutomationProperties.Name="{x:Bind Name, Mode=OneTime}"
+                                ToolTipService.ToolTip="{x:Bind Name, Mode=OneTime}">
+                                <shuxc:ItemIcon
+                                    Width="36"
+                                    Height="36"
+                                    Icon="{x:Bind Icon, Mode=OneTime}"
+                                    Quality="{x:Bind Rarity, Mode=OneTime}"/>
+                                <Border
+                                    VerticalAlignment="Bottom"
+                                    Background="#99000000"
+                                    CornerRadius="{ThemeResource ControlCornerRadiusBottom}"
+                                    Visibility="{x:Bind Quantity, Converter={StaticResource EmptyStringToVisibilityConverter}, Mode=OneTime}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Foreground="#FFFFFFFF"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind Quantity, Mode=OneTime}"/>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock
+                    Grid.Row="2"
+                    Text="{x:Bind Countdown, Mode=OneWay}"
+                    Visibility="{x:Bind Countdown, Converter={StaticResource EmptyStringToVisibilityConverter}, Mode=OneWay}"/>
+                <TextBlock
+                    Grid.Row="3"
+                    Opacity="0.75"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind Duration, Mode=OneTime}"
+                    Visibility="{x:Bind Duration, Converter={StaticResource EmptyStringToVisibilityConverter}, Mode=OneTime}"/>
+            </Grid>
         </DataTemplate>
-
-        <shvh:ActivityTemplateSelector x:Key="ActivityTemplateSelector">
-            <shvh:ActivityTemplateSelector.SignInTemplate>
-                <DataTemplate x:DataType="shwhtga:ActSignIn">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind FormattedStatus, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.SignInTemplate>
-            <shvh:ActivityTemplateSelector.DoubleTemplate>
-                <DataTemplate x:DataType="shwhtga:ActDouble">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind FormattedStatus, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.DoubleTemplate>
-            <shvh:ActivityTemplateSelector.ExploreTemplate>
-                <DataTemplate x:DataType="shwhtga:ActExplore">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind ExploreDetail.FormattedExplorePercent, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.ExploreTemplate>
-            <shvh:ActivityTemplateSelector.LiBenTemplate>
-                <DataTemplate x:DataType="shwhtga:ActLiBen">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind FormattedStatus, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.LiBenTemplate>
-            <shvh:ActivityTemplateSelector.TowerTemplate>
-                <DataTemplate x:DataType="shwhtga:ActTower">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind TowerDetail.FormattedStar, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.TowerTemplate>
-            <shvh:ActivityTemplateSelector.RoleCombatTemplate>
-                <DataTemplate x:DataType="shwhtga:ActRoleCombat">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind RoleCombatDetail.FormattedMaxRound, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.RoleCombatTemplate>
-            <shvh:ActivityTemplateSelector.HardChallengeTemplate>
-                <DataTemplate x:DataType="shwhtga:ActHardChallenge">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind HardChallengeDetail.FormattedProgress, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.HardChallengeTemplate>
-            <shvh:ActivityTemplateSelector.OtherTemplate>
-                <DataTemplate x:DataType="shwhtga:ActOther">
-                    <Grid ColumnSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="80"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="6,6,0,6">
-                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}"/>
-                            <TextBlock Opacity="0.8" Text="{x:Bind FormattedCountdown, Mode=OneWay}"/>
-                        </StackPanel>
-                        <Grid
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Margin="0,6">
-                            <wl:LiquidGlassButton Padding="0" shuxcth:ControlMaterialState.IsManaged="True">
-                                <wl:LiquidGlassButton.Flyout>
-                                    <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding6Style}">
-                                        <ItemsControl ItemsPanel="{StaticResource UniformGridColumns4Spacing6Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(RewardList, RewardList.IsDefaultOrEmpty), Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:ActReward">
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="48"
-                                                            Height="48"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                        <Border
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Bottom"
-                                                            Background="#80000000"
-                                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                                            <TextBlock
-                                                                MaxWidth="48"
-                                                                HorizontalAlignment="Center"
-                                                                Foreground="#FFFFFFFF"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Number, Mode=OneTime}"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </wl:LiquidGlassButton.Flyout>
-                                <Grid>
-                                    <shuxc:ItemIcon
-                                        Width="36"
-                                        Height="36"
-                                        Icon="{x:Bind FirstReward.Icon, Mode=OneTime}"
-                                        Quality="{x:Bind FirstReward.Rarity, Mode=OneTime}"/>
-                                    <Border
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Bottom"
-                                        Background="#80000000"
-                                        CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            Foreground="#FFFFFFFF"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind FirstReward.Number, Mode=OneTime}"/>
-                                    </Border>
-                                </Grid>
-                            </wl:LiquidGlassButton>
-                        </Grid>
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="2"
-                            Margin="0,6,6,6"
-                            VerticalAlignment="Center">
-                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind FormattedStatus, Mode=OneWay}"/>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.ColumnSpan="3"
-                            Padding="6"
-                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            BorderThickness="0,1,0,0"
-                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Opacity="0.7"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind FormattedDuration, Mode=OneWay}"/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </shvh:ActivityTemplateSelector.OtherTemplate>
-        </shvh:ActivityTemplateSelector>
     </shuxc:ScopedPage.Resources>
 
     <Grid>
@@ -978,235 +258,148 @@
                     <EntranceThemeTransition FromVerticalOffset="50"/>
                     <RepositionThemeTransition IsStaggeringEnabled="False"/>
                 </StackPanel.ChildrenTransitions>
-                <Border cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                    <Grid Style="{ThemeResource AcrylicGridCardStyle}">
-                        <CommandBar DefaultLabelPosition="Right">
-                            <CommandBar.Content>
-                                <TextBlock
-                                    Margin="12,12,0,0"
-                                    Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    Text="{x:Bind DataContext.GreetingText, Mode=OneWay}"/>
-                            </CommandBar.Content>
-                            <AppBarButton
-                                Icon="{shuxm:FontIcon Glyph=&#xE728;}"
-                                Label="{shuxm:ResourceString Name=ViewPageAnnouncementRedeemCodeLabel}"
-                                Visibility="{x:Bind DataContext.RedeemCodeItems, Converter={StaticResource EmptyCollectionToVisibilityConverter}, Mode=OneWay}">
-                                <AppBarButton.Flyout>
-                                    <Flyout
-                                        essential:FlyoutHelper.AcrylicWorkaround="True"
-                                        FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding12Style}"
-                                        Placement="BottomEdgeAlignedRight">
-                                        <ItemsControl ItemsPanel="{ThemeResource StackPanelSpacing8Template}" ItemsSource="{x:Bind DataContext.RedeemCodeItems, Mode=OneWay}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="shwhtem:CodeWrapper">
-                                                    <Grid
-                                                        Padding="8"
-                                                        ColumnSpacing="12"
-                                                        Style="{ThemeResource GridShimmerStyle}">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition/>
-                                                            <ColumnDefinition Width="auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <StackPanel Grid.Column="0">
-                                                            <TextBlock
-                                                                IsTextSelectionEnabled="True"
-                                                                Style="{ThemeResource BaseTextBlockStyle}"
-                                                                Text="{x:Bind Code, Mode=OneTime}"
-                                                                TextTrimming="CharacterEllipsis"
-                                                                TextWrapping="NoWrap"/>
-                                                            <TextBlock
-                                                                Opacity="0.7"
-                                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                                Text="{x:Bind Title, Mode=OneTime}"
-                                                                TextTrimming="CharacterEllipsis"
-                                                                TextWrapping="NoWrap"/>
-                                                        </StackPanel>
-                                                        <wl:LiquidGlassButton
-                                                            Grid.Column="1"
-                                                            VerticalAlignment="Stretch"
-                                                            shuxcth:ControlMaterialState.IsManaged="True"
-                                                            Background="Transparent"
-                                                            CommandParameter="{x:Bind Code, Mode=OneTime}"
-                                                            Content="{StaticResource FontIconContentCopy}"
-                                                            FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                                            Loaded="OnCopyCodeLoaded"
-                                                            Style="{StaticResource ButtonRevealStyle}"
-                                                            Unloaded="OnCopyCodeUnloaded"/>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Flyout>
-                                </AppBarButton.Flyout>
-                            </AppBarButton>
-                        </CommandBar>
-                    </Grid>
-                </Border>
-
-                <ItemsControl
-                    x:Name="HutaoAnnouncementControl"
-                    x:Load="False"
-                    ItemTemplate="{StaticResource HutaoAnnouncementTemplate}"
-                    ItemsPanel="{ThemeResource StackPanelSpacing8Template}"
-                    ItemsSource="{x:Bind DataContext.HutaoAnnouncements, Mode=OneWay}"
-                    Transitions="{ThemeResource EntranceThemeTransitions}"
-                    Visibility="{x:Bind DataContext.HutaoAnnouncements.Count, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}"/>
-
-                <Grid
-                    x:Name="ActivityCalendarGrid"
-                    MaxHeight="354.6"
-                    Padding="8"
-                    x:FieldModifier="internal"
-                    Style="{ThemeResource AcrylicGridCardStyle}"
-                    Visibility="{x:Bind DataContext.IsActivityCalendarPresented, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-
-                    <!--  Placeholder shown while the activity calendar is loading  -->
-                    <Grid ColumnSpacing="8" Visibility="{x:Bind DataContext.ActivityCalendar, Converter={StaticResource EmptyObjectToVisibilityRevertConverter}, Mode=OneWay}">
+                <Grid MinHeight="162" CornerRadius="28">
+                    <Grid.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.14">
+                            <GradientStop Color="{ThemeResource Md3HeroColor}" Offset="0"/>
+                            <GradientStop Color="{ThemeResource Md3HeroColor}" Offset="0.38"/>
+                            <GradientStop Color="{ThemeResource Md3HeroEndColor}" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <!-- Decorative landscape stays behind the interactive layer. -->
+                    <Viewbox HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Uniform"
+                             MaxWidth="460" MaxHeight="162" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Canvas Width="460" Height="162">
+                            <Ellipse Canvas.Left="284" Canvas.Top="16" Width="110" Height="110" Fill="{ThemeResource Md3Container}" Opacity="0.82"/>
+                            <Ellipse Canvas.Left="300" Canvas.Top="32" Width="78" Height="78" Fill="{ThemeResource Md3Primary}" Opacity="0.16"/>
+                            <Path Fill="{ThemeResource Md3Primary}" Opacity="0.10"
+                                  Data="M0,162 C60,160 94,116 147,124 C190,128 211,73 255,89 C296,104 311,68 350,84 C404,104 424,52 460,64 L460,162 Z"/>
+                            <Path Fill="{ThemeResource Md3Primary}" Opacity="0.16"
+                                  Data="M74,162 Q130,132 189,146 Q232,151 293,110 Q322,92 352,112 Q385,130 460,76 L460,162 Z"/>
+                            <Path Fill="{ThemeResource Md3Primary}" Opacity="0.26"
+                                  Data="M181,162 Q245,158 292,139 T374,131 Q414,122 460,102 L460,162 Z"/>
+                            <Path Fill="{ThemeResource Md3Primary}" Opacity="0.68"
+                                  Data="M239,50 Q244,55 250,55 Q244,56 239,64 Q238,56 230,55 Q238,54 239,50 Z M410,24 L413,30 L419,32 L413,34 L410,41 L407,34 L401,32 L407,30 Z M184,89 L186,94 L191,96 L186,98 L184,103 L182,98 L177,96 L182,94 Z"/>
+                        </Canvas>
+                    </Viewbox>
+                    <Grid Padding="24,16" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Spacing="8">
-                            <Border
-                                Width="300"
-                                Height="104"
-                                Style="{ThemeResource BorderShimmerStyle}"/>
-                            <Border
-                                Width="300"
-                                Height="104"
-                                Style="{ThemeResource BorderShimmerStyle}"/>
-                            <Border
-                                Width="300"
-                                Height="104"
-                                Style="{ThemeResource BorderShimmerStyle}"/>
+                        <StackPanel VerticalAlignment="Center" Spacing="10">
+                            <TextBlock CharacterSpacing="140" FontSize="12" FontWeight="SemiBold"
+                                Foreground="{ThemeResource Md3Primary}" Text="HUTAO  /  GPT MD3"/>
+                            <TextBlock AutomationProperties.AutomationId="HomeGreeting"
+                                FontSize="28" LineHeight="36" FontWeight="SemiBold" Foreground="{ThemeResource Md3Ink}"
+                                Text="{shuxm:ResourceString Name=ViewPageHomeGreetingTextDefault}" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Style="{StaticResource Md3PrimaryAction}" Tag="LaunchGame" Click="OnMd3Navigate"
+                                        AutomationProperties.AutomationId="Md3Launch">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="16" Glyph="&#xE768;"/>
+                                        <TextBlock Text="{shuxm:ResourceString Name=ViewLaunchGameHeader}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Md3Action}" Tag="DailyNote" Click="OnMd3Navigate"
+                                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewDailyNoteHeader}"
+                                        AutomationProperties.Name="{shuxm:ResourceString Name=ViewDailyNoteHeader}">
+                                    <FontIcon FontSize="18" Glyph="&#xE823;"/>
+                                </Button>
+                                <Button Style="{StaticResource Md3Action}" Tag="Setting" Click="OnMd3Navigate"
+                                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewSettingHeader}"
+                                        AutomationProperties.Name="{shuxm:ResourceString Name=ViewSettingHeader}">
+                                    <FontIcon FontSize="18" Glyph="&#xE713;"/>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
-
-                        <clw:Shimmer
-                            Grid.Column="0"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            IsActive="True"
-                            Duration="0:0:1"/>
-
-                        <Border Grid.Column="1" Style="{ThemeResource BorderShimmerStyle}"/>
-
-                        <clw:Shimmer
+                        <!-- Keep the optional action out of the CommandBar acrylic handler. -->
+                        <Button
+                            x:Name="HomeRedeemCodes" VerticalAlignment="Top" Style="{StaticResource Md3Action}"
                             Grid.Column="1"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            IsActive="True"
-                            Duration="0:0:1"/>
-                    </Grid>
-
-                    <!--  Activity calendar content  -->
-                    <Grid
-                        ColumnSpacing="8"
-                        DataContext="{x:Bind DataContext.ActivityCalendar, Mode=OneWay}"
-                        Visibility="{x:Bind DataContext.ActivityCalendar, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-
-                        <ItemsControl ItemsPanel="{ThemeResource StackPanelSpacing8Template}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.ActivityCalendar.CompositeCardPools, DataContext.ActivityCalendar.CompositeCardPools.IsDefaultOrEmpty), Mode=OneWay}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="shwhtga:CardPool">
-                                    <Grid RowSpacing="6" Style="{ThemeResource GridShimmerStyle}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                        </Grid.RowDefinitions>
-                                        <StackPanel
-                                            Grid.Row="0"
-                                            Margin="6,6,0,0"
-                                            VerticalAlignment="Center"
-                                            Orientation="Horizontal"
-                                            Spacing="6">
-                                            <Border
-                                                Padding="4,1"
-                                                VerticalAlignment="Center"
-                                                CornerRadius="2">
-                                                <Border.Background>
-                                                    <SolidColorBrush Opacity="0.3" Color="{ThemeResource SystemAccentColor}"/>
-                                                </Border.Background>
-                                                <TextBlock
-                                                    FontSize="10"
-                                                    IsTextSelectionEnabled="True"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="{x:Bind VersionName, Mode=OneTime}"
-                                                    TextTrimming="None"
-                                                    TextWrapping="NoWrap"/>
-                                            </Border>
-                                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{x:Bind PoolName, Mode=OneTime}"/>
-                                        </StackPanel>
-                                        <TextBlock
-                                            Grid.Row="0"
-                                            Margin="0,6,6,0"
-                                            HorizontalAlignment="Right"
-                                            Style="{ThemeResource BodyTextBlockStyle}"
-                                            Text="{x:Bind FormattedCountdown, Mode=OneTime}"/>
-                                        <ItemsControl
-                                            Grid.Row="1"
-                                            Margin="6,0"
-                                            ItemsPanel="{ThemeResource HorizontalStackPanelSpacing6Template}"
-                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(CompositeItems, CompositeItems.IsDefaultOrEmpty), Mode=OneTime}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate xmlns:aot="using:Snap.Hutao.Remastered.Web.Hoyolab.Takumi.GameRecord.ActCalendar" x:DataType="aot:CardPoolItem">
-                                                    <!--
-                                                        The template root must stay a framework type. A DataTemplate whose root is an
-                                                        app control makes the generated x:Bind connector cast that root with
-                                                        WinRT.CastExtensions.As, which throws E_NOINTERFACE (0x80004002) in Native AOT.
-                                                        See the same workaround in SignInCard's award template.
-                                                    -->
-                                                    <Grid>
-                                                        <shuxc:ItemIcon
-                                                            Width="40"
-                                                            Height="40"
-                                                            Icon="{x:Bind Icon, Mode=OneTime}"
-                                                            Quality="{x:Bind Rarity, Mode=OneTime}"/>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <Border
-                                            Grid.Row="2"
-                                            Padding="6"
-                                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                            BorderThickness="0,1,0,0"
-                                            CornerRadius="{ThemeResource ControlCornerRadiusBottom}">
-                                            <TextBlock
-                                                HorizontalAlignment="Center"
-                                                Opacity="0.7"
-                                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                                Text="{x:Bind FormattedDuration, Mode=OneTime}"/>
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <Grid Grid.Column="1" Style="{ThemeResource GridShimmerStyle}">
-                            <ScrollViewer>
-                                <ItemsControl
-                                    Margin="8"
-                                    VerticalAlignment="Top"
-                                    ItemTemplateSelector="{StaticResource ActivityTemplateSelector}"
-                                    ItemsSource="{x:Bind DataContext.DisplayedActivityCardItems, Mode=OneWay}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <shuxcp:UniformPanel
-                                                ColumnSpacing="8"
-                                                MinItemWidth="360"
-                                                RowSpacing="8"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </Grid>
+                            AutomationProperties.AutomationId="HomeRedeemCodes"
+                            HorizontalAlignment="Right"
+                            x:Load="{x:Bind DataContext.HasRedeemCodes, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="16" Glyph="&#xE728;"/>
+                                <TextBlock Text="{shuxm:ResourceString Name=ViewPageAnnouncementRedeemCodeLabel}"/>
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout
+                                    FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding12Style}"
+                                    Placement="BottomEdgeAlignedRight">
+                                    <ItemsControl ItemsPanel="{ThemeResource StackPanelSpacing8Template}" ItemsSource="{x:Bind DataContext.RedeemCodeItems, Mode=OneWay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="shwhtem:CodeWrapper">
+                                                <Grid
+                                                    Padding="8"
+                                                    ColumnSpacing="12"
+                                                    Style="{ThemeResource GridShimmerStyle}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock
+                                                            IsTextSelectionEnabled="True"
+                                                            Style="{ThemeResource BaseTextBlockStyle}"
+                                                            Text="{x:Bind Code, Mode=OneTime}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="NoWrap"/>
+                                                        <TextBlock
+                                                            Opacity="0.7"
+                                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind Title, Mode=OneTime}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="NoWrap"/>
+                                                    </StackPanel>
+                                                    <wl:LiquidGlassButton
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Stretch"
+                                                        shuxcth:ControlMaterialState.IsManaged="True"
+                                                        Background="Transparent"
+                                                        CommandParameter="{x:Bind Code, Mode=OneTime}"
+                                                        Content="{StaticResource FontIconContentCopy}"
+                                                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                        Loaded="OnCopyCodeLoaded"
+                                                        Style="{StaticResource ButtonRevealStyle}"
+                                                        Unloaded="OnCopyCodeUnloaded"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
                     </Grid>
                 </Grid>
 
+                <Border x:Name="NoticePanel" Visibility="Collapsed"
+                    Background="{ThemeResource Md3Layer}" Padding="14,6,8,6" CornerRadius="12">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon x:Name="NoticeSymbol" FontSize="17" Foreground="{ThemeResource Md3Primary}"
+                            AutomationProperties.AccessibilityView="Raw"/>
+                        <TextBlock x:Name="NoticeText" Grid.Column="1" VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="EditionBanner" TextWrapping="Wrap"/>
+                        <HyperlinkButton x:Name="NoticeAction" Grid.Column="2" Padding="6,4" MaxWidth="164"
+                            Foreground="{ThemeResource Md3Primary}" AutomationProperties.AutomationId="HomeNoticeLink"/>
+                        <Button x:Name="NoticeClose" Grid.Column="3" MinWidth="32" MinHeight="32" Padding="6"
+                            Style="{StaticResource SubtleButtonStyle}" Click="OnDismissHomeNotice"
+                            AutomationProperties.AutomationId="DismissHomeNotice"
+                            AutomationProperties.Name="{shuxm:ResourceString Name=ViewWindowExceptionClose}"
+                            ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewWindowExceptionClose}">
+                            <FontIcon Glyph="&#xE711;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                </Border>
                 <ItemsControl
+                    AutomationProperties.AutomationId="HomeDashboard"
                     IsHitTestVisible="{x:Bind DataContext.IsInitialized, Mode=OneWay}"
                     ItemTemplate="{StaticResource CardTemplate}"
                     ItemsSource="{x:Bind DataContext.Cards, Mode=OneWay}"
@@ -1214,35 +407,64 @@
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <shuxcp:UniformPanel
-                                ColumnSpacing="12"
-                                MinItemWidth="300"
+                                BalanceLastRow="True" ColumnSpacing="12"
+                                MinItemWidth="288"
                                 RowSpacing="12"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
-                <ScrollViewer>
-                    <Pivot
-                        x:Name="GameAnnouncementPivot"
-                        Margin="-16"
-                        x:FieldModifier="internal"
-                        Style="{ThemeResource CardPivotStyle}"
-                        Transitions="{ThemeResource EntranceThemeTransitions}"
-                        Visibility="{x:Bind DataContext.Announcement, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
-                        <PivotItem
-                            Content="{x:Bind GetAnnouncementCategory(DataContext.Announcement, 1), Mode=OneWay}"
-                            ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
-                            Header="{x:Bind GetAnnouncementHeader(DataContext.Announcement, 1), Mode=OneWay}"/>
-                        <PivotItem
-                            Content="{x:Bind GetAnnouncementCategory(DataContext.Announcement, 0), Mode=OneWay}"
-                            ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
-                            Header="{x:Bind GetAnnouncementHeader(DataContext.Announcement, 0), Mode=OneWay}"/>
-                        <PivotItem
-                            Content="{x:Bind GetAnnouncementCategory(DataContext.Announcement, 2), Mode=OneWay}"
-                            ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
-                            Header="{x:Bind GetAnnouncementHeader(DataContext.Announcement, 2), Mode=OneWay}"/>
-                    </Pivot>
-                </ScrollViewer>
+                <Pivot
+                    x:Name="GameAnnouncementPivot"
+                    Margin="-16,0"
+                    AutomationProperties.AutomationId="GameAnnouncementPivot"
+                    Style="{ThemeResource CardPivotStyle}">
+                    <PivotItem
+                        AutomationProperties.AutomationId="HomeEventsTab"
+                        Content="{x:Bind DataContext.Events, Mode=OneWay}"
+                        ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
+                        Header="{x:Bind DataContext.Events.TypeLabel, Mode=OneWay}"/>
+                    <PivotItem
+                        AutomationProperties.AutomationId="HomeGameNewsTab"
+                        Content="{x:Bind DataContext.GameNews, Mode=OneWay}"
+                        ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
+                        Header="{x:Bind DataContext.GameNews.TypeLabel, Mode=OneWay}"/>
+                    <PivotItem
+                        AutomationProperties.AutomationId="HomeMiliastraTab"
+                        Content="{x:Bind DataContext.Miliastra, Mode=OneWay}"
+                        ContentTemplate="{StaticResource AnnouncementPivotItemContentTemplate}"
+                        Header="{x:Bind DataContext.Miliastra.TypeLabel, Mode=OneWay}"/>
+                </Pivot>
+                <Button
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="HomeNewsRetry"
+                    Command="{x:Bind DataContext.ReloadNewsCommand, Mode=OneWay}"
+                    Content="{shuxm:ResourceString Name=ViewPageHomeReload}"
+                    Visibility="{x:Bind DataContext.NewsUnavailable, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+
+                <!-- Keep the optional UTC+8 schedule below the official, region-specific news. -->
+                <Grid
+                    x:Name="ActivityCalendarGrid"
+                    MaxHeight="354"
+                    Padding="8"
+                    AutomationProperties.AutomationId="HomeActivityCalendar"
+                    Style="{ThemeResource AcrylicGridCardStyle}"
+                    Visibility="{x:Bind DataContext.Activities.IsDefaultOrEmpty, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+                    <ScrollViewer>
+                        <ItemsControl
+                            ItemTemplate="{StaticResource HomeActivityTemplate}"
+                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Activities, DataContext.Activities.IsDefaultOrEmpty), Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <shuxcp:UniformPanel
+                                        ColumnSpacing="8"
+                                        MinItemWidth="320"
+                                        RowSpacing="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
     </Grid>

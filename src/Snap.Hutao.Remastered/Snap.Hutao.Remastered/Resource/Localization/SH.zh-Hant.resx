@@ -478,38 +478,6 @@
   <data name="ModelMetadataAvatarPlayerName" xml:space="preserve">
     <value>旅行者</value>
   </data>
-  <data name="ModelMetadataCityMondstadt" xml:space="preserve">
-    <value>蒙德</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityLiyue" xml:space="preserve">
-    <value>璃月</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityInazuma" xml:space="preserve">
-    <value>稻妻</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySumeru" xml:space="preserve">
-    <value>須彌</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityFontaine" xml:space="preserve">
-    <value>楓丹</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNatlan" xml:space="preserve">
-    <value>納塔</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNodKrai" xml:space="preserve">
-    <value>挪德卡萊</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySnezhnaya" xml:space="preserve">
-    <value>至冬</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
   <data name="ModelMetadataFetterInfoBirthday" xml:space="preserve">
     <value>{0} 月 {1} 日</value>
   </data>
@@ -2908,21 +2876,6 @@
   <data name="ViewPageHardChallengeTime" xml:space="preserve">
     <value>戰鬥時間</value>
   </data>
-  <data name="ViewPageHomeGreetingTextCommon1" xml:space="preserve">
-    <value>胡桃已經為你啟動了 {0} 次遊戲</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextCommon2" xml:space="preserve">
-    <value>你已經啟動了胡桃 {0} 次</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
-    <value>旅行者，歡迎來到提瓦特大陸！</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEasterEgg" xml:space="preserve">
-    <value>你說的對，但是《Snap Hutao》是由 DGP Studio 自主研發的一款...</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEpic1" xml:space="preserve">
-    <value>吶，旅行者，這是你來到提瓦特大陸的第 {0} 天哦</value>
-  </data>
   <data name="ViewPageHutaoDatabaseOverview" xml:space="preserve">
     <value>詳情</value>
   </data>
@@ -3509,12 +3462,6 @@
   <data name="ViewPageSettingGeetestVerificationHeader" xml:space="preserve">
     <value>無感驗證</value>
   </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
-    <value>選擇想要獲取公告的遊戲伺服器</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
-    <value>公告所屬伺服器</value>
-  </data>
   <data name="ViewPageSettingHomeCalendarServerTimeZoneOffsetDescription" xml:space="preserve">
     <value>選擇材料日曆獲取當天日期時使用的遊戲伺服器時區</value>
   </data>
@@ -3897,10 +3844,10 @@
     <value>設定</value>
   </data>
   <data name="ViewSpiralAbyssAvatarAppearanceRankDescription" xml:space="preserve">
-    <value>角色出場率 = 本層上陣該角色次數（層內重複出現只記一次）/ 深淵記錄總數</value>
+    <value>出場率 = 在該層使用過角色的紀錄數 ÷ 該層總紀錄數</value>
   </data>
   <data name="ViewSpiralAbyssAvatarUsageRankDescription" xml:space="preserve">
-    <value>角色使用率 = 本層上陣該角色次數（層內重複出現只記一次）/ 持有該角色的深淵記錄總數</value>
+    <value>使用率 = 在該層使用過角色的紀錄數 ÷ 該層持有角色的紀錄數</value>
   </data>
   <data name="ViewSpiralAbyssBattleTimes" xml:space="preserve">
     <value>戰鬥次數</value>
@@ -4951,10 +4898,10 @@
     <value>{0}/{1}</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewDescription" xml:space="preserve">
-    <value>默認關閉，不在進行中的事件日期等部分內容將不會正確顯示</value>
+    <value>預設關閉。沒有日期的活動只顯示名稱、狀態及可用獎勵。</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewHeader" xml:space="preserve">
-    <value>是否顯示未在進行中的遊戲內版本活動事件</value>
+    <value>顯示尚未公布日期的活動</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActHeader" xml:space="preserve">
     <value>首頁遊戲活動區域設定</value>
@@ -4963,7 +4910,7 @@
     <value>是否開啟遊戲活動日曆顯示</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActIsEnableDescription" xml:space="preserve">
-    <value>立即生效，關閉後將不再顯示</value>
+    <value>無須登入。公開日程採用亞洲服時間（UTC+8），其他伺服器開放時間可能不同。</value>
   </data>
   <data name="ViewPageLaunchGameIslandCombineMenuHotkeyHeader" xml:space="preserve">
     <value>合成台快捷鍵</value>
@@ -4990,10 +4937,10 @@
     <value>選擇主網域或備用網域。主網域因 SSL 連線問題失敗時將自動切換到備用網域</value>
   </data>
   <data name="WebServerDomainModePrimary" xml:space="preserve">
-    <value>主網域 (snaphutaorp.org)</value>
+    <value>主網域</value>
   </data>
   <data name="WebServerDomainModeBackup" xml:space="preserve">
-    <value>備用網域 (snap.hutaorp.org)</value>
+    <value>備用網域</value>
   </data>
   <data name="ModelIntrinsicAssociationTypeSnezhnayaStar" xml:space="preserve">
     <value>愚人眾</value>
@@ -6271,4 +6218,170 @@
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>暫時無法連線 Island 帳戶檢查服務，本次檢查未完成，遊戲將繼續執行。請在網路恢復後重試。</value>
   </data>
+  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
+    <value>旅行者，歡迎來到提瓦特大陸！</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
+    <value>公告所屬伺服器</value>
+  </data>
+  <data name="ViewPageHomeEvents" xml:space="preserve">
+    <value>活動公告</value>
+  </data>
+  <data name="ViewPageHomeGameNews" xml:space="preserve">
+    <value>遊戲公告</value>
+  </data>
+  <data name="ViewPageHomeMiliastra" xml:space="preserve">
+    <value>千星奇域</value>
+  </data>
+  <data name="ViewPageHomeNewsUnavailable" xml:space="preserve">
+    <value>目前沒有可顯示的遊戲公告</value>
+  </data>
+  <data name="ViewPageHomeReload" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="ViewCardSignInPreview" xml:space="preserve">
+    <value>每日簽到 · 本月獎勵預覽</value>
+  </data>
+  <data name="ViewCardSignInGuest" xml:space="preserve">
+    <value>登入並選擇角色後，即可查看簽到進度</value>
+  </data>
+  <data name="ViewCardSignInUnavailable" xml:space="preserve">
+    <value>暫時無法取得簽到狀態</value>
+  </data>
+  <data name="ViewWikiRecommendations" xml:space="preserve">
+    <value>嗶哩嗶哩 Wiki 搭配推薦</value>
+  </data>
+  <data name="ViewWikiCompatible" xml:space="preserve">
+    <value>依武器類型配對，可裝備</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
+    <value>選擇遊戲公告及未登入時簽到獎勵預覽所屬的伺服器。</value>
+  </data>
+  <data name="ViewStatsTitle" xml:space="preserve">
+    <value>公開統計</value>
+  </data>
+  <data name="ViewStatsCurrent" xml:space="preserve">
+    <value>本期</value>
+  </data>
+  <data name="ViewStatsPrevious" xml:space="preserve">
+    <value>上期</value>
+  </data>
+  <data name="ViewStatsRefresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="ViewStatsCached" xml:space="preserve">
+    <value>快取</value>
+  </data>
+  <data name="ViewStatsSmall" xml:space="preserve">
+    <value>樣本較少，僅供參考</value>
+  </data>
+  <data name="ViewStatsEmpty" xml:space="preserve">
+    <value>此期暫無公開樣本</value>
+  </data>
+  <data name="ViewStatsUnavailable" xml:space="preserve">
+    <value>暫時無法取得資料，請稍後再試</value>
+  </data>
+  <data name="ViewStatsPartial" xml:space="preserve">
+    <value>部分項目暫無明細</value>
+  </data>
+  <data name="ViewStatsSamples" xml:space="preserve">
+    <value>樣本 {0} 份</value>
+  </data>
+  <data name="ViewStatsFloors" xml:space="preserve">
+    <value>有紀錄的樓層 {0}</value>
+  </data>
+  <data name="ViewStatsPulls" xml:space="preserve">
+    <value>統計了 {0} 次祈願</value>
+  </data>
+  <data name="ViewStatsLocal" xml:space="preserve">
+    <value>本機戰績 · 角色出場次數</value>
+  </data>
+  <data name="ViewStatsServiceGuide" xml:space="preserve">
+    <value>資料來源與服務狀態</value>
+  </data>
+  <data name="ViewStatsServiceDescription" xml:space="preserve">
+    <value>查看公開資料來源、更新方式與舊版服務狀態。</value>
+  </data>
+  <data name="ViewStatsLegacyTitle" xml:space="preserve">
+    <value>舊版胡桃雲服務無法使用</value>
+  </data>
+  <data name="ViewStatsLegacyBody" xml:space="preserve">
+    <value>通行證、雲端祈願備份及戰績上傳暫時無法使用。米遊社與 HoYoLAB 帳號仍可使用。請在祈願紀錄頁匯出 UIGF 檔案備份本機紀錄。</value>
+  </data>
+  <data name="ViewStatsCommunity" xml:space="preserve">
+    <value>提瓦特小助手</value>
+  </data>
+  <data name="ViewStatsByFloor" xml:space="preserve">
+    <value>分層統計</value>
+  </data>
+  <data name="ViewStatsCharacters" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="ViewStatsUsage" xml:space="preserve">
+    <value>使用率</value>
+  </data>
+  <data name="ViewStatsAppearance" xml:space="preserve">
+    <value>出場率</value>
+  </data>
+  <data name="ViewStatsOwnership" xml:space="preserve">
+    <value>持有率</value>
+  </data>
+  <data name="ViewStatsCommunityHint" xml:space="preserve">
+    <value>點擊欄名排序。命座只統計出場角色，滑鼠停留可查看 C0–C6。各層資料見「分層統計」。</value>
+  </data>
+  <data name="ViewStatsKirara" xml:space="preserve">
+    <value>綺良良雲</value>
+  </data>
+  <data name="ViewStatsOwnershipRecords" xml:space="preserve">
+    <value>持有率樣本 {0} 份，各層實際樣本可能更少</value>
+  </data>
+  <data name="ViewStatsTallyPool" xml:space="preserve">
+    <value>卡池</value>
+  </data>
+  <data name="ViewStatsTallyUsers" xml:space="preserve">
+    <value>參與人數</value>
+  </data>
+  <data name="ViewStatsTallyPulls" xml:space="preserve">
+    <value>祈願次數</value>
+  </data>
+  <data name="ViewStatsTallyLegendary" xml:space="preserve">
+    <value>五星數量</value>
+  </data>
+  <data name="ViewStatsTallyAverage" xml:space="preserve">
+    <value>五星平均抽數</value>
+  </data>
+  <data name="ViewStatsTallyMedian" xml:space="preserve">
+    <value>五星中位抽數</value>
+  </data>
+  <data name="ViewStatsTallyUpdated" xml:space="preserve">
+    <value>更新時間</value>
+  </data>
+  <data name="ViewStatsTallyHint" xml:space="preserve">
+    <value>Paimon.moe 合併計算同期的兩個角色池。卡池日期以 UTC+8 顯示，更新時間為本機時間。下方物品明細來自另一組樣本。</value>
+  </data>
+  <data name="EditionBanner" xml:space="preserve"><value>Snap.Hutao.Remastered-Archive   ·   查看本版更新與使用說明</value></data>
+  <data name="ViewControlStatisticsCardUnknownText" xml:space="preserve"><value>未知（尚未收錄於中繼資料）</value></data>
+  <data name="ViewPageDailyNotePinTileToolTip" xml:space="preserve"><value>更新動態磚</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundDescription" xml:space="preserve"><value>選取角色後，將使用該角色的名片作為開始功能表動態磚的背景。</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundHeader" xml:space="preserve"><value>動態磚背景</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundRefresh" xml:space="preserve"><value>在背景更新動態磚</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundRefreshDescription" xml:space="preserve"><value>排程定時更新動態磚，即使胡桃未執行也能更新。僅適用於 MSIX 安裝版。</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundRefreshScriptHint" xml:space="preserve"><value>動態磚更新需要應用程式資料夾中的 TileRefresh.ps1 和 TileRefresh.vbs。若檔案遭封鎖，動態磚將無法更新。</value></data>
+  <data name="ViewPageDailyNoteTileBackgroundSearchPlaceholder" xml:space="preserve"><value>搜尋角色（拼音或英文）</value></data>
+  <data name="ViewPageDailyNoteUnpinTileToolTip" xml:space="preserve"><value>清除動態磚</value></data>
+  <data name="ViewPageLaunchGameBackgroundFpsDescription" xml:space="preserve"><value>開啟後，切換到其他應用程式時會套用背景幀率，返回遊戲後會恢復原本的目標幀率。</value></data>
+  <data name="ViewPageLaunchGameBackgroundFpsHeader" xml:space="preserve"><value>背景目標幀率</value></data>
+  <data name="ViewPageLaunchGameBackgroundFpsToggleHeader" xml:space="preserve"><value>限制背景幀率</value></data>
+  <data name="ViewPageLaunchGameIslandLegacyPaimonMenuDescription" xml:space="preserve"><value>還原「千星商城」和「人氣奇域」在派蒙選單中的位置。</value></data>
+  <data name="ViewPageLaunchGameIslandLegacyPaimonMenuHeader" xml:space="preserve"><value>舊版派蒙選單</value></data>
+  <data name="ViewPageLaunchGamePresetConfigure" xml:space="preserve"><value>管理預設組態</value></data>
+  <data name="ViewPageLaunchGamePresetHeader" xml:space="preserve"><value>啟動預設組態</value></data>
+  <data name="ViewPageLaunchGamePresetPlaceholder" xml:space="preserve"><value>目前設定</value></data>
+  <data name="ViewPagePluginApplyUpdateButton" xml:space="preserve"><value>套用已暫存的更新</value></data>
+  <data name="ViewPagePluginMoreActions" xml:space="preserve"><value>更多外掛程式操作</value></data>
+  <data name="ViewPagePluginRollbackButton" xml:space="preserve"><value>還原上一版外掛程式</value></data>
+  <data name="ViewPagePluginUpdateButton" xml:space="preserve"><value>更新外掛程式</value></data>
+  <data name="ViewPageSettingMigrateDataFolderDescription" xml:space="preserve"><value>將資料複製到新資料夾，重新啟動後改用新位置。原資料夾會保留。</value></data>
+  <data name="ViewPageSettingUserDataBackupDescription" xml:space="preserve"><value>將資料庫和資料檔案打包成 ZIP，儲存到指定資料夾。</value></data>
+  <data name="ViewPageSettingUserDataBackupHeader" xml:space="preserve"><value>建立本機資料備份</value></data>
 </root>

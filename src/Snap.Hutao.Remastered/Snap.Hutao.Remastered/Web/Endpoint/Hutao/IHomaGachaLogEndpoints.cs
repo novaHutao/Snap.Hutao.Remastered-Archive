@@ -32,11 +32,6 @@ public interface IHomaGachaLogEndpoints : IHomaRootAccess
         return $"{Root}/GachaLog/Delete?Uid={uid}";
     }
 
-    string GachaLogStatisticsCurrentEvents()
-    {
-        return $"{Root}/GachaLog/Statistics/CurrentEventStatistics";
-    }
-
     string GachaLogStatisticsDistribution(GachaDistributionType distributionType)
     {
         return $"{Root}/GachaLog/Statistics/Distribution/{distributionType}";

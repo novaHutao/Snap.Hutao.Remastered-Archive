@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Snap.Hutao.Remastered.Core;
@@ -16,7 +17,7 @@ using WinRT;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
-public sealed class ServiceRecipientNavigationViewBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<NavigationView>,
+public sealed class ServiceRecipientNavigationViewBehavior : BehaviorBase<NavigationView>,
     IRecipient<NavigationNavigateMessage>,
     IRecipient<NavigationGoBackMessage>,
     IRecipient<NavigationPaneToggleMessage>
@@ -89,7 +90,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : global::Microsoft.X
         plugins?.StartAsync().SafeForget();
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override bool Uninitialize()
     {
         if (contentFrame is not null)
         {
@@ -105,7 +106,7 @@ public sealed class ServiceRecipientNavigationViewBehavior : global::Microsoft.X
         messenger?.UnregisterAll(this);
         AssociatedObject.PaneOpened -= OnPaneStateChanged;
         AssociatedObject.PaneClosed -= OnPaneStateChanged;
-        base.OnAssociatedObjectUnloaded();
+        return base.Uninitialize();
     }
 
     private void OnFrameNavigated(object sender, NavigationEventArgs e)

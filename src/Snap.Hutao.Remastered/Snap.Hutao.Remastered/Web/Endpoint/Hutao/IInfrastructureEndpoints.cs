@@ -4,23 +4,10 @@
 namespace Snap.Hutao.Remastered.Web.Endpoint.Hutao;
 
 public interface IInfrastructureEndpoints :
-    IInfrastructureEnkaEndpoints,
-    IInfrastructureStrategyEndpoints,
     IInfrastructureFeatureEndpoints,
     IInfrastructureMetadataEndpoints,
     IInfrastructurePatchEndpoints,
-    IInfrastructureGitRepositoryEndpoints,
-    IInfrastructureWallpaperEndpoints,
     IInfrastructureRootAccess,
     IInfrastructureManagementEndpoints
 {
-    string Ip()
-    {
-        return $"{Root}/ip";
-    }
-
-    string IpString()
-    {
-        return $"{Root}/ips";
-    }
 }

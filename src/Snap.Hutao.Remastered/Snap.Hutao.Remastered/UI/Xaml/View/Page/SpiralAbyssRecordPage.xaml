@@ -315,19 +315,16 @@
     </shuxc:ScopedPage.Resources>
 
     <Grid>
-        <Pivot Style="{ThemeResource CardPivotStyle}">
+        <Pivot SelectedIndex="{x:Bind DataContext.TabIndex, Mode=TwoWay}" Style="{ThemeResource CardPivotStyle}">
             <Pivot.RightHeader>
                 <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
-                    <AppBarButton
-                        Command="{x:Bind DataContext.UploadSpiralAbyssRecordCommand, Mode=OneWay}"
-                        Icon="{shuxm:FontIcon Glyph=&#xE898;}"
-                        Label="{shuxm:ResourceString Name=ViewSpiralAbyssUploadRecord}"/>
                     <AppBarButton
                         Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
                         Icon="{shuxm:FontIcon Glyph=&#xE9D9;}"
                         Label="{shuxm:ResourceString Name=ViewDialogAccountInsightsOpen}"/>
                     <AppBarButton
                         Command="{x:Bind DataContext.RefreshCommand, Mode=OneWay}"
+                        IsEnabled="{x:Bind DataContext.SpiralAbyssEntries, Converter={StaticResource EmptyObjectToBoolConverter}, Mode=OneWay}"
                         Icon="{shuxm:FontIcon Glyph=&#xE72C;}"
                         Label="{shuxm:ResourceString Name=ViewSpiralAbyssRefresh}"/>
                 </CommandBar>
@@ -542,7 +539,226 @@
 
             </PivotItem>
 
-            <PivotItem Header="{shuxm:ResourceString Name=ViewSpiralAbyssHutaoStatistics}">
+            <PivotItem AutomationProperties.AutomationId="CommunityStatisticsTab" Header="{shuxm:ResourceString Name=ViewStatsTitle}">
+                <Grid>
+                    <mxi:Interaction.Behaviors>
+                        <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.CommunityAbyssViewModel.LoadCommand, Mode=OneWay}"/>
+                    </mxi:Interaction.Behaviors>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Margin="16,16,16,0" Padding="16,12" Style="{ThemeResource AcrylicBorderCardStyle}">
+                        <Grid ColumnSpacing="12" RowSpacing="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="CommunityStatisticsSummary"
+                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind DataContext.CommunityAbyssViewModel.Summary, Mode=OneWay}"
+                                TextWrapping="Wrap"/>
+                            <Button
+                                Grid.Column="1"
+                                AutomationProperties.AutomationId="CommunitySwitchPeriod"
+                                Command="{x:Bind DataContext.CommunityAbyssViewModel.SwitchPeriodCommand, Mode=OneWay}"
+                                Content="{x:Bind DataContext.CommunityAbyssViewModel.SwitchLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind DataContext.CommunityAbyssViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                            <Button
+                                Grid.Column="2"
+                                AutomationProperties.AutomationId="CommunityRefreshStatistics"
+                                Command="{x:Bind DataContext.CommunityAbyssViewModel.RefreshStatisticsCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewStatsRefresh}"
+                                IsEnabled="{x:Bind DataContext.CommunityAbyssViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.ColumnSpan="2"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{shuxm:ResourceString Name=ViewStatsCommunityHint}"
+                                TextWrapping="Wrap"/>
+                            <HyperlinkButton
+                                Grid.Row="1"
+                                Grid.Column="2"
+                                HorizontalAlignment="Center"
+                                Content="YShelper"
+                                NavigateUri="https://www.yshelper.com/#/pages/rank/rank"/>
+                        </Grid>
+                    </Border>
+                    <Pivot
+                        Grid.Row="1"
+                        AutomationProperties.AutomationId="CommunityStatisticsPanels"
+                        Style="{ThemeResource CardPivotStyle}"
+                        Visibility="{x:Bind DataContext.CommunityAbyssViewModel.HasData, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+                        <Pivot.RightHeader>
+                            <TextBox
+                                Width="198"
+                                Margin="8,0"
+                                AutomationProperties.AutomationId="CommunityCharacterFilter"
+                                MaxLength="50"
+                                PlaceholderText="{shuxm:ResourceString Name=ViewPageWiKiAvatarAutoSuggestBoxPlaceHolder}"
+                                Text="{x:Bind DataContext.CommunityAbyssViewModel.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Pivot.RightHeader>
+                        <PivotItem AutomationProperties.AutomationId="CommunityCharactersTab" Header="{shuxm:ResourceString Name=ViewStatsCharacters}">
+                            <Border Margin="16" Padding="8" Style="{ThemeResource AcrylicBorderCardStyle}">
+                                <Grid RowSpacing="4">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid MinHeight="40" Margin="12,4,16,4" ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.8*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="1.4*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Margin="8,0" Text="{shuxm:ResourceString Name=ViewStatsCharacters}"/>
+                                        <Button
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="4,6"
+                                            AutomationProperties.AutomationId="CommunityOrderUsage"
+                                            Command="{x:Bind DataContext.CommunityAbyssViewModel.OrderReportCommand, Mode=OneWay}"
+                                            CommandParameter="usage"
+                                            Content="{x:Bind DataContext.CommunityAbyssViewModel.UsageLabel, Mode=OneWay}"/>
+                                        <Button
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="4,6"
+                                            AutomationProperties.AutomationId="CommunityOrderAppearance"
+                                            Command="{x:Bind DataContext.CommunityAbyssViewModel.OrderReportCommand, Mode=OneWay}"
+                                            CommandParameter="appearance"
+                                            Content="{x:Bind DataContext.CommunityAbyssViewModel.AppearanceLabel, Mode=OneWay}"/>
+                                        <Button
+                                            Grid.Column="3"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="4,6"
+                                            AutomationProperties.AutomationId="CommunityOrderOwnership"
+                                            Command="{x:Bind DataContext.CommunityAbyssViewModel.OrderReportCommand, Mode=OneWay}"
+                                            CommandParameter="ownership"
+                                            Content="{x:Bind DataContext.CommunityAbyssViewModel.OwnershipLabel, Mode=OneWay}"/>
+                                        <TextBlock Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Text="C0 / C6"/>
+                                    </Grid>
+                                    <ListView
+                                        Grid.Row="1"
+                                        AutomationProperties.AutomationId="CommunityCharacters"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.CommunityAbyssViewModel.Characters, DataContext.CommunityAbyssViewModel.Characters.IsDefaultOrEmpty), Mode=OneWay}"
+                                        SelectionMode="None">
+                                        <ListView.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="Padding" Value="12,0,16,0"/>
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="shvcom:CommunityCharacterView">
+                                                <Grid MinHeight="52" ColumnSpacing="6" ToolTipService.ToolTip="{x:Bind Details, Mode=OneTime}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="1.8*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="1.4*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid ColumnSpacing="10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <shuxci:CachedImage
+                                                            Width="42"
+                                                            Height="42"
+                                                            Source="{x:Bind Icon, Mode=OneTime}"
+                                                            Visibility="{x:Bind Icon, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneTime}"/>
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                            Text="{x:Bind Name, Mode=OneTime}"
+                                                            TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Usage, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Appearance, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Ownership, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Constellations, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                            </Border>
+                        </PivotItem>
+                        <PivotItem AutomationProperties.AutomationId="CommunityTeamsTab" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewTeamAppearance}">
+                            <Border Margin="16" Padding="8" Style="{ThemeResource AcrylicBorderCardStyle}">
+                                <Grid RowSpacing="4">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid MinHeight="40" Margin="12,4,16,4" ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Margin="8,0" VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewTeamAppearance}"/>
+                                        <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewPageSpiralAbyssTeamAppearanceUpHeader}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewPageSpiralAbyssTeamAppearanceDownHeader}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{shuxm:ResourceString Name=ViewStatsAppearance}" TextWrapping="Wrap"/>
+                                    </Grid>
+                                    <ListView
+                                        Grid.Row="1"
+                                        AutomationProperties.AutomationId="CommunityTeams"
+                                        ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.CommunityAbyssViewModel.Teams, DataContext.CommunityAbyssViewModel.Teams.IsDefaultOrEmpty), Mode=OneWay}"
+                                        SelectionMode="None">
+                                        <ListView.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="Padding" Value="12,0,16,0"/>
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="shvcom:CommunityTeamView">
+                                                <Grid MinHeight="52" ColumnSpacing="6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="3*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Margin="8,0" VerticalAlignment="Center" Text="{x:Bind Names, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind First, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Second, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind Appearance, Mode=OneTime}" TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                            </Border>
+                        </PivotItem>
+                    </Pivot>
+                    <shuxc:Loading
+                        Grid.Row="1"
+                        Margin="16"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        IsLoading="{x:Bind DataContext.CommunityAbyssViewModel.Busy, Mode=OneWay}"
+                        Style="{ThemeResource DefaultLoadingViewStyle}"/>
+                </Grid>
+            </PivotItem>
+
+            <PivotItem AutomationProperties.AutomationId="AbyssStatisticsTab" Header="{shuxm:ResourceString Name=ViewStatsByFloor}">
                 <Grid DataContext="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel, Mode=OneWay}">
                     <mxi:Interaction.Behaviors>
                         <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.LoadCommand, Mode=OneWay}"/>
@@ -550,12 +766,15 @@
 
                     <Grid.Resources>
                         <DataTemplate x:Key="AvatarViewInTeamTemplate" x:DataType="shvcom:AvatarView">
-                            <shuxc:ItemIcon
-                                Width="40"
-                                Height="40"
-                                Icon="{x:Bind Icon, Mode=OneTime}"
-                                Opacity="{x:Bind Icon, Converter={StaticResource EmptyObjectToOpacityConverter}, Mode=OneTime}"
-                                Quality="{x:Bind Quality, Mode=OneTime}"/>
+                            <!-- A framework root keeps the Native AOT binding connector on a XAML type. -->
+                            <Grid>
+                                <shuxc:ItemIcon
+                                    Width="40"
+                                    Height="40"
+                                    Icon="{x:Bind Icon, Mode=OneTime}"
+                                    Opacity="{x:Bind Icon, Converter={StaticResource EmptyObjectToOpacityConverter}, Mode=OneTime}"
+                                    Quality="{x:Bind Quality, Mode=OneTime}"/>
+                            </Grid>
                         </DataTemplate>
 
                         <DataTemplate x:Key="TeamItemTemplate" x:DataType="shvcom:Team">
@@ -605,36 +824,79 @@
                         </DataTemplate>
 
                         <DataTemplate x:Key="RatedAvatarTemplate" x:DataType="shvcom:AvatarView">
-                            <shuxcc:HorizontalCard>
-                                <shuxcc:HorizontalCard.Left>
-                                    <shuxc:ItemIcon
-                                        Width="56"
-                                        Height="56"
-                                        Icon="{x:Bind Icon, Mode=OneTime}"
-                                        Quality="{x:Bind Quality, Mode=OneTime}"/>
-                                </shuxcc:HorizontalCard.Left>
-                                <shuxcc:HorizontalCard.Right>
-                                    <StackPanel
-                                        Width="64"
-                                        Margin="8,8,8,8"
-                                        HorizontalAlignment="Center"
-                                        Spacing="2">
-                                        <TextBlock HorizontalAlignment="Center" Text="{x:Bind Rate, Mode=OneTime}"/>
-                                        <shuxct:RateDeltaTextBlock
+                            <!-- A framework root keeps the Native AOT binding connector on a XAML type. -->
+                            <Grid>
+                                <shuxcc:HorizontalCard>
+                                    <shuxcc:HorizontalCard.Left>
+                                        <shuxc:ItemIcon
+                                            Width="56"
+                                            Height="56"
+                                            Icon="{x:Bind Icon, Mode=OneTime}"
+                                            Quality="{x:Bind Quality, Mode=OneTime}"/>
+                                    </shuxcc:HorizontalCard.Left>
+                                    <shuxcc:HorizontalCard.Right>
+                                        <StackPanel
+                                            Width="64"
+                                            Margin="8,8,8,8"
                                             HorizontalAlignment="Center"
-                                            Text="{x:Bind RateDelta, Mode=OneTime}"
-                                            TextStyle="{StaticResource CaptionTextBlockStyle}"/>
-                                    </StackPanel>
-                                </shuxcc:HorizontalCard.Right>
-                            </shuxcc:HorizontalCard>
+                                            Spacing="2">
+                                            <TextBlock HorizontalAlignment="Center" Text="{x:Bind Rate, Mode=OneTime}"/>
+                                            <shuxct:RateDeltaTextBlock
+                                                HorizontalAlignment="Center"
+                                                Text="{x:Bind RateDelta, Mode=OneTime}"
+                                                TextStyle="{StaticResource CaptionTextBlockStyle}"/>
+                                        </StackPanel>
+                                    </shuxcc:HorizontalCard.Right>
+                                </shuxcc:HorizontalCard>
+                            </Grid>
                         </DataTemplate>
                     </Grid.Resources>
 
-                    <Pivot Style="{ThemeResource CardPivotStyle}" Visibility="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Overview, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Margin="16,16,16,0" Padding="16,12" Style="{ThemeResource AcrylicBorderCardStyle}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock
+                                    AutomationProperties.AutomationId="AbyssStatisticsSummary"
+                                    Text="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Summary, Mode=OneWay}"
+                                    TextWrapping="Wrap"/>
+                                <TextBlock
+                                    AutomationProperties.AutomationId="AbyssLocalSummary"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.LocalSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.LocalSummary, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                AutomationProperties.AutomationId="AbyssSwitchPeriod"
+                                Command="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.SwitchPeriodCommand, Mode=OneWay}"
+                                Content="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.SwitchLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                            <Button
+                                Grid.Column="2"
+                                AutomationProperties.AutomationId="AbyssRefreshStatistics"
+                                Command="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.RefreshStatisticsCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewStatsRefresh}"
+                                IsEnabled="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                        </Grid>
+                    </Border>
+                    <Pivot
+                        Grid.Row="1"
+                        AutomationProperties.AutomationId="AbyssStatisticsPanels"
+                        Style="{ThemeResource CardPivotStyle}"
+                        Visibility="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.HasData, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <Pivot.RightHeader>
-                            <CommandBar DefaultLabelPosition="Right">
-                                <AppBarButton Icon="{shuxm:FontIcon Glyph=&#xE946;}" Label="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverview}">
-                                    <AppBarButton.Flyout>
+                                <Button AutomationProperties.AutomationId="AbyssOverview" Content="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverview}">
+                                    <Button.Flyout>
                                         <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" Placement="BottomEdgeAlignedRight">
                                             <StackPanel
                                                 MinWidth="260"
@@ -677,11 +939,10 @@
                                                 <cwc:SettingsCard Content="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Overview.SpiralAbyssBattleAverage, Mode=OneWay}" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewSpiralAbyssBattleAverage}"/>
                                             </StackPanel>
                                         </Flyout>
-                                    </AppBarButton.Flyout>
-                                </AppBarButton>
-                            </CommandBar>
+                                    </Button.Flyout>
+                                </Button>
                         </Pivot.RightHeader>
-                        <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarUsageRank}">
+                        <PivotItem AutomationProperties.AutomationId="AbyssUsage" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarUsageRank}">
                             <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
@@ -701,6 +962,7 @@
                                             Grid.Column="1"
                                             Margin="12,0,0,0"
                                             VerticalAlignment="Center"
+                                            TextWrapping="Wrap"
                                             Text="{shuxm:ResourceString Name=ViewSpiralAbyssAvatarUsageRankDescription}"/>
                                     </Grid>
 
@@ -715,7 +977,7 @@
                                 </Grid>
                             </Border>
                         </PivotItem>
-                        <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarAppearanceRank}">
+                        <PivotItem AutomationProperties.AutomationId="AbyssAppearance" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarAppearanceRank}">
                             <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
@@ -735,6 +997,7 @@
                                             Grid.Column="1"
                                             Margin="12,0,0,0"
                                             VerticalAlignment="Center"
+                                            TextWrapping="Wrap"
                                             Text="{shuxm:ResourceString Name=ViewSpiralAbyssAvatarAppearanceRankDescription}"/>
                                     </Grid>
 
@@ -749,7 +1012,7 @@
                                 </Grid>
                             </Border>
                         </PivotItem>
-                        <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewTeamAppearance}">
+                        <PivotItem AutomationProperties.AutomationId="AbyssTeams" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewTeamAppearance}">
                             <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
@@ -829,7 +1092,7 @@
                                 </Grid>
                             </Border>
                         </PivotItem>
-                        <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarConstellation}">
+                        <PivotItem AutomationProperties.AutomationId="AbyssOwnership" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarConstellation}">
                             <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <Grid.RowDefinitions>
@@ -970,9 +1233,10 @@
                         </PivotItem>
                     </Pivot>
                     <shuxc:Loading
+                        Grid.Row="1"
                         Margin="16"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
-                        IsLoading="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Overview, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"
+                        IsLoading="{x:Bind DataContext.HutaoSpiralAbyssDatabaseViewModel.Busy, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>
                 </Grid>
             </PivotItem>

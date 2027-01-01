@@ -22,21 +22,6 @@ public static class MetadataServiceImmutableArrayExtension
             return metadataService.FromCacheOrSourceAsync<Model.Metadata.Achievement.Achievement>(MetadataCategories.Achievement, token);
         }
 
-        public ValueTask<ImmutableArray<Anecdote>> GetAnecdoteArrayAsync(CancellationToken token = default)
-        {
-            return metadataService.FromCacheOrSourceAsync<Anecdote>(MetadataCategories.Anecdote, token);
-        }
-
-        public ValueTask<ImmutableArray<BeyondOutfitMembership>> GetBeyondOutfitMembershipArrayAsync(CancellationToken token = default)
-        {
-            return metadataService.FromCacheOrSourceAsync<BeyondOutfitMembership>(MetadataCategories.BeyondOutfitMembership, token);
-        }
-
-        public ValueTask<ImmutableArray<NameCard>> GetNameCardArrayAsync(CancellationToken token = default)
-        {
-            return metadataService.FromCacheOrSourceAsync<NameCard>(MetadataCategories.NameCard, token);
-        }
-
         public ValueTask<ImmutableArray<Chapter>> GetChapterArrayAsync(CancellationToken token = default)
         {
             return metadataService.FromCacheOrSourceAsync<Chapter>(MetadataCategories.Chapter, token);
@@ -45,11 +30,6 @@ public static class MetadataServiceImmutableArrayExtension
         public ValueTask<ImmutableArray<CookRecipe>> GetCookRecipeArrayAsync(CancellationToken token = default)
         {
             return metadataService.FromCacheOrSourceAsync<CookRecipe>(MetadataCategories.CookRecipe, token);
-        }
-
-        public ValueTask<ImmutableArray<Cutscene>> GetCutsceneArrayAsync(CancellationToken token = default)
-        {
-            return metadataService.FromCacheOrSourceAsync<Cutscene>(MetadataCategories.Cutscene, token);
         }
 
         public ValueTask<ImmutableArray<AchievementGoal>> GetAchievementGoalArrayAsync(CancellationToken token = default)

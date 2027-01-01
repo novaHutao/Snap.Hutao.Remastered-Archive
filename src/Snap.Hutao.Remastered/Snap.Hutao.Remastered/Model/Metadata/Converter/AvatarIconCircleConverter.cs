@@ -10,11 +10,6 @@ public sealed partial class AvatarIconCircleConverter : ValueConverter<string, U
 {
     public static Uri IconNameToUri(string name)
     {
-        if (name is UnknownMetadata.UnknownIconName)
-        {
-            return StaticResourcesEndpoints.ItemIconUnknown;
-        }
-
         return string.IsNullOrEmpty(name)
             ? StaticResourcesEndpoints.UIIconNone
             : StaticResourcesEndpoints.StaticRaw("AvatarIconCircle", $"{name}.png").ToUri();

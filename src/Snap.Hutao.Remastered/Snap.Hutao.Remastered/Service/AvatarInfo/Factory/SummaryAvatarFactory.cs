@@ -3,7 +3,6 @@
 
 using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Intrinsic;
-using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Converter;
 using Snap.Hutao.Remastered.Model.Metadata.Weapon;
@@ -43,14 +42,11 @@ public sealed class SummaryAvatarFactory
     {
         MetadataAvatar avatar = context.GetAvatar(character.Base.Id);
 
-        // A character newer than the local metadata has no skill or constellation data to match against.
-        bool isUnknown = UnknownMetadata.IsUnknown(avatar);
-        FrozenSet<SkillId> activatedConstellations = FrozenSet<SkillId>.Empty;
-        FrozenDictionary<SkillId, SkillLevel> extraLevels = FrozenDictionary<SkillId, SkillLevel>.Empty;
-        if (!isUnknown)
-        {
-            ProcessConstellations(avatar.SkillDepot, character.Constellations, out activatedConstellations, out extraLevels);
-        }
+        ProcessConstellations(
+            avatar.SkillDepot,
+            character.Constellations,
+            out FrozenSet<SkillId> activatedConstellations,
+            out FrozenDictionary<SkillId, SkillLevel> extraLevels);
 
         ImmutableArray<AvatarProperty> properties = character.SelectedProperties.SelectAsArray(FightPropertyFormat.ToAvatarProperty);
         properties.SortInPlace(InGameAvatarPropertyComparer.Shared);
@@ -65,12 +61,12 @@ public sealed class SummaryAvatarFactory
 
         AvatarView propertyAvatar = new AvatarViewBuilder()
             .SetId(avatar.Id)
-            .SetName(isUnknown && !string.IsNullOrEmpty(character.Base.Name) ? character.Base.Name : avatar.Name)
+            .SetName(avatar.Name)
             .SetQuality(avatar.Quality)
             .SetNameCard(AvatarNameCardPicConverter.IconNameToUri(avatar.NameCard.PicturePrefix))
             .SetElement(ElementNameIconConverter.ElementNameToElementType(avatar.FetterInfo.VisionBefore))
             .SetConstellations(avatar.SkillDepot.Talents, activatedConstellations)
-            .SetSkills(isUnknown ? [] : avatar.SkillDepot.CompositeSkillsNoInherents, character.Skills.ToFrozenDictionary(s => s.SkillId, s => s.Level), extraLevels)
+            .SetSkills(avatar.SkillDepot.CompositeSkillsNoInherents, character.Skills.ToFrozenDictionary(s => s.SkillId, s => s.Level), extraLevels)
             .SetFetterLevel(character.Base.Fetter)
             .SetProperties(properties)
             .SetLevelNumber(character.Base.Level)
@@ -118,9 +114,7 @@ public sealed class SummaryAvatarFactory
         BaseValueInfoMetadataContext baseValueContext = new()
         {
             GrowCurveMap = context.LevelDictionaryWeaponGrowCurveMap,
-
-            // A weapon newer than the local metadata has no grow curves, so its promote data is never read.
-            PromoteMap = context.IdDictionaryWeaponLevelPromoteMap.GetValueOrDefault(metadataWeapon.PromoteId) ?? ImmutableDictionary<PromoteLevel, Promote>.Empty,
+            PromoteMap = context.IdDictionaryWeaponLevelPromoteMap[metadataWeapon.PromoteId],
         };
 
         ImmutableArray<NameValue<string>> baseValues = BaseValueInfoConverter.ToNameValues(metadataWeapon.GrowCurves.ToPropertyCurveValues(), detailedWeapon.Level, detailedWeapon.PromoteLevel, baseValueContext);

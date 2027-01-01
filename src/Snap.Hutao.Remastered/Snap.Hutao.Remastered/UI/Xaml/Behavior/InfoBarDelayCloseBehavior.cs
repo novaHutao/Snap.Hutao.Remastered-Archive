@@ -1,13 +1,14 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
 [SuppressMessage("", "CA1001")]
 [DependencyProperty<int>("MilliSecondsDelay", NotNull = true)]
-public sealed partial class InfoBarDelayCloseBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<InfoBar>
+public sealed partial class InfoBarDelayCloseBehavior : BehaviorBase<InfoBar>
 {
     private CancellationTokenSource? userCloseTokenSource;
 
@@ -25,13 +26,13 @@ public sealed partial class InfoBarDelayCloseBehavior : global::Microsoft.Xaml.I
         }
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override bool Uninitialize()
     {
         userCloseTokenSource?.Cancel();
         userCloseTokenSource?.Dispose();
         userCloseTokenSource = null;
         AssociatedObject.Closed -= OnInfoBarClosed;
-        base.OnAssociatedObjectUnloaded();
+        return base.Uninitialize();
     }
 
     private async ValueTask PrivateDelayAsync(InfoBar infoBar, CancellationToken token)

@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using CommunityToolkit.WinUI.Behaviors;
 using CommunityToolkit.Mvvm.Input;
 using JetBrains.Annotations;
 using Microsoft.UI.Xaml;
@@ -12,9 +13,21 @@ namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 [UsedImplicitly]
 [DependencyProperty<ICommand>("Command", PropertyChangedCallbackName = nameof(OnCommandChanged))]
 [DependencyProperty<object>("CommandParameter")]
-public sealed partial class InvokeCommandOnLoadedBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<FrameworkElement>
+public sealed partial class InvokeCommandOnLoadedBehavior : BehaviorBase<UIElement>
 {
     private ICommand? executedCommand;
+
+    protected override void OnAttached()
+    {
+        base.OnAttached();
+        TraceLifecycle("Attached");
+
+        // FrameworkElement in a ItemsRepeater gets attached twice
+        if (AssociatedObject is FrameworkElement { IsLoaded: true })
+        {
+            TryExecuteCommand();
+        }
+    }
 
     protected override void OnAssociatedObjectLoaded()
     {

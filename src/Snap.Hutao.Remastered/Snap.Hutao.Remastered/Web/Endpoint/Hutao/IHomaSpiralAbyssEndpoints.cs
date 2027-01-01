@@ -19,39 +19,4 @@ public interface IHomaSpiralAbyssEndpoints : IHomaRootAccess
     {
         return $"{Root}/Record/Upload";
     }
-
-    string StatisticsOverview(bool last = false)
-    {
-        return $"{Root}/Statistics/Overview?Last={last}";
-    }
-
-    string StatisticsAvatarAttendanceRate(bool last = false)
-    {
-        return $"{Root}/Statistics/Avatar/AttendanceRate?Last={last}";
-    }
-
-    string StatisticsAvatarUtilizationRate(bool last = false)
-    {
-        return $"{Root}/Statistics/Avatar/UtilizationRate?Last={last}";
-    }
-
-    string StatisticsAvatarAvatarCollocation(bool last = false)
-    {
-        return $"{Root}/Statistics/Avatar/AvatarCollocation?Last={last}";
-    }
-
-    string StatisticsAvatarHoldingRate(bool last = false)
-    {
-        return $"{Root}/Statistics/Avatar/HoldingRate?Last={last}";
-    }
-
-    string StatisticsWeaponWeaponCollocation(bool last = false)
-    {
-        return $"{Root}/Statistics/Weapon/WeaponCollocation?Last={last}";
-    }
-
-    string StatisticsTeamCombination(bool last = false)
-    {
-        return $"{Root}/Statistics/Team/Combination?Last={last}";
-    }
 }

@@ -10,11 +10,6 @@ public sealed partial class RelicIconConverter : ValueConverter<string, Uri>, II
 {
     public static Uri IconNameToUri(string name)
     {
-        if (name is UnknownMetadata.UnknownIconName)
-        {
-            return StaticResourcesEndpoints.ItemIconUnknown;
-        }
-
         return StaticResourcesEndpoints.StaticRaw("RelicIcon", $"{name}.png").ToUri();
     }
 

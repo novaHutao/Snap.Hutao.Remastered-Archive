@@ -21,20 +21,6 @@ public sealed partial class HomaGachaLogClient
     [GeneratedConstructor]
     public partial HomaGachaLogClient(IServiceProvider serviceProvider, HttpClient httpClient);
 
-    public async ValueTask<HutaoResponse<GachaEventStatistics>> GetGachaEventStatisticsAsync(string? accessToken, CancellationToken token = default)
-    {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().GachaLogStatisticsCurrentEvents())
-            .SetAccessToken(accessToken)
-            .Get();
-
-        HutaoResponse<GachaEventStatistics>? resp = await builder
-            .SendAsync<HutaoResponse<GachaEventStatistics>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
-    }
-
     public async ValueTask<HutaoResponse<GachaDistribution>> GetGachaDistributionAsync(string? accessToken, GachaDistributionType distributionType, CancellationToken token = default)
     {
         HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()

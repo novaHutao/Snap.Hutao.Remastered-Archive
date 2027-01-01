@@ -29,7 +29,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
             foreach (SophonAssetOperation asset in assets)
             {
                 await context.WaitForExecutionAsync().ConfigureAwait(false);
-                await EnsureAssetAsync(context, asset, context.CancellationToken).ConfigureAwait(false);
+                await EnsureAssetAsync(context, asset).ConfigureAwait(false);
             }
         }
     }
@@ -42,8 +42,8 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
             await context.WaitForExecutionAsync().ConfigureAwait(false);
             ValueTask task = asset.Kind switch
             {
-                SophonAssetOperationKind.AddOrRepair or SophonAssetOperationKind.Modify => EnsureAssetAsync(context, asset, context.CancellationToken),
-                SophonAssetOperationKind.Delete => DeleteAssetAsync(context, asset.OldAsset, context.CancellationToken),
+                SophonAssetOperationKind.AddOrRepair or SophonAssetOperationKind.Modify => EnsureAssetAsync(context, asset),
+                SophonAssetOperationKind.Delete => DeleteAssetAsync(context, asset.OldAsset),
                 _ => ValueTask.CompletedTask,
             };
 
@@ -64,7 +64,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
                 _ => [],
             };
 
-            await DownloadChunksAsync(context, chunks, context.CancellationToken).ConfigureAwait(false);
+            await DownloadChunksAsync(context, chunks).ConfigureAwait(false);
         }
     }
 
@@ -74,17 +74,17 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
         foreach (SophonDecodedManifest manifest in build.Manifests)
         {
             await context.WaitForExecutionAsync().ConfigureAwait(false);
-            await VerifyManifestAsync(context, manifest, conflictHandler, context.CancellationToken).ConfigureAwait(false);
+            await VerifyManifestAsync(context, manifest, conflictHandler).ConfigureAwait(false);
         }
     }
 
-    protected override async ValueTask VerifyManifestAsync(GamePackageServiceContext context, SophonDecodedManifest manifest, Action<SophonAssetOperation> conflictHandler, CancellationToken token)
+    protected override async ValueTask VerifyManifestAsync(GamePackageServiceContext context, SophonDecodedManifest manifest, Action<SophonAssetOperation> conflictHandler)
     {
-        await context.WaitForExecutionAsync(token).ConfigureAwait(false);
+        await context.WaitForExecutionAsync().ConfigureAwait(false);
         foreach (AssetProperty asset in manifest.Data.Assets)
         {
-            await context.WaitForExecutionAsync(token).ConfigureAwait(false);
-            await VerifyAssetAsync(context, new(manifest.UrlPrefix, manifest.UrlSuffix, asset), conflictHandler, token).ConfigureAwait(false);
+            await context.WaitForExecutionAsync().ConfigureAwait(false);
+            await VerifyAssetAsync(context, new(manifest.UrlPrefix, manifest.UrlSuffix, asset), conflictHandler).ConfigureAwait(false);
         }
     }
 
@@ -94,23 +94,24 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
         foreach (SophonAssetOperation asset in info.ConflictedAssets)
         {
             await context.WaitForExecutionAsync().ConfigureAwait(false);
-            await EnsureAssetAsync(context, asset, context.CancellationToken).ConfigureAwait(false);
+            await EnsureAssetAsync(context, asset).ConfigureAwait(false);
         }
     }
 
-    protected override async ValueTask DownloadChunksAsync(GamePackageServiceContext context, IReadOnlyList<SophonChunk> sophonChunks, CancellationToken token)
+    protected override async ValueTask DownloadChunksAsync(GamePackageServiceContext context, IReadOnlyList<SophonChunk> sophonChunks)
     {
-        await context.WaitForExecutionAsync(token).ConfigureAwait(false);
+        await context.WaitForExecutionAsync().ConfigureAwait(false);
         foreach (SophonChunk chunk in sophonChunks)
         {
-            await context.WaitForExecutionAsync(token).ConfigureAwait(false);
-            await DownloadChunkAsync(context, chunk, token).ConfigureAwait(false);
+            await context.WaitForExecutionAsync().ConfigureAwait(false);
+            await DownloadChunkAsync(context, chunk).ConfigureAwait(false);
         }
     }
 
-    protected override async ValueTask MergeNewAssetAsync(GamePackageServiceContext context, AssetProperty assetProperty, CancellationToken token)
+    protected override async ValueTask MergeNewAssetAsync(GamePackageServiceContext context, AssetProperty assetProperty)
     {
-        await context.WaitForExecutionAsync(token).ConfigureAwait(false);
+        await context.WaitForExecutionAsync().ConfigureAwait(false);
+        CancellationToken token = context.CancellationToken;
 
         string path = context.EnsureAssetTargetDirectoryExists(assetProperty.AssetName);
         using (SafeFileHandle fileHandle = File.OpenHandle(path, FileMode.Create, FileAccess.Write, FileShare.None, preallocationSize: 32 * 1024))
@@ -120,7 +121,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
 
             foreach (AssetChunk chunk in assetProperty.AssetChunks)
             {
-                await context.WaitForExecutionAsync(token).ConfigureAwait(false);
+                await context.WaitForExecutionAsync().ConfigureAwait(false);
                 string chunkPath = Path.Combine(context.Operation.EffectiveChunksDirectory, chunk.ChunkName);
                 if (!File.Exists(chunkPath))
                 {
@@ -134,7 +135,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
                     long offset = chunk.ChunkOnFileOffset;
                     do
                     {
-                        await context.WaitForExecutionAsync(token).ConfigureAwait(false);
+                        await context.WaitForExecutionAsync().ConfigureAwait(false);
                         int bytesRead = await decompressor.ReadAsync(buffer, token).ConfigureAwait(false);
                         if (bytesRead <= 0)
                         {
@@ -170,7 +171,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
             foreach (SophonPatchAsset patchAsset in assets)
             {
                 await context.WaitForExecutionAsync().ConfigureAwait(false);
-                await InstallOrPatchAssetAsync(context, patchAsset, context.CancellationToken).ConfigureAwait(false);
+                await InstallOrPatchAssetAsync(context, patchAsset).ConfigureAwait(false);
             }
         }
     }
@@ -206,7 +207,7 @@ public sealed partial class GameAssetOperationHDD : GameAssetOperation
             foreach (SophonPatchAsset patchAsset in assets)
             {
                 await context.WaitForExecutionAsync().ConfigureAwait(false);
-                await DownloadPatchAsync(context, patchAsset, context.CancellationToken).ConfigureAwait(false);
+                await DownloadPatchAsync(context, patchAsset).ConfigureAwait(false);
             }
         }
     }

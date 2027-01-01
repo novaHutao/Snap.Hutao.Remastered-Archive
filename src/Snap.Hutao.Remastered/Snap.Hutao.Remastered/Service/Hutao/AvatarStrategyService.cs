@@ -1,11 +1,10 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.Web.Hutao.Strategy;
-using Snap.Hutao.Remastered.Web.Response;
-using System.Collections.Immutable;
+using Snap.Hutao.Remastered.Service.Calendar;
 
 namespace Snap.Hutao.Remastered.Service.Hutao;
 
@@ -13,52 +12,26 @@ namespace Snap.Hutao.Remastered.Service.Hutao;
 public sealed partial class AvatarStrategyService : IAvatarStrategyService
 {
     private readonly IAvatarStrategyRepository repository;
-    private readonly IServiceProvider serviceProvider;
 
     [GeneratedConstructor]
     public partial AvatarStrategyService(IServiceProvider serviceProvider);
 
     public async ValueTask<AvatarStrategy?> GetStrategyByAvatarId(AvatarId avatarId)
     {
-        AvatarStrategy? strategy = repository.GetStrategyByAvatarId(avatarId);
-        if (strategy is { ChineseStrategyId: 0 } or { OverseaStrategyId: 0 })
+        AvatarStrategy? local = repository.GetStrategyByAvatarId(avatarId);
+        if (local is { ChineseStrategyId: > 0, OverseaStrategyId: > 0 })
         {
-            // Re-download the strategy if the strategy is incomplete
-            repository.RemoveStrategy(strategy);
-            strategy = default;
+            return local;
         }
 
-        if (strategy is null)
+        // Keep any IDs already saved by the user. The public index only supplies
+        // numeric IDs. The destination origins are still miHoYo and HoYoLAB.
+        GuideIndex? guide = await PublicFeedClient.Shared.GuideForAsync(avatarId, HutaoRuntime.LocalCacheDirectory, XamlApplicationLifetime.ShutdownToken).ConfigureAwait(false);
+        return guide is null ? local : new()
         {
-            using (IServiceScope scope = serviceProvider.CreateScope())
-            {
-                HutaoStrategyClient strategyClient = scope.ServiceProvider.GetRequiredService<HutaoStrategyClient>();
-                Response<ImmutableDictionary<AvatarId, Strategy>> response = await strategyClient.GetStrategyItemAsync(avatarId).ConfigureAwait(false);
-
-                if (ResponseValidator.TryValidate(response, scope.ServiceProvider, out ImmutableDictionary<AvatarId, Strategy>? dictionary))
-                {
-                    if (!dictionary.TryGetValue(avatarId, out Strategy? data))
-                    {
-                        return default;
-                    }
-
-                    if (data.HoyolabStrategyId is null && data.MysStrategyId is null)
-                    {
-                        return default;
-                    }
-
-                    strategy = new()
-                    {
-                        AvatarId = avatarId,
-                        ChineseStrategyId = data.MysStrategyId ?? 0,
-                        OverseaStrategyId = data.HoyolabStrategyId ?? 0,
-                    };
-
-                    repository.AddStrategy(strategy);
-                }
-            }
-        }
-
-        return strategy;
+            AvatarId = avatarId,
+            ChineseStrategyId = local is { ChineseStrategyId: > 0 } ? local.ChineseStrategyId : guide.Chinese,
+            OverseaStrategyId = local is { OverseaStrategyId: > 0 } ? local.OverseaStrategyId : guide.International,
+        };
     }
 }

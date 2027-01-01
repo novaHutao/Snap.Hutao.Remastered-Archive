@@ -10,11 +10,6 @@ public sealed partial class SkillIconConverter : ValueConverter<string, Uri>, II
 {
     public static Uri IconNameToUri(string name)
     {
-        if (name is UnknownMetadata.UnknownIconName)
-        {
-            return StaticResourcesEndpoints.ItemIconUnknown;
-        }
-
         if (string.IsNullOrWhiteSpace(name))
         {
             return StaticResourcesEndpoints.UIIconNone;

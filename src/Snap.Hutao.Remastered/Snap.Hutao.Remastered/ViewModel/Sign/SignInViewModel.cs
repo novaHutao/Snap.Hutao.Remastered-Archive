@@ -3,9 +3,11 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
+using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.DependencyInjection.Abstraction;
 using Snap.Hutao.Remastered.Factory.ContentDialog;
 using Snap.Hutao.Remastered.Service;
+using Snap.Hutao.Remastered.Service.Calendar;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.SignIn;
 using Snap.Hutao.Remastered.Service.User;
@@ -14,6 +16,7 @@ using Snap.Hutao.Remastered.ViewModel.User;
 using Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.BbsSignReward;
 using Snap.Hutao.Remastered.Web.Response;
 using System.Collections.Immutable;
+using System.Net.Http;
 
 namespace Snap.Hutao.Remastered.ViewModel.Sign;
 
@@ -30,7 +33,8 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
     private readonly IUserService userService;
     private readonly IMessenger messenger;
 
-    private bool updating;
+    private readonly AppOptions appOptions;
+    private int generation;
     private int totalSignDay;
     private SignInRewardReSignInfo? resignInfo;
 
@@ -38,6 +42,7 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
     public partial SignInViewModel(IServiceProvider serviceProvider);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRewards))]
     public partial IAdvancedCollectionView<AwardView>? Awards { get; set; }
 
     [ObservableProperty]
@@ -49,34 +54,25 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
     [ObservableProperty]
     public partial bool IsTodaySigned { get; set; }
 
+    public bool HasRewards => Awards is not null;
+
+    [ObservableProperty]
+    public partial bool HasPersonalRewards { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanResign { get; set; }
+
+    [ObservableProperty]
+    public partial bool RetryVisible { get; set; }
+
+    [ObservableProperty]
+    public partial string StatusHint { get; set; } = SH.ViewCardSignInGuest;
+
     public void Receive(UserAndUidChangedMessage message)
     {
-        if (Volatile.Read(ref updating))
-        {
-            return;
-        }
-
-        try
-        {
-            IsInitialized = false;
-        }
-        catch (ObjectDisposedException)
-        {
-            // Cannot access a disposed object. Object name: 'ObjectReference'.
-            return;
-        }
-
-        if (message.UserAndUid is { } userAndUid)
-        {
-            UpdateSignInInfoAsync(userAndUid).SafeForget();
-        }
-        else
-        {
-            Awards = default;
-            CurrentUid = default;
-            TotalSignInDaysHint = default;
-            IsTodaySigned = false;
-        }
+        // An account change always supersedes the previous request, including logout
+        // while an authenticated response or public preview is still in flight.
+        RefreshAsync(Interlocked.Increment(ref generation), message.UserAndUid).SafeForget();
     }
 
     public void AttachXamlElement(ScrollViewer scrollViewer)
@@ -86,109 +82,146 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
 
     protected override async Task LoadAsync()
     {
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is { } userAndUid)
+        int request = Interlocked.Increment(ref generation);
+        UserAndUid? selected = await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false);
+        await RefreshAsync(request, selected).ConfigureAwait(false);
+    }
+
+    private bool IsCurrent(int request) => request == Volatile.Read(ref generation) &&
+        !IsViewUnloaded.Value && !XamlApplicationLifetime.Exiting;
+
+    private async Task RefreshAsync(int request, UserAndUid? userAndUid, bool postSign = false, bool postResign = false)
+    {
+        try
         {
-            await UpdateSignInInfoAsync(userAndUid).ConfigureAwait(false);
-        }
-        else
-        {
+            await taskContext.SwitchToMainThreadAsync();
+            if (!IsCurrent(request))
+            {
+                return;
+            }
+
+            // Clear the previous identity and claimed flags before contacting any service.
+            HasPersonalRewards = false;
+            CanResign = false;
             Awards = default;
             CurrentUid = default;
             TotalSignInDaysHint = default;
             IsTodaySigned = false;
-        }
-    }
+            RetryVisible = false;
+            totalSignDay = 0;
+            resignInfo = default;
+            StatusHint = userAndUid is null ? SH.ViewCardSignInGuest : SH.ViewCardSignInUnavailable;
+            IsInitialized = userAndUid is null;
 
-    private static void InitializeClaimedAwards(ImmutableArray<AwardView> awards, int totalSignDay)
-    {
-        foreach (ref readonly AwardView awardView in awards.AsSpan(..totalSignDay))
+            await taskContext.SwitchToBackgroundAsync();
+            if (userAndUid is null)
+            {
+                List<DailyReward> preview = await PublicFeedClient.Shared.GetRewardPreviewAsync(
+                    cultureOptions.LanguageCode, appOptions.Region.Value.IsOversea(), HutaoRuntime.LocalCacheDirectory, default).ConfigureAwait(false);
+                if (preview.Count > 0 && IsCurrent(request))
+                {
+                    ImmutableArray<AwardView> views = [.. preview.Select((reward, index) => new AwardView
+                    {
+                        Index = index + 1,
+                        Name = reward.Name,
+                        Icon = reward.Icon,
+                        Count = reward.Count,
+                    })];
+                    IAdvancedCollectionView<AwardView> awards = views.AsAdvancedCollectionView();
+                    await taskContext.SwitchToMainThreadAsync();
+                    if (IsCurrent(request))
+                    {
+                        TotalSignInDaysHint = SH.ViewCardSignInPreview;
+                        Awards = awards;
+                        ScrollToNextAward();
+                    }
+                }
+
+                return;
+            }
+
+            await LoadPersonalRewardsAsync(request, userAndUid, postSign, postResign).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is ObjectDisposedException or HttpRequestException or OperationCanceledException or TimeoutException or System.IO.IOException or System.Text.Json.JsonException)
         {
-            awardView.IsClaimed = true;
+            // The card exposes a retry action without opening a notification on Home.
+        }
+        finally
+        {
+            if (IsCurrent(request))
+            {
+                await taskContext.SwitchToMainThreadAsync();
+                if (IsCurrent(request))
+                {
+                    RetryVisible = !HasRewards;
+                    IsInitialized = true;
+                }
+            }
         }
     }
 
     [SuppressMessage("", "SH003")]
-    private async Task UpdateSignInInfoAsync(UserAndUid userAndUid, bool postSign = false, bool postResign = false)
+    private async Task LoadPersonalRewardsAsync(int request, UserAndUid userAndUid, bool postSign, bool postResign)
     {
-        if (Interlocked.Exchange(ref updating, true))
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
+        using IServiceScope scope = ServiceProvider.CreateScope();
+        ISignInClient client = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<ISignInClient>>()
+            .Create(userAndUid.IsOversea);
+        Response<Reward> rewardResponse = await client.GetRewardAsync(userAndUid.User, timeout.Token).ConfigureAwait(false);
+        if (!IsCurrent(request) || !ResponseValidator.TryValidateWithoutUINotification(rewardResponse, out Reward? reward) ||
+            reward.Month is < 1 or > 12 || reward.Awards.IsDefaultOrEmpty)
         {
             return;
         }
 
-        try
+        Response<SignInRewardInfo> infoResponse = await client.GetInfoAsync(userAndUid, timeout.Token).ConfigureAwait(false);
+        if (!IsCurrent(request) || !ResponseValidator.TryValidateWithoutUINotification(infoResponse, out SignInRewardInfo? info) ||
+            info.TotalSignDay < 0 || info.TotalSignDay > reward.Awards.Length)
         {
-            await taskContext.SwitchToBackgroundAsync();
+            return;
+        }
 
-            Reward? reward;
-            SignInRewardInfo? info;
-            SignInRewardReSignInfo? resignInfo;
-            using (IServiceScope scope = ServiceProvider.CreateScope())
-            {
-                ISignInClient signInClient = scope.ServiceProvider
-                    .GetRequiredService<IOverseaSupportFactory<ISignInClient>>()
-                    .Create(userAndUid.IsOversea);
+        ImmutableArray<AwardView> views = reward.Awards.SelectAsArray(AwardView.Create);
+        foreach (AwardView award in views.Take(info.TotalSignDay))
+        {
+            award.IsClaimed = true;
+        }
 
-                Response<Reward> rewardResponse = await signInClient.GetRewardAsync(userAndUid.User).ConfigureAwait(false);
-                if (!ResponseValidator.TryValidate(rewardResponse, scope.ServiceProvider, out reward))
-                {
-                    messenger.Send(InfoBarMessage.Error(SH.ServiceSignInRewardListRequestFailed));
-                    return;
-                }
+        IAdvancedCollectionView<AwardView> advancedViews = views.AsAdvancedCollectionView();
+        await taskContext.SwitchToMainThreadAsync();
+        if (!IsCurrent(request))
+        {
+            return;
+        }
 
-                Response<SignInRewardInfo> infoResponse = await signInClient.GetInfoAsync(userAndUid).ConfigureAwait(false);
-                if (!ResponseValidator.TryValidate(infoResponse, scope.ServiceProvider, out info))
-                {
-                    messenger.Send(InfoBarMessage.Error(SH.ServiceSignInInfoRequestFailed));
-                    return;
-                }
+        totalSignDay = info.TotalSignDay;
+        IsTodaySigned = info.IsSign;
+        CurrentUid = userAndUid.Uid.ToString();
+        string monthName = cultureOptions.CurrentCulture.Value.DateTimeFormat.MonthNames[reward.Month - 1];
+        TotalSignInDaysHint = SH.FormatViewModelSignInTotalSignInDaysHint(monthName, info.TotalSignDay);
+        Awards = advancedViews;
+        HasPersonalRewards = true;
+        IsInitialized = true;
+        ScrollToCurrentOrNextAward(postSign || postResign);
+        if ((postSign || postResign) && info.TotalSignDay > 0)
+        {
+            Award award = reward.Awards[info.TotalSignDay - 1];
+            messenger.Send(InfoBarMessage.Success(postSign
+                ? SH.FormatServiceSignInSuccessReward(award.Name, award.Count)
+                : SH.FormatServiceReSignInSuccessReward(award.Name, award.Count)));
+        }
 
-                Response<SignInRewardReSignInfo> resignInfoResponse = await signInClient.GetResignInfoAsync(userAndUid).ConfigureAwait(false);
-                if (!ResponseValidator.TryValidate(resignInfoResponse, scope.ServiceProvider, out resignInfo))
-                {
-                    messenger.Send(InfoBarMessage.Error(SH.ServiceSignInInfoRequestFailed));
-                    return;
-                }
-            }
-
-            if (postSign || postResign)
-            {
-                Award award = reward.Awards[Math.Clamp(info.TotalSignDay - 1, 0, reward.Awards.Length - 1)];
-
-                if (postSign)
-                {
-                    messenger.Send(InfoBarMessage.Success(SH.FormatServiceSignInSuccessReward(award.Name, award.Count)));
-                }
-                else if (postResign)
-                {
-                    messenger.Send(InfoBarMessage.Success(SH.FormatServiceReSignInSuccessReward(award.Name, award.Count)));
-                }
-            }
-
-            ImmutableArray<AwardView> views = reward.Awards.SelectAsArray(AwardView.Create);
-            InitializeClaimedAwards(views, info.TotalSignDay);
-
-            totalSignDay = info.TotalSignDay;
-            this.resignInfo = resignInfo;
-
-            IAdvancedCollectionView<AwardView> advancedViews = views.AsAdvancedCollectionView();
+        // A failure to obtain make-up costs must not blank a successful check-in.
+        await taskContext.SwitchToBackgroundAsync();
+        Response<SignInRewardReSignInfo> extra = await client.GetResignInfoAsync(userAndUid, timeout.Token).ConfigureAwait(false);
+        if (ResponseValidator.TryValidateWithoutUINotification(extra, out SignInRewardReSignInfo? value))
+        {
             await taskContext.SwitchToMainThreadAsync();
-            IsTodaySigned = info.IsSign;
-            Awards = advancedViews;
-            CurrentUid = userAndUid.Uid.ToString();
-
-            string monthName = cultureOptions.CurrentCulture.Value.DateTimeFormat.MonthNames[reward.Month - 1];
-            TotalSignInDaysHint = SH.FormatViewModelSignInTotalSignInDaysHint(monthName, info.TotalSignDay);
-            ScrollToCurrentOrNextAward(postSign || postResign);
-
-            IsInitialized = true;
-        }
-        catch (ObjectDisposedException)
-        {
-            // Ignore
-        }
-        finally
-        {
-            Volatile.Write(ref updating, false);
+            if (IsCurrent(request))
+            {
+                resignInfo = value;
+                CanResign = true;
+            }
         }
     }
 
@@ -217,7 +250,9 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
     [Command("ClaimSignInRewardCommand")]
     private async Task ClaimSignInRewardAsync()
     {
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        int request = Volatile.Read(ref generation);
+        if (!HasPersonalRewards || await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid ||
+            !IsCurrent(request) || userAndUid.Uid.ToString() != CurrentUid)
         {
             messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
             return;
@@ -225,14 +260,16 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
 
         if (await signInService.ClaimSignInRewardAsync(userAndUid).ConfigureAwait(false))
         {
-            await UpdateSignInInfoAsync(userAndUid, postSign: true).ConfigureAwait(false);
+            await RefreshAsync(request, userAndUid, postSign: true).ConfigureAwait(false);
         }
     }
 
     [Command("ClaimResignInRewardCommand")]
     private async Task ClaimResignInRewardAsync()
     {
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        int request = Volatile.Read(ref generation);
+        if (!HasPersonalRewards || await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid ||
+            !IsCurrent(request) || userAndUid.Uid.ToString() != CurrentUid)
         {
             messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
             return;
@@ -243,14 +280,14 @@ public sealed partial class SignInViewModel : Abstraction.ViewModelSlim, IRecipi
             : SH.FormatViewModelSignInReSignInDialogContent(resignInfo?.CoinCost, resignInfo?.CoinCount);
 
         ContentDialogResult result = await contentDialogFactory.CreateForConfirmCancelAsync(SH.ViewModelSignInReSignInDialogTitle, content).ConfigureAwait(false);
-        if (result is not ContentDialogResult.Primary)
+        if (result is not ContentDialogResult.Primary || !CanResign || !IsCurrent(request))
         {
             return;
         }
 
         if (await signInService.ClaimResignInRewardAsync(userAndUid).ConfigureAwait(false))
         {
-            await UpdateSignInInfoAsync(userAndUid, postResign: true).ConfigureAwait(false);
+            await RefreshAsync(request, userAndUid, postResign: true).ConfigureAwait(false);
         }
     }
 }

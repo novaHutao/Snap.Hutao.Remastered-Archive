@@ -287,9 +287,6 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
         {
             await taskContext.SwitchToBackgroundAsync();
             await PrivateLoadTileBackgroundAvatarsAsync(cts).ConfigureAwait(false);
-
-            await taskContext.SwitchToMainThreadAsync();
-            ShowMsixOnlyHintOnce();
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -304,7 +301,7 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     }
 
     /// <summary>
-    /// 首次打开背景候选时提示：磁贴功能只在 MSIX 安装包下可用，
+    /// 首次主动更新磁贴时提示：磁贴功能只在 MSIX 安装包下可用，
     /// 且需要在开始菜单里固定启动器后右击磁贴调整为宽/大尺寸才能看到。
     /// 用持久化标志保证只提示一次。
     /// </summary>
@@ -625,6 +622,7 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel, IRecipie
     [Command("PinTileCommand")]
     private void PinTile()
     {
+        ShowMsixOnlyHintOnce();
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Update daily note tile", "DailyNoteViewModel.Command"));
 
         if (DailyNoteEntries is { Count: > 0 } entries)

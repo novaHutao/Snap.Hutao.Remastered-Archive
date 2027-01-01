@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>Snap.Hutao.Portable</AssemblyName>
+    <Product>Snap.Hutao.Remastered-Archive</Product>
+    <AssemblyTitle>Snap.Hutao.Remastered-Archive</AssemblyTitle>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.101</AssemblyVersion>
+    <FileVersion>2.0.0.101</FileVersion>
+    <InformationalVersion>2.0.0.101</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>Logo.ico</ApplicationIcon>
+    <DefineConstants Condition="Exists('PortableLocalSync.cs')">$(DefineConstants);LOCAL_SYNC</DefineConstants>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>

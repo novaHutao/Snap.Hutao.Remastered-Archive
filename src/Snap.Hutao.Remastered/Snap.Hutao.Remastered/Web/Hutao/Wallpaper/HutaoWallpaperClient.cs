@@ -1,50 +1,28 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
-using Snap.Hutao.Remastered.Service.Hutao;
-using Snap.Hutao.Remastered.Web.Endpoint.Hutao;
-using Snap.Hutao.Remastered.Web.Request.Builder;
-using Snap.Hutao.Remastered.Web.Request.Builder.Abstraction;
+using Snap.Hutao.Remastered.Core;
+using Snap.Hutao.Remastered.Service.Calendar;
 using Snap.Hutao.Remastered.Web.Response;
-using System.Net.Http;
 
 namespace Snap.Hutao.Remastered.Web.Hutao.Wallpaper;
 
-[HttpClient(HttpClientConfiguration.Default)]
-public sealed partial class HutaoWallpaperClient
+[Service(ServiceLifetime.Transient)]
+public sealed class HutaoWallpaperClient
 {
-    private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
-    private readonly IHutaoEndpointsFactory hutaoEndpointsFactory;
-    private readonly ILogger<HutaoWallpaperClient> logger;
-    private readonly HutaoUserOptions hutaoUserOptions;
-    private readonly HttpClient httpClient;
+    public ValueTask<Response<Wallpaper>> GetBingWallpaperAsync(CancellationToken token = default) =>
+        GetWallpaperAsync(true, false, token);
 
-    [GeneratedConstructor]
-    public partial HutaoWallpaperClient(IServiceProvider serviceProvider, HttpClient httpClient);
+    public ValueTask<Response<Wallpaper>> GetLauncherWallpaperAsync(CancellationToken token = default) =>
+        GetWallpaperAsync(false, false, token);
 
-    public ValueTask<Response<Wallpaper>> GetBingWallpaperAsync(CancellationToken token = default)
+    public ValueTask<Response<Wallpaper>> GetTodayWallpaperAsync(CancellationToken token = default) =>
+        GetWallpaperAsync(false, true, token);
+
+    private static async ValueTask<Response<Wallpaper>> GetWallpaperAsync(bool bing, bool rotate, CancellationToken token)
     {
-        return GetWallpaperAsync(hutaoEndpointsFactory.Create().WallpaperBing(), token);
-    }
-
-    public ValueTask<Response<Wallpaper>> GetLauncherWallpaperAsync(CancellationToken token = default)
-    {
-        return GetWallpaperAsync(hutaoEndpointsFactory.Create().WallpaperGenshinLauncher(), token);
-    }
-
-    public ValueTask<Response<Wallpaper>> GetTodayWallpaperAsync(CancellationToken token = default)
-    {
-        return GetWallpaperAsync(hutaoEndpointsFactory.Create().WallpaperToday(), token);
-    }
-
-    private async ValueTask<Response<Wallpaper>> GetWallpaperAsync(string url, CancellationToken token = default)
-    {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(url)
-            .Get();
-
-        Response<Wallpaper>? resp = await builder.SendAsync<Response<Wallpaper>>(httpClient, token).ConfigureAwait(false);
-        return Web.Response.Response.DefaultIfNull(resp);
+        PublicPicture? photo = await PublicFeedClient.Shared.GetPictureAsync(bing, rotate, HutaoRuntime.LocalCacheDirectory, token).ConfigureAwait(false);
+        return photo is null ? new(Web.Response.Response.publicFailure, SH.ViewStatsUnavailable, null) :
+            new(0, string.Empty, new Wallpaper { Url = photo.Image, SourceUrl = photo.Source, Author = photo.Credit, Uploader = photo.Publisher });
     }
 }

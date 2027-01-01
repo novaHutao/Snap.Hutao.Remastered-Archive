@@ -3,7 +3,7 @@
 
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Primitive;
-using Snap.Hutao.Remastered.Web.Hutao.SpiralAbyss;
+using Snap.Hutao.Remastered.Service.Hutao;
 using System.Collections.Immutable;
 
 namespace Snap.Hutao.Remastered.ViewModel.Complex;
@@ -11,11 +11,15 @@ namespace Snap.Hutao.Remastered.ViewModel.Complex;
 [WinRT.GeneratedBindableCustomProperty([nameof(Floor)], [])]
 public sealed partial class TeamAppearanceView
 {
-    public TeamAppearanceView(TeamAppearance teamRank, ImmutableDictionary<AvatarId, Avatar> idAvatarMap)
+    internal TeamAppearanceView(FloorTeams teamRank, ImmutableDictionary<AvatarId, Avatar> idAvatarMap)
     {
         Floor = SH.FormatModelBindingHutaoComplexRankFloor(teamRank.Floor);
-        Up = teamRank.Up.SelectAsArray(static (teamRate, index, idAvatarMap) => new Team(teamRate, idAvatarMap, index + 1), idAvatarMap);
-        Down = teamRank.Down.SelectAsArray(static (teamRate, index, idAvatarMap) => new Team(teamRate, idAvatarMap, index + 1), idAvatarMap);
+        Up = Create(teamRank.First);
+        Down = Create(teamRank.Second);
+
+        ImmutableArray<Team> Create(List<Lineup> side) =>
+            [.. side.Where(entry => entry.Members.All(id => idAvatarMap.ContainsKey(id)))
+                .Select((entry, index) => new Team(entry, idAvatarMap, index + 1))];
     }
 
     public string Floor { get; }

@@ -478,38 +478,6 @@
   <data name="ModelMetadataAvatarPlayerName" xml:space="preserve">
     <value>여행자</value>
   </data>
-  <data name="ModelMetadataCityMondstadt" xml:space="preserve">
-    <value>몬드</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityLiyue" xml:space="preserve">
-    <value>리월</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityInazuma" xml:space="preserve">
-    <value>이나즈마</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySumeru" xml:space="preserve">
-    <value>수메르</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityFontaine" xml:space="preserve">
-    <value>폰타인</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNatlan" xml:space="preserve">
-    <value>나타</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNodKrai" xml:space="preserve">
-    <value>노드크라이</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySnezhnaya" xml:space="preserve">
-    <value>스네즈나야</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
   <data name="ModelMetadataFetterInfoBirthday" xml:space="preserve">
     <value>{0}월 {1}일</value>
   </data>
@@ -2908,21 +2876,6 @@
   <data name="ViewPageHardChallengeTime" xml:space="preserve">
     <value>전투 소요 시간</value>
   </data>
-  <data name="ViewPageHomeGreetingTextCommon1" xml:space="preserve">
-    <value>Snap Hutao가 {0}번 게임을 실행했습니다.</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextCommon2" xml:space="preserve">
-    <value>Snap Hutao를 {0}번 실행했습니다.</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
-    <value>여행자, 티바트 대륙에 오신 것을 환영합니다!</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEasterEgg" xml:space="preserve">
-    <value>네 말이 맞아. 하지만 Snap Hutao는 DGP Studio에서 자체 개발한...</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEpic1" xml:space="preserve">
-    <value>저기, 여행자, 티바트 대륙에 온 지 {0}일째 되는 날이야</value>
-  </data>
   <data name="ViewPageHutaoDatabaseOverview" xml:space="preserve">
     <value>세부</value>
   </data>
@@ -3507,12 +3460,6 @@
   </data>
   <data name="ViewPageSettingGeetestVerificationHeader" xml:space="preserve">
     <value>무감각 인증</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
-    <value>공지를 받고 싶은 게임 서버를 선택하세요</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
-    <value>公告所属服务器</value>
   </data>
   <data name="ViewPageSettingHomeCalendarServerTimeZoneOffsetDescription" xml:space="preserve">
     <value>재료 캘린더에서 당일 날짜를 가져올 때 사용하는 게임 서버 시간대를 선택하세요.</value>
@@ -4946,10 +4893,10 @@
     <value>{0}/{1}</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewDescription" xml:space="preserve">
-    <value>기본값은 꺼짐이며, 진행 중이 아닌 이벤트 날짜 등 일부 내용이 올바르게 표시되지 않습니다</value>
+    <value>기본값은 꺼짐입니다. 일정이 없는 이벤트는 이름, 상태 및 공개된 보상만 표시합니다.</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewHeader" xml:space="preserve">
-    <value>현재 진행 중이 아닌 게임 내 버전 활동 이벤트 표시 여부</value>
+    <value>일정이 미정인 이벤트 표시</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActHeader" xml:space="preserve">
     <value>메인 화면 게임 활동 영역 설정</value>
@@ -4958,7 +4905,7 @@
     <value>게임 활동 캘린더 표시 여부</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActIsEnableDescription" xml:space="preserve">
-    <value>즉시 적용되며, 끄면 더 이상 표시되지 않습니다</value>
+    <value>로그인 없이 아시아 서버 시간(UTC+8)을 기준으로 한 공개 일정을 표시합니다. 다른 서버와 시간이 다를 수 있습니다.</value>
   </data>
   <data name="ViewPageLaunchGameIslandCombineMenuHotkeyHeader" xml:space="preserve">
     <value>합성대 단축키</value>
@@ -4985,10 +4932,10 @@
     <value>주 도메인 또는 백업 도메인을 선택하세요. 주 도메인이 SSL 연결 문제로 실패하면 자동으로 백업 도메인으로 전환됩니다</value>
   </data>
   <data name="WebServerDomainModePrimary" xml:space="preserve">
-    <value>주 도메인 (snaphutaorp.org)</value>
+    <value>주 도메인</value>
   </data>
   <data name="WebServerDomainModeBackup" xml:space="preserve">
-    <value>백업 도메인 (hutaorp.org)</value>
+    <value>백업 도메인</value>
   </data>
   <data name="ModelIntrinsicAssociationTypeSnezhnayaStar" xml:space="preserve">
     <value>우인단</value>
@@ -6266,4 +6213,146 @@
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>현재 Island 계정 확인 서비스에 연결할 수 없어 이번 확인이 완료되지 않았으며, 게임은 계속 실행됩니다. 네트워크가 복구된 후 다시 시도하세요.</value>
   </data>
+  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
+    <value>여행자, 티바트 대륙에 오신 것을 환영합니다!</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
+    <value>公告所属服务器</value>
+  </data>
+  <data name="ViewPageHomeEvents" xml:space="preserve">
+    <value>이벤트 공지</value>
+  </data>
+  <data name="ViewPageHomeGameNews" xml:space="preserve">
+    <value>게임 공지</value>
+  </data>
+  <data name="ViewPageHomeMiliastra" xml:space="preserve">
+    <value>별바다 세계</value>
+  </data>
+  <data name="ViewPageHomeNewsUnavailable" xml:space="preserve">
+    <value>현재 표시할 공지가 없습니다.</value>
+  </data>
+  <data name="ViewPageHomeReload" xml:space="preserve">
+    <value>다시 시도</value>
+  </data>
+  <data name="ViewCardSignInPreview" xml:space="preserve">
+    <value>매일 출석 · 이번 달 보상 미리보기</value>
+  </data>
+  <data name="ViewCardSignInGuest" xml:space="preserve">
+    <value>로그인 후 캐릭터를 선택하면 출석 현황을 확인할 수 있습니다.</value>
+  </data>
+  <data name="ViewCardSignInUnavailable" xml:space="preserve">
+    <value>출석 현황을 불러올 수 없습니다.</value>
+  </data>
+  <data name="ViewWikiRecommendations" xml:space="preserve">
+    <value>BWIKI 추천</value>
+  </data>
+  <data name="ViewWikiCompatible" xml:space="preserve">
+    <value>무기 유형에 따른 장착 가능 목록</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
+    <value>게임 공지 및 로그인 전 출석 보상 미리보기에 사용할 서버를 선택하세요.</value>
+  </data>
+  <data name="ViewStatsTitle" xml:space="preserve">
+    <value>공개 통계</value>
+  </data>
+  <data name="ViewStatsCurrent" xml:space="preserve">
+    <value>이번 회차</value>
+  </data>
+  <data name="ViewStatsPrevious" xml:space="preserve">
+    <value>이전 회차</value>
+  </data>
+  <data name="ViewStatsRefresh" xml:space="preserve">
+    <value>통계 새로 고침</value>
+  </data>
+  <data name="ViewStatsCached" xml:space="preserve">
+    <value>캐시</value>
+  </data>
+  <data name="ViewStatsSmall" xml:space="preserve">
+    <value>표본이 적습니다</value>
+  </data>
+  <data name="ViewStatsEmpty" xml:space="preserve">
+    <value>이 기간에는 공개 표본이 없습니다</value>
+  </data>
+  <data name="ViewStatsUnavailable" xml:space="preserve">
+    <value>데이터를 가져올 수 없습니다. 나중에 다시 시도하세요.</value>
+  </data>
+  <data name="ViewStatsPartial" xml:space="preserve">
+    <value>일부 세부 정보가 없습니다</value>
+  </data>
+  <data name="ViewStatsSamples" xml:space="preserve">
+    <value>표본 {0}건</value>
+  </data>
+  <data name="ViewStatsFloors" xml:space="preserve">
+    <value>기록이 있는 층 {0}</value>
+  </data>
+  <data name="ViewStatsPulls" xml:space="preserve">
+    <value>기원 {0}회 집계</value>
+  </data>
+  <data name="ViewStatsLocal" xml:space="preserve">
+    <value>로컬 전적 · 캐릭터 출전 횟수</value>
+  </data>
+  <data name="ViewStatsServiceGuide" xml:space="preserve">
+    <value>데이터 출처 및 서비스 상태</value>
+  </data>
+  <data name="ViewStatsServiceDescription" xml:space="preserve">
+    <value>공개 출처, 업데이트 방법과 이전 서비스 상태를 확인하세요.</value>
+  </data>
+  <data name="ViewStatsLegacyTitle" xml:space="preserve">
+    <value>기존 호두 클라우드 사용 불가</value>
+  </data>
+  <data name="ViewStatsLegacyBody" xml:space="preserve">
+    <value>패스포트, 기원 기록 클라우드 백업과 전적 업로드는 사용할 수 없습니다. 미유서와 HoYoLAB은 계속 사용할 수 있습니다. 기원 기록에서 UIGF 파일을 내보내 백업하세요.</value>
+  </data>
+  <data name="ViewStatsCommunity" xml:space="preserve">
+    <value>YShelper</value>
+  </data>
+  <data name="ViewStatsByFloor" xml:space="preserve">
+    <value>층별 통계</value>
+  </data>
+  <data name="ViewStatsCharacters" xml:space="preserve">
+    <value>캐릭터</value>
+  </data>
+  <data name="ViewStatsUsage" xml:space="preserve">
+    <value>사용률</value>
+  </data>
+  <data name="ViewStatsAppearance" xml:space="preserve">
+    <value>출전율</value>
+  </data>
+  <data name="ViewStatsOwnership" xml:space="preserve">
+    <value>보유율</value>
+  </data>
+  <data name="ViewStatsCommunityHint" xml:space="preserve">
+    <value>열 제목을 눌러 정렬하세요. 운명의 자리는 출전한 캐릭터만 집계합니다. 마우스를 올리면 C0–C6이 표시됩니다. 각 층의 기록은 층별 통계에서 확인하세요.</value>
+  </data>
+  <data name="ViewStatsKirara" xml:space="preserve">
+    <value>키라라 클라우드</value>
+  </data>
+  <data name="ViewStatsOwnershipRecords" xml:space="preserve">
+    <value>보유율 표본 {0}건. 층별 표본은 더 적을 수 있습니다.</value>
+  </data>
+  <data name="ViewStatsTallyPool" xml:space="preserve">
+    <value>기원</value>
+  </data>
+  <data name="ViewStatsTallyUsers" xml:space="preserve">
+    <value>참여자</value>
+  </data>
+  <data name="ViewStatsTallyPulls" xml:space="preserve">
+    <value>기원 횟수</value>
+  </data>
+  <data name="ViewStatsTallyLegendary" xml:space="preserve">
+    <value>5★ 획득 수</value>
+  </data>
+  <data name="ViewStatsTallyAverage" xml:space="preserve">
+    <value>5★ 평균 횟수</value>
+  </data>
+  <data name="ViewStatsTallyMedian" xml:space="preserve">
+    <value>5★ 중앙값</value>
+  </data>
+  <data name="ViewStatsTallyUpdated" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="ViewStatsTallyHint" xml:space="preserve">
+    <value>Paimon.moe는 두 캐릭터 기원을 합산합니다. 일정은 UTC+8, 업데이트는 현지 시간입니다. 하단 아이템 내역은 별도 표본입니다.</value>
+  </data>
+  <data name="EditionBanner" xml:space="preserve"><value>Snap.Hutao.Remastered-Archive   ·   릴리스 노트 및 설치 안내</value></data>
 </root>

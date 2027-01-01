@@ -478,38 +478,6 @@
   <data name="ModelMetadataAvatarPlayerName" xml:space="preserve">
     <value>Viajero</value>
   </data>
-  <data name="ModelMetadataCityMondstadt" xml:space="preserve">
-    <value>Mondstadt</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityLiyue" xml:space="preserve">
-    <value>Liyue</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityInazuma" xml:space="preserve">
-    <value>Inazuma</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySumeru" xml:space="preserve">
-    <value>Sumeru</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityFontaine" xml:space="preserve">
-    <value>Fontaine</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNatlan" xml:space="preserve">
-    <value>Natlan</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNodKrai" xml:space="preserve">
-    <value>Nod Krai</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySnezhnaya" xml:space="preserve">
-    <value>Snezhnaya</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
   <data name="ModelMetadataFetterInfoBirthday" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
@@ -2908,21 +2876,6 @@ Espacio disponible: {2}</value>
   <data name="ViewPageHardChallengeTime" xml:space="preserve">
     <value>Tiempo de combate</value>
   </data>
-  <data name="ViewPageHomeGreetingTextCommon1" xml:space="preserve">
-    <value>Snap Hutao ha iniciado el juego {0} veces por ti</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextCommon2" xml:space="preserve">
-    <value>Has iniciado Snap Hutao {0} veces</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
-    <value>¡Viajero, bienvenido a Teyvat!</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEasterEgg" xml:space="preserve">
-    <value>Tienes razón, pero Snap Hutao es un producto desarrollado de forma independiente por DGP Studio...</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEpic1" xml:space="preserve">
-    <value>Oye, Viajero, este es tu día número {0} en Teyvat.</value>
-  </data>
   <data name="ViewPageHutaoDatabaseOverview" xml:space="preserve">
     <value>Detalles</value>
   </data>
@@ -3507,12 +3460,6 @@ Espacio disponible: {2}</value>
   </data>
   <data name="ViewPageSettingGeetestVerificationHeader" xml:space="preserve">
     <value>Verificación CAPTCHA</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
-    <value>Selecciona el servidor del juego del que quieres obtener anuncios</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
-    <value>Servidor de origen de anuncios del juego</value>
   </data>
   <data name="ViewPageSettingHomeCalendarServerTimeZoneOffsetDescription" xml:space="preserve">
     <value>Selecciona la zona horaria del servidor de juego utilizada al obtener la fecha en el calendario de materiales</value>
@@ -4946,10 +4893,10 @@ Espacio disponible: {2}</value>
     <value>{0}/{1}</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewDescription" xml:space="preserve">
-    <value>Desactivado por defecto. Algunos contenidos como fechas de eventos no en curso no se mostrarán correctamente</value>
+    <value>Desactivado por defecto. La vista previa muestra el nombre, el estado y las recompensas conocidas.</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewHeader" xml:space="preserve">
-    <value>Mostrar eventos de versión del juego que no están en curso</value>
+    <value>Mostrar eventos sin fecha</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActHeader" xml:space="preserve">
     <value>Configuración de la zona de eventos del juego en la página principal</value>
@@ -4958,7 +4905,7 @@ Espacio disponible: {2}</value>
     <value>Activar la visualización del calendario de eventos del juego</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActIsEnableDescription" xml:space="preserve">
-    <value>Aplicación inmediata. No se mostrará al desactivarlo</value>
+    <value>No es necesario iniciar sesión. El calendario público sigue el horario del servidor de Asia (UTC+8). Los horarios de otros servidores pueden variar.</value>
   </data>
   <data name="ViewPageLaunchGameIslandCombineMenuHotkeyHeader" xml:space="preserve">
     <value>Atajo de teclado para la Mesa de Síntesis</value>
@@ -4985,10 +4932,10 @@ Espacio disponible: {2}</value>
     <value>Selecciona el dominio principal o de respaldo. Si el dominio principal falla por problemas de conexión SSL, se cambiará automáticamente al de respaldo</value>
   </data>
   <data name="WebServerDomainModePrimary" xml:space="preserve">
-    <value>Dominio principal (snaphutaorp.org)</value>
+    <value>Dominio principal</value>
   </data>
   <data name="WebServerDomainModeBackup" xml:space="preserve">
-    <value>Dominio de respaldo (hutaorp.org)</value>
+    <value>Dominio de respaldo</value>
   </data>
   <data name="ModelIntrinsicAssociationTypeSnezhnayaStar" xml:space="preserve">
     <value>Fatui</value>
@@ -6266,4 +6213,146 @@ El inicio normal no está limitado por la compatibilidad de versión de Island; 
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>No se pudo conectar temporalmente con el servicio de comprobación de cuentas de Island, por lo que esta comprobación no se completó; el juego seguirá ejecutándose. Vuelve a intentarlo cuando se restablezca la red.</value>
   </data>
+  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
+    <value>¡Viajero, bienvenido a Teyvat!</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
+    <value>Servidor de origen de anuncios del juego</value>
+  </data>
+  <data name="ViewPageHomeEvents" xml:space="preserve">
+    <value>Eventos</value>
+  </data>
+  <data name="ViewPageHomeGameNews" xml:space="preserve">
+    <value>Juego</value>
+  </data>
+  <data name="ViewPageHomeMiliastra" xml:space="preserve">
+    <value>Paraíso Miliastra</value>
+  </data>
+  <data name="ViewPageHomeNewsUnavailable" xml:space="preserve">
+    <value>No hay avisos disponibles en este momento.</value>
+  </data>
+  <data name="ViewPageHomeReload" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="ViewCardSignInPreview" xml:space="preserve">
+    <value>Registro diario · Vista previa de recompensas</value>
+  </data>
+  <data name="ViewCardSignInGuest" xml:space="preserve">
+    <value>Inicia sesión y elige un personaje para ver tu progreso.</value>
+  </data>
+  <data name="ViewCardSignInUnavailable" xml:space="preserve">
+    <value>Estado del registro no disponible.</value>
+  </data>
+  <data name="ViewWikiRecommendations" xml:space="preserve">
+    <value>Recomendaciones de BWIKI</value>
+  </data>
+  <data name="ViewWikiCompatible" xml:space="preserve">
+    <value>Compatibilidad por tipo de arma</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
+    <value>Elige el servidor de los avisos y de la vista previa de recompensas sin iniciar sesión.</value>
+  </data>
+  <data name="ViewStatsTitle" xml:space="preserve">
+    <value>Estadísticas públicas</value>
+  </data>
+  <data name="ViewStatsCurrent" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="ViewStatsPrevious" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="ViewStatsRefresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="ViewStatsCached" xml:space="preserve">
+    <value>En caché</value>
+  </data>
+  <data name="ViewStatsSmall" xml:space="preserve">
+    <value>Muestra pequeña</value>
+  </data>
+  <data name="ViewStatsEmpty" xml:space="preserve">
+    <value>Sin muestras públicas para este período</value>
+  </data>
+  <data name="ViewStatsUnavailable" xml:space="preserve">
+    <value>Datos no disponibles. Vuelve a intentarlo más tarde.</value>
+  </data>
+  <data name="ViewStatsPartial" xml:space="preserve">
+    <value>Faltan algunos detalles</value>
+  </data>
+  <data name="ViewStatsSamples" xml:space="preserve">
+    <value>Muestra de {0}</value>
+  </data>
+  <data name="ViewStatsFloors" xml:space="preserve">
+    <value>Pisos con registros {0}</value>
+  </data>
+  <data name="ViewStatsPulls" xml:space="preserve">
+    <value>{0} deseos registrados</value>
+  </data>
+  <data name="ViewStatsLocal" xml:space="preserve">
+    <value>Registro local · Apariciones de personajes</value>
+  </data>
+  <data name="ViewStatsServiceGuide" xml:space="preserve">
+    <value>Fuentes y estado de los servicios</value>
+  </data>
+  <data name="ViewStatsServiceDescription" xml:space="preserve">
+    <value>Consulta las fuentes públicas, las actualizaciones y los servicios anteriores.</value>
+  </data>
+  <data name="ViewStatsLegacyTitle" xml:space="preserve">
+    <value>La antigua nube de Hutao no está disponible</value>
+  </data>
+  <data name="ViewStatsLegacyBody" xml:space="preserve">
+    <value>El pasaporte, las copias en la nube y la subida de combates no están disponibles. MiYouShe y HoYoLAB siguen funcionando. Exporta tu historial de deseos como archivo UIGF para guardarlo.</value>
+  </data>
+  <data name="ViewStatsCommunity" xml:space="preserve">
+    <value>YShelper</value>
+  </data>
+  <data name="ViewStatsByFloor" xml:space="preserve">
+    <value>Por piso</value>
+  </data>
+  <data name="ViewStatsCharacters" xml:space="preserve">
+    <value>Personajes</value>
+  </data>
+  <data name="ViewStatsUsage" xml:space="preserve">
+    <value>Uso</value>
+  </data>
+  <data name="ViewStatsAppearance" xml:space="preserve">
+    <value>Aparición</value>
+  </data>
+  <data name="ViewStatsOwnership" xml:space="preserve">
+    <value>Posesión</value>
+  </data>
+  <data name="ViewStatsCommunityHint" xml:space="preserve">
+    <value>Selecciona una tasa para ordenar. Las constelaciones solo incluyen personajes usados. Pasa el cursor para ver C0–C6. Consulta los datos de cada piso en «Por piso».</value>
+  </data>
+  <data name="ViewStatsKirara" xml:space="preserve">
+    <value>Kirara Cloud</value>
+  </data>
+  <data name="ViewStatsOwnershipRecords" xml:space="preserve">
+    <value>Muestra de posesión de {0} registros. Cada piso puede tener menos.</value>
+  </data>
+  <data name="ViewStatsTallyPool" xml:space="preserve">
+    <value>Gachapón</value>
+  </data>
+  <data name="ViewStatsTallyUsers" xml:space="preserve">
+    <value>Usuarios</value>
+  </data>
+  <data name="ViewStatsTallyPulls" xml:space="preserve">
+    <value>Deseos</value>
+  </data>
+  <data name="ViewStatsTallyLegendary" xml:space="preserve">
+    <value>Objetos 5★</value>
+  </data>
+  <data name="ViewStatsTallyAverage" xml:space="preserve">
+    <value>Media hasta 5★</value>
+  </data>
+  <data name="ViewStatsTallyMedian" xml:space="preserve">
+    <value>Mediana hasta 5★</value>
+  </data>
+  <data name="ViewStatsTallyUpdated" xml:space="preserve">
+    <value>Actualización</value>
+  </data>
+  <data name="ViewStatsTallyHint" xml:space="preserve">
+    <value>Paimon.moe agrupa los dos gachapones de personaje. Fechas en UTC+8, actualización en hora local. El detalle de objetos usa otra muestra.</value>
+  </data>
+  <data name="EditionBanner" xml:space="preserve"><value>Snap.Hutao.Remastered-Archive   ·   Notas de la versión y guía de instalación</value></data>
 </root>

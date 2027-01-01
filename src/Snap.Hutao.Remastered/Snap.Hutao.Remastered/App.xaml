@@ -7,6 +7,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources/>
+                <ResourceDictionary Source="ms-appx:///UI/Xaml/Control/Theme/Md3.xaml"/>
                 <!--  WinUI Charts requires application-scoped styles; keep the namespace local to this element.  -->
                 <XamlChartsResources xmlns="using:Microsoft.UI.Xaml.Controls.Charts"/>
                 <ResourceDictionary Source="ms-appx:///CommunityToolkit.WinUI.Controls.SettingsControls/SettingsCard/SettingsCard.xaml"/>

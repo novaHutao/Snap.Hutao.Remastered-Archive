@@ -33,7 +33,7 @@
         <Grid
             Margin="12"
             RowSpacing="6"
-            Visibility="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+            Visibility="{x:Bind DataContext.HasLaunchScheme, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto"/>
@@ -125,13 +125,13 @@
                     Visibility="{x:Bind DataContext.LaunchOptions.UsingHoyolabAccount.Value, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
             </StackPanel>
 
-            <wl:LiquidGlassButton
+            <Button
                 Grid.Row="2"
                 VerticalAlignment="Stretch"
-                shuxcth:ControlMaterialState.IsManaged="True"
+                HorizontalAlignment="Stretch"
                 Command="{x:Bind DataContext.LaunchCommand, Mode=OneWay}"
                 IsEnabled="{x:Bind shsg:LaunchOptions.IsGameRunning.Value, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
-                Style="{ThemeResource SettingButtonStyle}">
+                Style="{StaticResource Md3PrimaryAction}">
                 <StackPanel Spacing="3">
                     <TextBlock
                         HorizontalAlignment="Center"
@@ -145,8 +145,30 @@
                         Text="{x:Bind DataContext.LaunchStatusOptions.LaunchStatus.Description, FallbackValue={x:Null}, Mode=OneWay}"
                         Visibility="{x:Bind DataContext.LaunchStatusOptions.LaunchStatus, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
                 </StackPanel>
-            </wl:LiquidGlassButton>
+            </Button>
         </Grid>
+
+        <StackPanel
+            Margin="12"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8"
+            Visibility="{x:Bind DataContext.HasLaunchScheme, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+            <Border HorizontalAlignment="Center" Background="{ThemeResource Md3Container}" CornerRadius="24" Padding="20,12">
+                <FontIcon FontSize="32" Foreground="{ThemeResource Md3OnContainer}" Glyph="{StaticResource FontIconContentGame}"/>
+            </Border>
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="{shuxm:ResourceString Name=ViewLaunchGameHeader}"/>
+            <TextBlock
+                HorizontalAlignment="Center"
+                AutomationProperties.AutomationId="HomeGamePathPrompt"
+                Opacity="0.7"
+                Text="{shuxm:ResourceString Name=ViewPageLaunchGameSelectGamePath}"
+                TextAlignment="Center"
+                TextWrapping="Wrap"/>
+        </StackPanel>
 
         <shuxc:Loading IsLoading="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}" Style="{ThemeResource DefaultLoadingCardStyle}"/>
     </Grid>

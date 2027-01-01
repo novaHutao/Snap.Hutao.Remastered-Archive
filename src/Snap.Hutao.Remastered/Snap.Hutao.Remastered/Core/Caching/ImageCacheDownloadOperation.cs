@@ -29,6 +29,25 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
         using HttpClient httpClient = httpClientFactory.CreateClient(nameof(ImageCacheDownloadOperation));
         try
         {
+            // Try the second public image origin only for recognized PNG resources.
+            // Keep the primary cache key, and never forward a player URL or query.
+            if (PublicServiceRoutes.TryGetImageMirror(uri, out Uri mirror))
+            {
+                using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(6));
+                try
+                {
+                    await DownloadFileUsingHttpClientAsync(httpClient, uri, baseFile, deadline.Token).ConfigureAwait(false);
+                    return;
+                }
+                catch (Exception ex) when (!token.IsCancellationRequested && ex is HttpRequestException or InternalImageCacheException or OperationCanceledException)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
+                uri = mirror;
+            }
+
             await DownloadFileUsingHttpClientAsync(httpClient, uri, baseFile, token).ConfigureAwait(false);
         }
         catch (HttpRequestException ex)

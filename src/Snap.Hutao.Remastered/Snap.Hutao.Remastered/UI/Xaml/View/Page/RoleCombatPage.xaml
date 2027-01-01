@@ -275,19 +275,16 @@
     </shuxc:ScopedPage.Resources>
 
     <Grid>
-        <Pivot Style="{ThemeResource CardPivotStyle}">
+        <Pivot SelectedIndex="{x:Bind DataContext.TabIndex, Mode=TwoWay}" Style="{ThemeResource CardPivotStyle}">
             <Pivot.RightHeader>
                 <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
-                    <AppBarButton
-                        Command="{x:Bind DataContext.UploadRoleCombatRecordCommand, Mode=OneWay}"
-                        Icon="{shuxm:FontIcon Glyph=&#xE898;}"
-                        Label="{shuxm:ResourceString Name=ViewSpiralAbyssUploadRecord}"/>
                     <AppBarButton
                         Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
                         Icon="{shuxm:FontIcon Glyph=&#xE9D9;}"
                         Label="{shuxm:ResourceString Name=ViewDialogAccountInsightsOpen}"/>
                     <AppBarButton
                         Command="{x:Bind DataContext.RefreshCommand, Mode=OneWay}"
+                        IsEnabled="{x:Bind DataContext.RoleCombatEntries, Converter={StaticResource EmptyObjectToBoolConverter}, Mode=OneWay}"
                         Icon="{shuxm:FontIcon Glyph=&#xE72C;}"
                         Label="{shuxm:ResourceString Name=ViewSpiralAbyssRefresh}"/>
                 </CommandBar>
@@ -608,39 +605,91 @@
 
             </PivotItem>
 
-            <PivotItem Header="{shuxm:ResourceString Name=ViewSpiralAbyssHutaoStatistics}">
+            <PivotItem AutomationProperties.AutomationId="TheaterStatisticsTab" Header="{shuxm:ResourceString Name=ViewStatsTitle}">
                 <Grid DataContext="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel, Mode=OneWay}">
                     <mxi:Interaction.Behaviors>
                         <shuxb:InvokeCommandOnLoadedBehavior Command="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.LoadCommand, Mode=OneWay}"/>
                     </mxi:Interaction.Behaviors>
 
                     <Grid.Resources>
-                        <DataTemplate x:Key="RatedAvatarTemplate" x:DataType="shvcom:AvatarView">
-                            <shuxcc:HorizontalCard>
-                                <shuxcc:HorizontalCard.Left>
-                                    <shuxc:ItemIcon
-                                        Width="56"
-                                        Height="56"
-                                        Icon="{x:Bind Icon, Mode=OneTime}"
-                                        Quality="{x:Bind Quality, Mode=OneTime}"/>
-                                </shuxcc:HorizontalCard.Left>
-                                <shuxcc:HorizontalCard.Right>
-                                    <TextBlock
-                                        Width="64"
-                                        Margin="8"
-                                        HorizontalAlignment="Center"
-                                        HorizontalTextAlignment="Center"
-                                        Text="{x:Bind Rate, Mode=OneTime}"/>
-                                </shuxcc:HorizontalCard.Right>
-                            </shuxcc:HorizontalCard>
+                        <DataTemplate x:Key="RatedAvatarTemplate" x:DataType="shvcom:TheaterCharacterView">
+                            <!-- A framework root keeps the Native AOT binding connector on a XAML type. -->
+                            <Grid>
+                                <shuxcc:HorizontalCard>
+                                    <shuxcc:HorizontalCard.Left>
+                                        <shuxc:ItemIcon
+                                            Width="56"
+                                            Height="56"
+                                            Icon="{x:Bind Icon, Mode=OneTime}"
+                                            Quality="{x:Bind Quality, Mode=OneTime}"/>
+                                    </shuxcc:HorizontalCard.Left>
+                                    <shuxcc:HorizontalCard.Right>
+                                        <StackPanel Width="96" Margin="8,2" VerticalAlignment="Center" ToolTipService.ToolTip="{x:Bind Name, Mode=OneTime}">
+                                            <TextBlock
+                                                HorizontalTextAlignment="Center"
+                                                Text="{x:Bind Name, Mode=OneTime}"
+                                                TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock
+                                                HorizontalTextAlignment="Center"
+                                                Text="{x:Bind Rate, Mode=OneTime}"/>
+                                            <TextBlock
+                                                AutomationProperties.AutomationId="TheaterCharacterCount"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                HorizontalTextAlignment="Center"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Count, Mode=OneTime}"/>
+                                        </StackPanel>
+                                    </shuxcc:HorizontalCard.Right>
+                                </shuxcc:HorizontalCard>
+                            </Grid>
                         </DataTemplate>
                     </Grid.Resources>
 
-                    <Pivot Style="{ThemeResource CardPivotStyle}" Visibility="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.RecordTotal, Converter={StaticResource Int32ToVisibilityConverter}, Mode=OneWay}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Margin="16,16,16,0" Padding="16,12" Style="{ThemeResource AcrylicBorderCardStyle}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock
+                                    AutomationProperties.AutomationId="TheaterStatisticsSummary"
+                                    Text="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.Summary, Mode=OneWay}"
+                                    TextWrapping="Wrap"/>
+                                <TextBlock
+                                    AutomationProperties.AutomationId="TheaterLocalSummary"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.LocalSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.LocalSummary, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                AutomationProperties.AutomationId="TheaterSwitchPeriod"
+                                Command="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.SwitchPeriodCommand, Mode=OneWay}"
+                                Content="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.SwitchLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                            <Button
+                                Grid.Column="2"
+                                AutomationProperties.AutomationId="TheaterRefreshStatistics"
+                                Command="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.RefreshStatisticsCommand, Mode=OneWay}"
+                                Content="{shuxm:ResourceString Name=ViewStatsRefresh}"
+                                IsEnabled="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.Busy, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"/>
+                        </Grid>
+                    </Border>
+                    <Pivot
+                        Grid.Row="1"
+                        AutomationProperties.AutomationId="TheaterStatisticsPanels"
+                        Style="{ThemeResource CardPivotStyle}"
+                        Visibility="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.HasData, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                         <Pivot.RightHeader>
-                            <CommandBar DefaultLabelPosition="Right">
-                                <AppBarButton Icon="{shuxm:FontIcon Glyph=&#xE946;}" Label="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverview}">
-                                    <AppBarButton.Flyout>
+                                <Button AutomationProperties.AutomationId="TheaterOverview" Content="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverview}">
+                                    <Button.Flyout>
                                         <Flyout essential:FlyoutHelper.AcrylicWorkaround="True" Placement="BottomEdgeAlignedRight">
                                             <StackPanel
                                                 MinWidth="260"
@@ -658,11 +707,10 @@
                                                 <cwc:SettingsCard Content="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.RecordTotal, Mode=OneWay}" Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewRecordTotal}"/>
                                             </StackPanel>
                                         </Flyout>
-                                    </AppBarButton.Flyout>
-                                </AppBarButton>
-                            </CommandBar>
+                                    </Button.Flyout>
+                                </Button>
                         </Pivot.RightHeader>
-                        <PivotItem Header="{shuxm:ResourceString Name=ViewPageHutaoDatabaseOverviewAvatarAppearanceRank}">
+                        <PivotItem AutomationProperties.AutomationId="TheaterAppearance" Header="{shuxm:ResourceString Name=ViewPageRoleCombatBackupAvatars}">
                             <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                                 <Grid Style="{ThemeResource AcrylicGridCardStyle}">
                                     <GridView
@@ -676,9 +724,10 @@
                         </PivotItem>
                     </Pivot>
                     <shuxc:Loading
+                        Grid.Row="1"
                         Margin="16"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
-                        IsLoading="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel, Converter={StaticResource EmptyObjectToBoolRevertConverter}, Mode=OneWay}"
+                        IsLoading="{x:Bind DataContext.HutaoRoleCombatDatabaseViewModel.Busy, Mode=OneWay}"
                         Style="{ThemeResource DefaultLoadingViewStyle}"/>
                 </Grid>
             </PivotItem>

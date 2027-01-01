@@ -478,38 +478,6 @@
   <data name="ModelMetadataAvatarPlayerName" xml:space="preserve">
     <value>Gezgin</value>
   </data>
-  <data name="ModelMetadataCityMondstadt" xml:space="preserve">
-    <value>Mondstadt</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityLiyue" xml:space="preserve">
-    <value>Liyue</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityInazuma" xml:space="preserve">
-    <value>Inazuma</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySumeru" xml:space="preserve">
-    <value>Sumeru</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityFontaine" xml:space="preserve">
-    <value>Fontaine</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNatlan" xml:space="preserve">
-    <value>Natlan</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNodKrai" xml:space="preserve">
-    <value>Nod-Krai</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySnezhnaya" xml:space="preserve">
-    <value>Snezhnaya</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
   <data name="ModelMetadataFetterInfoBirthday" xml:space="preserve">
     <value>{0} Ay {1} Gün</value>
   </data>
@@ -2908,21 +2876,6 @@ Kullanılabilir Alan: {2}</value>
   <data name="ViewPageHardChallengeTime" xml:space="preserve">
     <value>Savaş süresi</value>
   </data>
-  <data name="ViewPageHomeGreetingTextCommon1" xml:space="preserve">
-    <value>Snap Hutao senin için oyunu {0} kez başlattı</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextCommon2" xml:space="preserve">
-    <value>Snap Hutao'yu {0} kez başlattın</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
-    <value>Gezgin, Teyvat kıtasına hoş geldin!</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEasterEgg" xml:space="preserve">
-    <value>Haklısın, ama Snap Hutao, DGP Studio tarafından bağımsız olarak geliştirilmiş bir...</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEpic1" xml:space="preserve">
-    <value>Şey, Gezgin, Teyvat kıtasına geldiğin {0}. günün kutlu olsun</value>
-  </data>
   <data name="ViewPageHutaoDatabaseOverview" xml:space="preserve">
     <value>Detaylar</value>
   </data>
@@ -3507,12 +3460,6 @@ Kullanılabilir Alan: {2}</value>
   </data>
   <data name="ViewPageSettingGeetestVerificationHeader" xml:space="preserve">
     <value>Gizli Doğrulama</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
-    <value>Duyuruları almak istediğiniz oyun sunucusunu seçin</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
-    <value>Duyuru Oyun Sunucusu Kaynağı</value>
   </data>
   <data name="ViewPageSettingHomeCalendarServerTimeZoneOffsetDescription" xml:space="preserve">
     <value>Materyal takviminde günün tarihini alırken kullanılacak oyun sunucusu saat dilimini seçin</value>
@@ -4950,10 +4897,10 @@ Kullanılabilir Alan: {2}</value>
     <value>{0}/{1}</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewDescription" xml:space="preserve">
-    <value>Varsayılan olarak kapalı, devam etmeyen etkinliklerin tarihleri gibi bazı içerikler doğru görüntülenmez</value>
+    <value>Varsayılan olarak kapalıdır. Ön izlemede ad, durum ve bilinen ödüller gösterilir.</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewHeader" xml:space="preserve">
-    <value>Devam etmeyen oyun içi sürüm etkinliklerinin gösterilip gösterilmeyeceği</value>
+    <value>Tarihi belirsiz etkinlikleri göster</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActHeader" xml:space="preserve">
     <value>Ana Sayfa Oyun Etkinlik Alanı Ayarları</value>
@@ -4962,7 +4909,7 @@ Kullanılabilir Alan: {2}</value>
     <value>Oyun etkinlik takvimi görüntülemesini etkinleştir</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActIsEnableDescription" xml:space="preserve">
-    <value>Hemen etkili olur, kapatıldıktan sonra artık görüntülenmez</value>
+    <value>Oturum açmanız gerekmez. Herkese açık takvim Asya sunucusunun saatine (UTC+8) göre gösterilir. Diğer sunucularda saatler farklı olabilir.</value>
   </data>
   <data name="ViewPageLaunchGameIslandCombineMenuHotkeyHeader" xml:space="preserve">
     <value>Simya Tezgahı Kısayol Tuşu</value>
@@ -4989,10 +4936,10 @@ Kullanılabilir Alan: {2}</value>
     <value>Ana alan adını veya yedek alan adını seçin. Ana alan adı SSL bağlantı sorunu nedeniyle başarısız olursa otomatik olarak yedek alan adına geçer</value>
   </data>
   <data name="WebServerDomainModePrimary" xml:space="preserve">
-    <value>Ana Alan Adı (snaphutaorp.org)</value>
+    <value>Ana Alan Adı</value>
   </data>
   <data name="WebServerDomainModeBackup" xml:space="preserve">
-    <value>Yedek Alan Adı (hutaorp.org)</value>
+    <value>Yedek Alan Adı</value>
   </data>
   <data name="ModelIntrinsicAssociationTypeSnezhnayaStar" xml:space="preserve">
     <value>Fatui</value>
@@ -6270,4 +6217,146 @@ Normal başlatma Island sürüm desteğiyle sınırlı değildir; Island gelişt
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>Island hesap denetim hizmetine geçici olarak bağlanılamıyor, bu denetim tamamlanmadı; oyun çalışmaya devam edecek. Lütfen ağ bağlantısı geri geldiğinde tekrar deneyin.</value>
   </data>
+  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
+    <value>Gezgin, Teyvat kıtasına hoş geldin!</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
+    <value>Duyuru Oyun Sunucusu Kaynağı</value>
+  </data>
+  <data name="ViewPageHomeEvents" xml:space="preserve">
+    <value>Etkinlikler</value>
+  </data>
+  <data name="ViewPageHomeGameNews" xml:space="preserve">
+    <value>Oyun</value>
+  </data>
+  <data name="ViewPageHomeMiliastra" xml:space="preserve">
+    <value>Miliastra Harikalar Diyarı</value>
+  </data>
+  <data name="ViewPageHomeNewsUnavailable" xml:space="preserve">
+    <value>Şu anda duyuru yok.</value>
+  </data>
+  <data name="ViewPageHomeReload" xml:space="preserve">
+    <value>Tekrar dene</value>
+  </data>
+  <data name="ViewCardSignInPreview" xml:space="preserve">
+    <value>Günlük giriş · Ödül ön izlemesi</value>
+  </data>
+  <data name="ViewCardSignInGuest" xml:space="preserve">
+    <value>İlerlemeni görmek için oturum aç ve bir karakter seç.</value>
+  </data>
+  <data name="ViewCardSignInUnavailable" xml:space="preserve">
+    <value>Giriş durumu alınamadı.</value>
+  </data>
+  <data name="ViewWikiRecommendations" xml:space="preserve">
+    <value>BWIKI önerileri</value>
+  </data>
+  <data name="ViewWikiCompatible" xml:space="preserve">
+    <value>Silah türüne göre uyumlu</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
+    <value>Duyurular ve oturum açmadan önceki ödül ön izlemesi için sunucuyu seç.</value>
+  </data>
+  <data name="ViewStatsTitle" xml:space="preserve">
+    <value>Genel istatistikler</value>
+  </data>
+  <data name="ViewStatsCurrent" xml:space="preserve">
+    <value>Güncel</value>
+  </data>
+  <data name="ViewStatsPrevious" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
+  <data name="ViewStatsRefresh" xml:space="preserve">
+    <value>Yenile</value>
+  </data>
+  <data name="ViewStatsCached" xml:space="preserve">
+    <value>Önbellek</value>
+  </data>
+  <data name="ViewStatsSmall" xml:space="preserve">
+    <value>Küçük örneklem</value>
+  </data>
+  <data name="ViewStatsEmpty" xml:space="preserve">
+    <value>Bu dönem için herkese açık örnek yok</value>
+  </data>
+  <data name="ViewStatsUnavailable" xml:space="preserve">
+    <value>Veri alınamadı. Daha sonra tekrar dene.</value>
+  </data>
+  <data name="ViewStatsPartial" xml:space="preserve">
+    <value>Bazı ayrıntılar eksik</value>
+  </data>
+  <data name="ViewStatsSamples" xml:space="preserve">
+    <value>Örneklem büyüklüğü {0}</value>
+  </data>
+  <data name="ViewStatsFloors" xml:space="preserve">
+    <value>Kayıtlı katlar {0}</value>
+  </data>
+  <data name="ViewStatsPulls" xml:space="preserve">
+    <value>{0} dilek sayıldı</value>
+  </data>
+  <data name="ViewStatsLocal" xml:space="preserve">
+    <value>Yerel kayıt · Karakter katılımları</value>
+  </data>
+  <data name="ViewStatsServiceGuide" xml:space="preserve">
+    <value>Veri kaynakları ve hizmet durumu</value>
+  </data>
+  <data name="ViewStatsServiceDescription" xml:space="preserve">
+    <value>Açık kaynakları, güncellemeleri ve eski hizmetlerin durumunu incele.</value>
+  </data>
+  <data name="ViewStatsLegacyTitle" xml:space="preserve">
+    <value>Eski Hutao Bulut kullanılamıyor</value>
+  </data>
+  <data name="ViewStatsLegacyBody" xml:space="preserve">
+    <value>Pasaport, bulutta dilek yedekleme ve savaş yükleme kullanılamıyor. MiYouShe ve HoYoLAB çalışmaya devam ediyor. Yedeklemek için dilek geçmişini UIGF dosyası olarak dışa aktar.</value>
+  </data>
+  <data name="ViewStatsCommunity" xml:space="preserve">
+    <value>YShelper</value>
+  </data>
+  <data name="ViewStatsByFloor" xml:space="preserve">
+    <value>Kata göre</value>
+  </data>
+  <data name="ViewStatsCharacters" xml:space="preserve">
+    <value>Karakterler</value>
+  </data>
+  <data name="ViewStatsUsage" xml:space="preserve">
+    <value>Kullanım</value>
+  </data>
+  <data name="ViewStatsAppearance" xml:space="preserve">
+    <value>Katılım</value>
+  </data>
+  <data name="ViewStatsOwnership" xml:space="preserve">
+    <value>Sahiplik</value>
+  </data>
+  <data name="ViewStatsCommunityHint" xml:space="preserve">
+    <value>Sıralamak için bir oran seçin. Takımyıldızlar yalnızca savaşa giren karakterleri kapsar. C0–C6 için imleci satırın üzerine getirin. Kat verileri Kata göre sekmesindedir.</value>
+  </data>
+  <data name="ViewStatsKirara" xml:space="preserve">
+    <value>Kirara Cloud</value>
+  </data>
+  <data name="ViewStatsOwnershipRecords" xml:space="preserve">
+    <value>Sahiplik için {0} kayıt. Her katın örneklemi daha küçük olabilir.</value>
+  </data>
+  <data name="ViewStatsTallyPool" xml:space="preserve">
+    <value>Dilek türü</value>
+  </data>
+  <data name="ViewStatsTallyUsers" xml:space="preserve">
+    <value>Oyuncular</value>
+  </data>
+  <data name="ViewStatsTallyPulls" xml:space="preserve">
+    <value>Dilekler</value>
+  </data>
+  <data name="ViewStatsTallyLegendary" xml:space="preserve">
+    <value>5★ eşya</value>
+  </data>
+  <data name="ViewStatsTallyAverage" xml:space="preserve">
+    <value>5★ ortalama</value>
+  </data>
+  <data name="ViewStatsTallyMedian" xml:space="preserve">
+    <value>5★ medyan</value>
+  </data>
+  <data name="ViewStatsTallyUpdated" xml:space="preserve">
+    <value>Güncelleme</value>
+  </data>
+  <data name="ViewStatsTallyHint" xml:space="preserve">
+    <value>Paimon.moe iki karakter etkinliğini birlikte sayar. Tarihler UTC+8, güncelleme yerel saattedir. Eşya ayrıntıları farklı bir örnekleme dayanır.</value>
+  </data>
+  <data name="EditionBanner" xml:space="preserve"><value>Snap.Hutao.Remastered-Archive   ·   Sürüm notları ve kurulum rehberi</value></data>
 </root>

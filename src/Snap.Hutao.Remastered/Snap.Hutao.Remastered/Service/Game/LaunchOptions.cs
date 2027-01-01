@@ -10,7 +10,6 @@ using Snap.Hutao.Remastered.Model;
 using Snap.Hutao.Remastered.Model.Intrinsic;
 using Snap.Hutao.Remastered.Service.Abstraction;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
-using Snap.Hutao.Remastered.Service.Game.Launching.Handler;
 using Snap.Hutao.Remastered.Service.Game.PathAbstraction;
 using Snap.Hutao.Remastered.Win32;
 using Snap.Hutao.Remastered.Win32.UI.Input.KeyboardAndMouse;
@@ -99,13 +98,13 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     public IObservableProperty<bool> IsIslandEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsIslandEnabled, false); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> IsSetFieldOfViewEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetFieldOfViewEnabled, false); }
+    public IObservableProperty<bool> IsSetFieldOfViewEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetFieldOfViewEnabled, true); }
 
     [field: MaybeNull]
     public IObservableProperty<float> TargetFov { get => field ??= CreateProperty(SettingKeys.LaunchTargetFov, 45f); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> DisablePlayerPerspective { get => field ??= CreateProperty(SettingKeys.LaunchDisablePlayerPerspective, false); }
+    public IObservableProperty<bool> DisablePlayerPerspective { get => field ??= CreateProperty(SettingKeys.LaunchDisablePlayerPerspective, true); }
 
     [field: MaybeNull]
     public IObservableProperty<bool> DisablePlayerDiveMosaic { get => field ??= CreateProperty(SettingKeys.LaunchDisablePlayerDiveMosaic, false); }
@@ -215,43 +214,6 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
 
     [field: MaybeNull]
     public IObservableProperty<bool> AdvancedStartDelayedOnGameLaunch { get => field ??= CreateProperty(SettingKeys.LaunchAdvancedStartDelayedOnGameLaunch, false); }
-
-    public bool UsesExternalFpsUnlocker
-    {
-        get => IsIslandEnabled.Value && IsSetTargetFrameRateEnabled.Value;
-    }
-
-    public ImmutableArray<string> EnabledLegacyIslandFeatures
-    {
-        get => FpsUnlockerStateFormatter.GetEnabledLegacyIslandFeatures(
-            isIslandEnabled: IsIslandEnabled.Value,
-            isSetFieldOfViewEnabled: IsSetFieldOfViewEnabled.Value,
-            disablePlayerPerspective: DisablePlayerPerspective.Value,
-            disablePlayerDiveMosaic: DisablePlayerDiveMosaic.Value,
-            disableFog: DisableFog.Value,
-            removeOpenTeamProgress: RemoveOpenTeamProgress.Value,
-            hideQuestBanner: HideQuestBanner.Value,
-            disableEventCameraMove: DisableEventCameraMove.Value,
-            disableShowDamageText: DisableShowDamageText.Value,
-            redirectCombineEntry: RedirectCombineEntry.Value,
-            displayPaimon: DisplayPaimon.Value,
-            hideGrass: HideGrass.Value,
-            debugMode: DebugMode.Value,
-            hidePlayerInfo: HidePlayerInfo.Value,
-            usingTouchScreen: UsingTouchScreen.Value,
-            forceUsingTouchScreen: LocalSetting.Get(SettingKeys.LaunchForceUsingTouchScreen, false),
-            gamepadHotSwitchEnabled: GamepadHotSwitchEnabled.Value,
-            enableInLevelClockPageSpeedUp: EnableInLevelClockPageSpeedUp.Value,
-            weakMapCheck: WeakMapCheck.Value,
-            fastSkipTalk: FastSkipTalk.Value,
-            redirectCatherine: RedirectCatherine.Value,
-            legacyPaimonMenu: LegacyPaimonMenu.Value);
-    }
-
-    public bool RequiresLegacyIslandInjection
-    {
-        get => EnabledLegacyIslandFeatures.Length > 0;
-    }
 
     private static int InitializeTargetFpsWithScreenFps()
     {

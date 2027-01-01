@@ -118,42 +118,13 @@ public sealed partial class HutaoUserOptions : ObservableObject
         return authTokenExpiration.ExpireAt > DateTimeOffset.UtcNow ? authTokenExpiration.AccessToken : null;
     }
 
-    // ThisCall:RefreshTokenAsync
-    public async ValueTask InitializeAsync(CancellationToken token = default)
+    // Legacy credentials are deliberately left untouched on disk. New public
+    // providers do not share the Passport identity or its refresh-token issuer.
+    public ValueTask InitializeAsync(CancellationToken token = default)
     {
-        using (await operationLock.LockAsync(nameof(InitializeAsync)).ConfigureAwait(false))
-        {
-            try
-            {
-                string username;
-                string refreshToken;
-                using (await operationLock.LockAsync(SessionLockKey).ConfigureAwait(false))
-                {
-                    if (GetCurrentAccessToken() is not null)
-                    {
-                        return;
-                    }
-
-                    username = LocalSetting.Get(SettingKeys.PassportUserName, string.Empty);
-                    refreshToken = LocalSetting.Get(SettingKeys.PassportRefreshToken, string.Empty);
-                    if (!string.IsNullOrEmpty(username))
-                    {
-                        await taskContext.SwitchToMainThreadAsync();
-                        UserName = username;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(refreshToken))
-                {
-                    await RefreshTokenAsync(username, refreshToken, token).ConfigureAwait(false);
-                }
-            }
-            finally
-            {
-                loginEvent.Set();
-                infoEvent.Set();
-            }
-        }
+        loginEvent.Set();
+        infoEvent.Set();
+        return ValueTask.CompletedTask;
     }
 
     [SuppressMessage("", "SH003")]

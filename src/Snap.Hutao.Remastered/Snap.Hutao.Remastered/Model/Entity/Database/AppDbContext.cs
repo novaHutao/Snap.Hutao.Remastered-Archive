@@ -82,8 +82,6 @@ public sealed partial class AppDbContext : DbContext
 
     public DbSet<AvatarReliquaryScoreSetting> AvatarReliquaryScoreSettings { get; set; } = default!;
 
-    public DbSet<LaunchGamePresetConfig> LaunchGamePresetConfigs { get; set; } = default!;
-
     public static AppDbContext Create(IServiceProvider serviceProvider, string sqlConnectionString)
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()

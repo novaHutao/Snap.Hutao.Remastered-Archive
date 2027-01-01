@@ -15,11 +15,11 @@
     xmlns:shuxc="using:Snap.Hutao.Remastered.UI.Xaml.Control"
     xmlns:shuxca="using:Snap.Hutao.Remastered.UI.Xaml.Control.AutoSuggestBox"
     xmlns:shuxcc="using:Snap.Hutao.Remastered.UI.Xaml.Control.Card"
+    xmlns:shuxcp="using:Snap.Hutao.Remastered.UI.Xaml.Control.Panel"
     xmlns:shuxci="using:Snap.Hutao.Remastered.UI.Xaml.Control.Image"
     xmlns:shuxct="using:Snap.Hutao.Remastered.UI.Xaml.Control.TextBlock"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
     xmlns:shuxvs="using:Snap.Hutao.Remastered.UI.Xaml.View.Specialized"
-    xmlns:shvc="using:Snap.Hutao.Remastered.ViewModel.Complex"
     xmlns:shvw="using:Snap.Hutao.Remastered.ViewModel.Wiki"
     x:Name="RootPage"
     d:DataContext="{d:DesignInstance Type=shvw:WikiWeaponViewModel}"
@@ -132,29 +132,20 @@
             </Grid>
         </DataTemplate>
 
-        <DataTemplate x:Key="CollocationTemplate" x:DataType="shvc:CollocationView">
+        <DataTemplate x:Key="WikiEquipmentTemplate" x:DataType="shvw:WikiEquipmentItem">
             <Grid>
                 <shuxcc:HorizontalCard>
                     <shuxcc:HorizontalCard.Left>
-                        <shuxc:ItemIcon
-                            Width="48"
-                            Height="48"
-                            Icon="{x:Bind Icon, Mode=OneWay}"
-                            Quality="{x:Bind Quality, Mode=OneWay}"/>
+                        <shuxc:ItemIcon Width="48" Height="48" Icon="{x:Bind Icon}" Quality="{x:Bind Quality}"/>
                     </shuxcc:HorizontalCard.Left>
                     <shuxcc:HorizontalCard.Right>
-                        <StackPanel Margin="8,0,0,0" HorizontalAlignment="Left">
-                            <TextBlock Text="{x:Bind Name, Mode=OneWay}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock
-                                    Opacity="0.7"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind Rate, Mode=OneWay}"/>
-                                <shuxct:RateDeltaTextBlock
-                                    Opacity="0.7"
-                                    Text="{x:Bind RateDelta, Mode=OneWay}"
-                                    TextStyle="{StaticResource CaptionTextBlockStyle}"/>
-                            </StackPanel>
+                        <StackPanel Margin="8,0" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}"/>
+                            <TextBlock
+                                Opacity="0.7"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Category}"
+                                TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </shuxcc:HorizontalCard.Right>
                 </shuxcc:HorizontalCard>
@@ -314,11 +305,10 @@
                                                                             <shuxc:ItemIcon Icon="{x:Bind DataContext.Weapons.CurrentItem.Icon, Converter={StaticResource EquipIconConverter}, Mode=OneWay}" Quality="{x:Bind DataContext.Weapons.CurrentItem.RankLevel, Mode=OneWay}"/>
                                                                         </shuxcc:VerticalCard.Top>
                                                                         <shuxcc:VerticalCard.Bottom>
-                                                                            <TextBlock
-                                                                                MaxWidth="80"
-                                                                                Text="{shuxm:ResourceString Name=ViewPageWiKiWeaponBeforeAscensionTitle}"
-                                                                                TextTrimming="CharacterEllipsis"
-                                                                                TextWrapping="NoWrap"/>
+                                                                            <TextBlock MaxWidth="80" FontSize="12" TextAlignment="Center"
+                                                                                 Text="{shuxm:ResourceString Name=ViewPageWiKiWeaponBeforeAscensionTitle}" ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageWiKiWeaponBeforeAscensionTitle}"
+                                                                                 MaxLines="2" TextTrimming="CharacterEllipsis"
+                                                                                 TextWrapping="Wrap"/>
                                                                         </shuxcc:VerticalCard.Bottom>
                                                                     </shuxcc:VerticalCard>
                                                                     <shuxcc:VerticalCard>
@@ -326,11 +316,10 @@
                                                                             <shuxc:ItemIcon Icon="{x:Bind DataContext.Weapons.CurrentItem.AwakenIcon, Converter={StaticResource EquipIconConverter}, Mode=OneWay}" Quality="{x:Bind DataContext.Weapons.CurrentItem.RankLevel, Mode=OneWay}"/>
                                                                         </shuxcc:VerticalCard.Top>
                                                                         <shuxcc:VerticalCard.Bottom>
-                                                                            <TextBlock
-                                                                                MaxWidth="80"
-                                                                                Text="{shuxm:ResourceString Name=ViewPageWiKiWeaponAfterAscensionTitle}"
-                                                                                TextTrimming="CharacterEllipsis"
-                                                                                TextWrapping="NoWrap"/>
+                                                                            <TextBlock MaxWidth="80" FontSize="12" TextAlignment="Center"
+                                                                                 Text="{shuxm:ResourceString Name=ViewPageWiKiWeaponAfterAscensionTitle}" ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageWiKiWeaponAfterAscensionTitle}"
+                                                                                 MaxLines="2" TextTrimming="CharacterEllipsis"
+                                                                                 TextWrapping="Wrap"/>
                                                                         </shuxcc:VerticalCard.Bottom>
                                                                     </shuxcc:VerticalCard>
                                                                 </StackPanel>
@@ -375,11 +364,6 @@
                                                 </Border>
 
                                                 <Border
-                                                    Height="156"
-                                                    Padding="16"
-                                                    Style="{ThemeResource BorderShimmerStyle}"
-                                                    Visibility="{x:Bind DataContext.IsCollocationLoading, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                                <Border
                                                     Padding="16"
                                                     Style="{ThemeResource BorderShimmerStyle}"
                                                     Visibility="{x:Bind DataContext.Weapons.CurrentItem.Affix, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
@@ -397,16 +381,35 @@
                                                 <Border
                                                     Padding="16"
                                                     Style="{ThemeResource BorderShimmerStyle}"
-                                                    Visibility="{x:Bind DataContext.Weapons.CurrentItem.CollocationView, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}">
-                                                    <StackPanel Spacing="16">
-                                                        <TextBlock Style="{StaticResource BaseTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageWiKiAvatarTeamCombinationHeader}"/>
-                                                        <ItemsControl ItemTemplate="{StaticResource CollocationTemplate}" ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Weapons.CurrentItem.CollocationView.Avatars, DataContext.Weapons.CurrentItem.CollocationView.Avatars.IsDefaultOrEmpty), Mode=OneWay}">
+                                                    Visibility="{x:Bind DataContext.EquipmentGuide.Items.IsDefaultOrEmpty, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+                                                    <StackPanel Spacing="8">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                AutomationProperties.AutomationId="WikiWeaponPairings"
+                                                                Style="{StaticResource BaseTextBlockStyle}"
+                                                                Text="{x:Bind DataContext.EquipmentGuide.Header, Mode=OneWay}"/>
+                                                            <HyperlinkButton
+                                                                Content="BWIKI"
+                                                                NavigateUri="{x:Bind DataContext.EquipmentGuide.Source, Mode=OneWay}"
+                                                                Visibility="{x:Bind DataContext.EquipmentGuide.Source, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
+                                                            <HyperlinkButton
+                                                                Content="CC BY-NC-SA 4.0"
+                                                                NavigateUri="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                                                                Visibility="{x:Bind DataContext.EquipmentGuide.IsGuide, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            AutomationProperties.AutomationId="WikiWeaponAbyss"
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Text="{x:Bind DataContext.EquipmentGuide.Pairings, Mode=OneWay}"
+                                                            TextWrapping="Wrap"
+                                                            Visibility="{x:Bind DataContext.EquipmentGuide.Pairings, Converter={StaticResource EmptyObjectToVisibilityConverter}, Mode=OneWay}"/>
+                                                        <ItemsControl
+                                                            ItemTemplate="{StaticResource WikiEquipmentTemplate}"
+                                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.EquipmentGuide.Items, DataContext.EquipmentGuide.Items.IsDefaultOrEmpty), Mode=OneWay}">
                                                             <ItemsControl.ItemsPanel>
                                                                 <ItemsPanelTemplate>
-                                                                    <cwc:UniformGrid
-                                                                        ColumnSpacing="8"
-                                                                        Columns="3"
-                                                                        RowSpacing="8"/>
+                                                                    <shuxcp:UniformPanel ColumnSpacing="8" MinItemWidth="190" RowSpacing="8"/>
                                                                 </ItemsPanelTemplate>
                                                             </ItemsControl.ItemsPanel>
                                                         </ItemsControl>

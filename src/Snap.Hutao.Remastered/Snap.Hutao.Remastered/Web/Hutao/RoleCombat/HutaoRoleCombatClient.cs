@@ -26,19 +26,6 @@ public sealed partial class HutaoRoleCombatClient
     [GeneratedConstructor]
     public partial HutaoRoleCombatClient(IServiceProvider serviceProvider, HttpClient httpClient);
 
-    public async ValueTask<HutaoResponse<RoleCombatStatisticsItem>> GetStatisticsAsync(bool last = false, CancellationToken token = default)
-    {
-        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
-            .SetRequestUri(hutaoEndpointsFactory.Create().RoleCombatStatistics(last))
-            .Get();
-
-        HutaoResponse<RoleCombatStatisticsItem>? resp = await builder
-            .SendAsync<HutaoResponse<RoleCombatStatisticsItem>>(httpClient, token)
-            .ConfigureAwait(false);
-
-        return Web.Response.Response.DefaultIfNull(resp);
-    }
-
     public async ValueTask<SimpleRoleCombatRecord?> GetPlayerRecordAsync(UserAndUid userAndUid, CancellationToken token = default)
     {
         IGameRecordClient gameRecordClient = serviceProvider

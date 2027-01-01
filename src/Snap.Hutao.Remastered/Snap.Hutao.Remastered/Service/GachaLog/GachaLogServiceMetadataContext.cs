@@ -12,6 +12,7 @@ using Snap.Hutao.Remastered.Model.Primitive;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction.ImmutableArray;
 using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction.ImmutableDictionary;
+using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Event.GachaInfo;
 using System.Collections.Immutable;
 
 namespace Snap.Hutao.Remastered.Service.GachaLog;
@@ -35,22 +36,34 @@ public sealed class GachaLogServiceMetadataContext : IMetadataContext,
     public ImmutableDictionary<string, Weapon> NameWeaponMap { get; set; } = default!;
     public ImmutableDictionary<BydMaterialId, BydMaterial> IdBydMaterialMap { get; set; } = default!;
 
-    public bool TryGetItemByNameAndType(string name, string type, [NotNullWhen(true)] out Item? item)
+    public Item GetItemByNameAndType(string name, string type)
     {
-        if (string.Equals(type, SH.ModelInterchangeUIGFItemTypeAvatar, StringComparison.Ordinal) && NameAvatarMap.TryGetValue(name, out Avatar? avatar))
+        if (string.Equals(type, SH.ModelInterchangeUIGFItemTypeAvatar, StringComparison.Ordinal))
         {
-            item = avatar.GetOrCreateItem();
-            return true;
+            if (NameAvatarMap.TryGetValue(name, out Avatar? avatar))
+            {
+                return avatar.GetOrCreateItem();
+            }
+
+            throw HutaoException.Throw(SH.FormatServiceGachaLogItemMetadataNotFound(name));
         }
 
-        if (string.Equals(type, SH.ModelInterchangeUIGFItemTypeWeapon, StringComparison.Ordinal) && NameWeaponMap.TryGetValue(name, out Weapon? weapon))
+        if (string.Equals(type, SH.ModelInterchangeUIGFItemTypeWeapon, StringComparison.Ordinal))
         {
-            item = weapon.GetOrCreateItem();
-            return true;
+            if (NameWeaponMap.TryGetValue(name, out Weapon? weapon))
+            {
+                return weapon.GetOrCreateItem();
+            }
+
+            throw HutaoException.Throw(SH.FormatServiceGachaLogItemMetadataNotFound(name));
         }
 
-        item = default;
-        return false;
+        throw HutaoException.NotSupported($"Unsupported item type and name: '{type},{name}'");
+    }
+
+    public uint GetItemId(GachaLogItem item)
+    {
+        return GetItemByNameAndType(item.Name, item.ItemType).Id;
     }
 
     public INameQualityAccess GetNameQualityByItemId(uint id)
@@ -58,8 +71,8 @@ public sealed class GachaLogServiceMetadataContext : IMetadataContext,
         uint place = id.StringLength;
         return place switch
         {
-            8U => this.GetAvatar(id),
-            5U => this.GetWeapon(id),
+            8U => IdAvatarMap[id],
+            5U => IdWeaponMap[id],
             _ => throw HutaoException.NotSupported($"Id places: {place}"),
         };
     }

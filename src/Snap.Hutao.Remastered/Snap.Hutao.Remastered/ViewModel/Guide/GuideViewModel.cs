@@ -19,7 +19,6 @@ using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.UI.Xaml.Control.Theme;
 using Snap.Hutao.Remastered.ViewModel.Setting;
-using Snap.Hutao.Remastered.Web.Hoyolab;
 using Snap.Hutao.Remastered.Web.Hutao;
 using Snap.Hutao.Remastered.Web.Hutao.Response;
 using Snap.Hutao.Remastered.Web.Response;
@@ -180,14 +179,14 @@ public sealed partial class GuideViewModel : Abstraction.ViewModel
     }
 
     // TODO: Replace with IObservableProperty
-    public NameValue<Region>? SelectedRegion
+    public NameValue<TimeSpan>? SelectedCalendarServerTimeZoneOffset
     {
-        get => field ??= Selection.Initialize(AppOptions.LazyRegions, AppOptions.Region.Value);
+        get => field ??= Selection.Initialize(AppOptions.LazyCalendarServerTimeZoneOffsets, AppOptions.CalendarServerTimeZoneOffset.Value);
         set
         {
             if (SetProperty(ref field, value) && value is not null)
             {
-                AppOptions.Region.Value = value.Value;
+                AppOptions.CalendarServerTimeZoneOffset.Value = value.Value;
             }
         }
     }

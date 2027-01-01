@@ -47,6 +47,9 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
     [ObservableProperty]
     public partial UserGameRole? CurrentUserGameRole { get; set; }
 
+    [ObservableProperty]
+    public partial bool HasLaunchScheme { get; set; }
+
     LaunchScheme? IViewModelSupportLaunchExecution.TargetScheme { get => CurrentSchemeFilteredGameAccountsView.Scheme; }
 
     LaunchScheme? IViewModelSupportLaunchExecution.CurrentScheme { get => CurrentSchemeFilteredGameAccountsView.Scheme; }
@@ -72,7 +75,7 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
         taskContext.InvokeOnMainThread(() =>
         {
             // We will fetch the UserGameRole when loading.
-            if (!IsInitialized)
+            if (!HasLaunchScheme)
             {
                 return;
             }
@@ -85,10 +88,13 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
     {
         using SentrySpanScope span = SentrySpanScope.StartTransaction($"{nameof(LaunchGameViewModelSlim)}.Load", "ui.load");
 
-        if (Shared.GetCurrentLaunchSchemeFromConfigurationFile() is not { } scheme)
+        if (Shared.GetCurrentLaunchSchemeFromConfigurationFile(showInfo: false) is not { } scheme)
         {
-            // The scheme is null, user must go to LaunchGamePage to select a proper game path.
-            // And even try to fix the configuration file.
+            // The dashboard card already navigates to game setup when selected.
+            // Keep detailed configuration diagnostics on the launch page.
+            await taskContext.SwitchToMainThreadAsync();
+            HasLaunchScheme = false;
+            IsInitialized = true;
             return;
         }
 
@@ -101,6 +107,7 @@ public sealed partial class LaunchGameViewModelSlim : Abstraction.ViewModelSlim<
 
         await taskContext.SwitchToMainThreadAsync();
         CurrentUserGameRole = userGameRole;
+        HasLaunchScheme = true;
         IsInitialized = true;
     }
 

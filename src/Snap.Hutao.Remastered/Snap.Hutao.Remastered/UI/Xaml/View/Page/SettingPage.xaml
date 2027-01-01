@@ -20,7 +20,6 @@
     xmlns:shuxcth="using:Snap.Hutao.Remastered.UI.Xaml.Control.Theme"
     xmlns:shuxdc="using:Snap.Hutao.Remastered.UI.Xaml.Data.Converter"
     xmlns:shuxm="using:Snap.Hutao.Remastered.UI.Xaml.Markup"
-    xmlns:shvg="using:Snap.Hutao.Remastered.ViewModel.Guide"
     xmlns:shvs="using:Snap.Hutao.Remastered.ViewModel.Setting"
     xmlns:wl="using:WinUI.LiquidGlass"
     d:DataContext="{d:DesignInstance shvs:SettingViewModel}"
@@ -35,29 +34,6 @@
         <!--  Glass customization uses independent windows with native editors.  -->
 
         <shuxdc:UIGFVersionToStringConverter x:Key="UIGFVersionToStringConverter"/>
-
-        <DataTemplate x:Key="DownloadSummaryTemplate" x:DataType="shvg:DownloadSummary">
-            <Border
-                Width="220"
-                Margin="0,0,4,4"
-                Style="{StaticResource BorderCardStyle}">
-                <StackPanel Margin="8">
-                    <TextBlock Text="{x:Bind FileName, Mode=OneWay}" TextWrapping="NoWrap"/>
-                    <ProgressBar
-                        Margin="0,4,0,0"
-                        Maximum="1"
-                        Value="{x:Bind ProgressValue, Mode=OneWay}"/>
-                    <TextBlock
-                        Opacity="0.6"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        TextWrapping="NoWrap">
-                        <Run Text="{x:Bind Description, Mode=OneWay}"/>
-                        <Run Text=" "/>
-                        <Run Text="{x:Bind Speed, Mode=OneWay}"/>
-                    </TextBlock>
-                </StackPanel>
-            </Border>
-        </DataTemplate>
     </Page.Resources>
 
     <Grid x:Name="SettingPageGrid">
@@ -138,6 +114,7 @@
                                 <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingAppBehaviorHeader}"/>
 
                                 <cwc:SettingsCard
+                                    AutomationProperties.AutomationId="PortableCheckUpdate"
                                     Command="{x:Bind DataContext.CheckUpdateCommand, Mode=OneWay}"
                                     Description="{x:Bind DataContext.UpdateInfo, Mode=OneWay}"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingCheckUpdateHeader}"
@@ -290,6 +267,7 @@
                                 <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingAppBehaviorHeader}"/>
 
                                 <cwc:SettingsCard
+                                    AutomationProperties.AutomationId="PortableCheckUpdate"
                                     Command="{x:Bind DataContext.CheckUpdateCommand, Mode=OneWay}"
                                     Description="{x:Bind DataContext.UpdateInfo, Mode=OneWay}"
                                     Header="{shuxm:ResourceString Name=ViewPageSettingCheckUpdateHeader}"
@@ -569,18 +547,11 @@
                             <StackPanel Spacing="{ThemeResource SettingsCardSpacing}">
                                 <TextBlock Style="{StaticResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewPageSettingNetworkHeader}"/>
                                 <cwc:SettingsCard
-                                    Description="{shuxm:ResourceString Name=ViewPageSettingServerDomainModeDescription}"
-                                    Header="{shuxm:ResourceString Name=ViewPageSettingServerDomainModeHeader}"
-                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE774;}">
-                                    <shuxc:SizeRestrictedContentControl>
-                                        <wl:LiquidGlassComboBox
-                                            shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                            shuxcth:ControlMaterialState.IsManaged="True"
-                                            ItemTemplate="{StaticResource NameValueItemTemplate}"
-                                            ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.AppOptions.ServerDomainModes, DataContext.AppOptions.ServerDomainModes.IsDefaultOrEmpty), Mode=OneWay}"
-                                            SelectedItem="{x:Bind DataContext.SelectedServerDomainMode, Mode=TwoWay}"/>
-                                    </shuxc:SizeRestrictedContentControl>
-                                </cwc:SettingsCard>
+                            Description="{shuxm:ResourceString Name=ViewStatsServiceDescription}"
+                            Header="{shuxm:ResourceString Name=ViewStatsServiceGuide}"
+                            HeaderIcon="{shuxm:FontIcon Glyph=&#xE774;}">
+                            <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/blob/main/docs/SERVICES.md#sources"/>
+                        </cwc:SettingsCard>
                                 <!--  Account history charts and API analysis  -->
                                 <cwc:SettingsCard
                                     Command="{x:Bind DataContext.OpenAccountInsightsCommand, Mode=OneWay}"
@@ -671,71 +642,6 @@
                                             Description="{shuxm:ResourceString Name=ViewPageSettingResetStaticResourceDescription}"
                                             Header="{shuxm:ResourceString Name=ViewPageSettingResetStaticResourceHeader}"
                                             IsClickEnabled="True"/>
-                                    </cwc:SettingsExpander.Items>
-                                </cwc:SettingsExpander>
-                                <cwc:SettingsExpander
-                                    Description="{x:Bind DataContext.Storage.StaticResourceStatusSummary, Mode=OneWay}"
-                                    Header="静态与离线资源"
-                                    HeaderIcon="{shuxm:FontIcon Glyph=&#xE896;}"
-                                    IsExpanded="True">
-                                    <cwc:SettingsExpander.Content>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <wl:LiquidGlassButton
-                                                shuxcth:ControlMaterialState.IsManaged="True"
-                                                Command="{x:Bind DataContext.Storage.CancelStaticResourceDownloadCommand, Mode=OneWay}"
-                                                Content="{shuxm:ResourceString Name=ViewModelGuideActionSkipDownload}"
-                                                Style="{ThemeResource SettingButtonStyle}"
-                                                Visibility="{x:Bind DataContext.Storage.IsDownloadingStaticResources, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
-                                            <wl:LiquidGlassButton
-                                                shuxcth:ControlMaterialState.IsManaged="True"
-                                                Command="{x:Bind DataContext.Storage.DownloadStaticResourceCommand, Mode=OneWay}"
-                                                Content="下载缺失资源"
-                                                IsEnabled="{x:Bind DataContext.Storage.CanStartStaticResourceDownload, Mode=OneWay}"
-                                                Style="{ThemeResource SettingButtonStyle}"/>
-                                        </StackPanel>
-                                    </cwc:SettingsExpander.Content>
-                                    <cwc:SettingsExpander.Items>
-                                        <cwc:SettingsCard
-                                            Description="{x:Bind DataContext.Storage.StaticResourceOptions.BundledImagesDescription, Mode=OneWay}"
-                                            Header="{shuxm:ResourceString Name=ViewGuideBundledImagesHeader}"
-                                            IsClickEnabled="False"/>
-                                        <cwc:SettingsCard
-                                            Description="{x:Bind DataContext.Storage.BundledMetadataDescription, Mode=OneWay}"
-                                            Header="离线元数据包"
-                                            IsClickEnabled="False"/>
-                                        <cwc:SettingsCard
-                                            Description="{x:Bind DataContext.Storage.StaticResourceDownloadStatusText, Mode=OneWay}"
-                                            Header="资源下载状态"
-                                            IsClickEnabled="False"/>
-                                        <cwc:SettingsCard Header="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSettingQualityHeader}">
-                                            <shuxc:SizeRestrictedContentControl>
-                                                <wl:LiquidGlassComboBox
-                                                    shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
-                                                    ItemTemplate="{StaticResource NameValueItemTemplate}"
-                                                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Storage.StaticResourceOptions.ImageQualities, DataContext.Storage.StaticResourceOptions.ImageQualities.IsDefaultOrEmpty), Mode=OneWay}"
-                                                    SelectedItem="{x:Bind DataContext.Storage.StaticResourceOptions.ImageQuality, Mode=TwoWay}"/>
-                                            </shuxc:SizeRestrictedContentControl>
-                                        </cwc:SettingsCard>
-                                        <cwc:SettingsCard Header="{shuxm:ResourceString Name=ViewGuideStepStaticResourceSettingMinimumHeader}">
-                                            <shuxc:SizeRestrictedContentControl>
-                                                <wl:LiquidGlassComboBox
-                                                    shuxcth:ComboBoxPopupLifetime.IsManaged="True"
-                                                    shuxcth:ControlMaterialState.IsManaged="True"
-                                                    ItemTemplate="{StaticResource NameValueItemTemplate}"
-                                                    ItemsSource="{x:Bind shux:ItemsSourceHelper.Create(DataContext.Storage.StaticResourceOptions.ImageArchives, DataContext.Storage.StaticResourceOptions.ImageArchives.IsDefaultOrEmpty), Mode=OneWay}"
-                                                    SelectedItem="{x:Bind DataContext.Storage.StaticResourceOptions.ImageArchive, Mode=TwoWay}"/>
-                                            </shuxc:SizeRestrictedContentControl>
-                                        </cwc:SettingsCard>
-                                        <cwc:SettingsCard
-                                            IsClickEnabled="False"
-                                            Visibility="{x:Bind DataContext.Storage.HasDownloadSummaries, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
-                                            <ItemsControl
-                                                ItemContainerTransitions="{StaticResource ListViewLikeThemeTransitions}"
-                                                ItemTemplate="{StaticResource DownloadSummaryTemplate}"
-                                                ItemsPanel="{StaticResource WrapPanelSpacing0Template}"
-                                                ItemsSource="{x:Bind DataContext.Storage.DownloadSummaries, Mode=OneWay}"/>
-                                        </cwc:SettingsCard>
                                     </cwc:SettingsExpander.Items>
                                 </cwc:SettingsExpander>
                             </StackPanel>

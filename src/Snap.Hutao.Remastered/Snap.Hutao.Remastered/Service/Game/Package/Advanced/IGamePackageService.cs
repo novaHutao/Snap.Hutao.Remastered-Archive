@@ -12,14 +12,9 @@ public interface IGamePackageService
 {
     ValueTask<bool> ExecuteOperationAsync(GamePackageOperationContext context);
 
-    /// <summary>Pauses the operation that <paramref name="expected"/> belongs to. The new state arrives as a <see cref="GamePackageOperationReport.StateChanged"/> report.</summary>
-    ValueTask CancelOperationAsync(GamePackageOperationState expected);
+    ValueTask CancelOperationAsync();
 
-    /// <summary>Continues after a pause, a failure or a game-process pause, only if the state is still exactly <paramref name="expected"/>. A game pause ends only once the game is known to have exited; otherwise the state is published again.</summary>
-    ValueTask ContinueOperationAsync(GamePackageOperationState expected);
-
-    /// <summary>Clears only the game pause in <paramref name="expected"/>, once the game is known to have exited; otherwise the state is published again.</summary>
-    ValueTask ResumeAfterGameProcessEndedAsync(GamePackageOperationState expected);
+    ValueTask ContinueOperationAsync();
 
     ValueTask<SophonDecodedBuild?> DecodeManifestsAsync(IGameFileSystemView gameFileSystem, BranchWrapper? branch, CancellationToken token = default);
 

@@ -9,9 +9,4 @@ public interface IHomaRoleCombatEndpoints : IHomaRootAccess
     {
         return $"{Root}/RoleCombat/Upload";
     }
-
-    string RoleCombatStatistics(bool last = false)
-    {
-        return $"{Root}/RoleCombat/Statistics?Last={last}";
-    }
 }

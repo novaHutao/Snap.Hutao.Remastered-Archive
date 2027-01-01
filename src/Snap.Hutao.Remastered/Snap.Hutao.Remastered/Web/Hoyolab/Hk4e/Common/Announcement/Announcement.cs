@@ -43,11 +43,6 @@ public sealed partial class Announcement : AnnouncementContent
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
 
-            if (EndTime <= now || EndTime <= StartTime)
-            {
-                return string.Empty;
-            }
-
             // 尚未开始
             if (StartTime > now)
             {
@@ -74,18 +69,9 @@ public sealed partial class Announcement : AnnouncementContent
             DateTimeOffset currentTime = DateTimeOffset.UtcNow;
             TimeSpan current = currentTime - StartTime;
             TimeSpan total = EndTime - StartTime;
-            return current / total;
+            return total > TimeSpan.Zero ? Math.Clamp(current / total, 0D, 1D) : 0D;
         }
     }
-
-    [JsonIgnore]
-    public bool ShouldShowActivityRemaining => ShouldShowTimeDescription && ActivityRemainingFraction > 0;
-
-    [JsonIgnore]
-    public double ActivityRemainingFraction => AnnouncementProgress.GetRemainingFraction(StartTime, EndTime, DateTimeOffset.UtcNow);
-
-    [JsonIgnore]
-    public Brush ActivityRemainingBrush => new SolidColorBrush(AnnouncementProgress.GetRemainingColor(EndTime - DateTimeOffset.UtcNow));
 
     public string TimeFormatted
     {
@@ -113,29 +99,26 @@ public sealed partial class Announcement : AnnouncementContent
     [JsonConverter(typeof(SimpleDateTimeOffsetConverter))]
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TimeDescriptionBrush))]
-    [NotifyPropertyChangedFor(nameof(TimeDescription), nameof(ShouldShowTimeDescription))]
+    [NotifyPropertyChangedFor(nameof(TimeDescription))]
     [NotifyPropertyChangedFor(nameof(TimePercent))]
     [NotifyPropertyChangedFor(nameof(ShouldShowTimePercent))]
     [NotifyPropertyChangedFor(nameof(TimeFormatted))]
-    [NotifyPropertyChangedFor(nameof(ActivityRemainingFraction), nameof(ActivityRemainingBrush), nameof(ShouldShowActivityRemaining))]
     public partial DateTimeOffset StartTime { get; set; }
 
     [JsonPropertyName("end_time")]
     [JsonConverter(typeof(SimpleDateTimeOffsetConverter))]
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TimeDescriptionBrush))]
-    [NotifyPropertyChangedFor(nameof(TimeDescription), nameof(ShouldShowTimeDescription))]
+    [NotifyPropertyChangedFor(nameof(TimeDescription))]
     [NotifyPropertyChangedFor(nameof(TimePercent))]
     [NotifyPropertyChangedFor(nameof(ShouldShowTimePercent))]
     [NotifyPropertyChangedFor(nameof(TimeFormatted))]
-    [NotifyPropertyChangedFor(nameof(ActivityRemainingFraction), nameof(ActivityRemainingBrush), nameof(ShouldShowActivityRemaining))]
     public partial DateTimeOffset EndTime { get; set; }
 
     [JsonPropertyName("type")]
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShouldShowTimeDescription))]
     [NotifyPropertyChangedFor(nameof(ShouldShowTimePercent))]
-    [NotifyPropertyChangedFor(nameof(ShouldShowActivityRemaining))]
     public partial int Type { get; set; }
 
     [JsonPropertyName("remind")]
@@ -161,13 +144,4 @@ public sealed partial class Announcement : AnnouncementContent
     [JsonPropertyName("has_content")]
     [ObservableProperty]
     public partial bool HasContent { get; set; }
-
-    internal void RefreshActivityTime()
-    {
-        OnPropertyChanged(nameof(ShouldShowTimeDescription));
-        OnPropertyChanged(nameof(TimeDescription));
-        OnPropertyChanged(nameof(ActivityRemainingFraction));
-        OnPropertyChanged(nameof(ActivityRemainingBrush));
-        OnPropertyChanged(nameof(ShouldShowActivityRemaining));
-    }
 }

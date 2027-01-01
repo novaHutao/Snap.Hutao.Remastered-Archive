@@ -478,38 +478,6 @@
   <data name="ModelMetadataAvatarPlayerName" xml:space="preserve">
     <value>Pengembara</value>
   </data>
-  <data name="ModelMetadataCityMondstadt" xml:space="preserve">
-    <value>Mondstadt</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityLiyue" xml:space="preserve">
-    <value>Liyue</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityInazuma" xml:space="preserve">
-    <value>Inazuma</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySumeru" xml:space="preserve">
-    <value>Sumeru</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityFontaine" xml:space="preserve">
-    <value>Fontaine</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNatlan" xml:space="preserve">
-    <value>Natlan</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCityNodKrai" xml:space="preserve">
-    <value>Nod-Krai</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
-  <data name="ModelMetadataCitySnezhnaya" xml:space="preserve">
-    <value>Snezhnaya</value>
-    <comment>Need EXACT same string in game</comment>
-  </data>
   <data name="ModelMetadataFetterInfoBirthday" xml:space="preserve">
     <value>{0}/{1}</value>
   </data>
@@ -2908,21 +2876,6 @@ Ruang Tersedia: {2}</value>
   <data name="ViewPageHardChallengeTime" xml:space="preserve">
     <value>Waktu pertempuran</value>
   </data>
-  <data name="ViewPageHomeGreetingTextCommon1" xml:space="preserve">
-    <value>Snap Hutao telah meluncurkan permainan untuk Anda sebanyak {0} kali</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextCommon2" xml:space="preserve">
-    <value>Anda telah meluncurkan Snap Hutao sebanyak {0} kali</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
-    <value>Selamat datang di Teyvat, Traveler!</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEasterEgg" xml:space="preserve">
-    <value>Anda benar, tapi Snap Hutao dikembangkan oleh DGP Studio...</value>
-  </data>
-  <data name="ViewPageHomeGreetingTextEpic1" xml:space="preserve">
-    <value>Baiklah, Traveler, ini adalah hari ke-{0} Anda di Teyvat.</value>
-  </data>
   <data name="ViewPageHutaoDatabaseOverview" xml:space="preserve">
     <value>Rincian</value>
   </data>
@@ -3507,12 +3460,6 @@ Ruang Tersedia: {2}</value>
   </data>
   <data name="ViewPageSettingGeetestVerificationHeader" xml:space="preserve">
     <value>CAPTCHA</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
-    <value>Pilih server game tempat Anda ingin menerima pengumuman.</value>
-  </data>
-  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
-    <value>Pemberitahuan Server</value>
   </data>
   <data name="ViewPageSettingHomeCalendarServerTimeZoneOffsetDescription" xml:space="preserve">
     <value>Pilih zona waktu server game yang digunakan saat mengambil tanggal pada kalender material</value>
@@ -4950,10 +4897,10 @@ Ruang Tersedia: {2}</value>
     <value>{0}/{1}</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewDescription" xml:space="preserve">
-    <value>Dinonaktifkan secara default, sebagian konten seperti tanggal acara yang tidak sedang berlangsung tidak akan ditampilkan dengan benar.</value>
+    <value>Nonaktif secara bawaan. Pratinjau menampilkan nama, status, dan hadiah yang sudah diketahui.</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActPreviewHeader" xml:space="preserve">
-    <value>Tampilkan acara kegiatan versi dalam game yang tidak sedang berlangsung?</value>
+    <value>Tampilkan event tanpa tanggal</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActHeader" xml:space="preserve">
     <value>Pengaturan area kegiatan game di beranda</value>
@@ -4962,7 +4909,7 @@ Ruang Tersedia: {2}</value>
     <value>Aktifkan tampilan kalender kegiatan game?</value>
   </data>
   <data name="ViewPageSettingHomeAnnouncementActIsEnableDescription" xml:space="preserve">
-    <value>Berlaku segera, jika dinonaktifkan tidak akan ditampilkan lagi.</value>
+    <value>Tidak perlu masuk. Kalender publik mengikuti jadwal server Asia (UTC+8). Waktu di server lain mungkin berbeda.</value>
   </data>
   <data name="ViewPageLaunchGameIslandCombineMenuHotkeyHeader" xml:space="preserve">
     <value>Tombol pintas meja sintesis</value>
@@ -4989,10 +4936,10 @@ Ruang Tersedia: {2}</value>
     <value>Pilih domain utama atau domain cadangan. Jika domain utama gagal karena masalah koneksi SSL, akan otomatis beralih ke domain cadangan.</value>
   </data>
   <data name="WebServerDomainModePrimary" xml:space="preserve">
-    <value>Domain utama (snaphutaorp.org)</value>
+    <value>Domain utama</value>
   </data>
   <data name="WebServerDomainModeBackup" xml:space="preserve">
-    <value>Domain cadangan (hutaorp.org)</value>
+    <value>Domain cadangan</value>
   </data>
   <data name="ModelIntrinsicAssociationTypeSnezhnayaStar" xml:space="preserve">
     <value>Fatui</value>
@@ -6270,4 +6217,146 @@ Peluncuran biasa tidak dibatasi oleh dukungan versi Island; kompatibilitas akan 
   <data name="ServiceGameIslandVerificationUnavailable" xml:space="preserve">
     <value>Tidak dapat terhubung ke layanan pemeriksaan akun Island untuk sementara. Pemeriksaan ini tidak selesai dan game akan terus berjalan. Silakan coba lagi setelah jaringan pulih.</value>
   </data>
+  <data name="ViewPageHomeGreetingTextDefault" xml:space="preserve">
+    <value>Selamat datang di Teyvat, Traveler!</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionHeader" xml:space="preserve">
+    <value>Pemberitahuan Server</value>
+  </data>
+  <data name="ViewPageHomeEvents" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="ViewPageHomeGameNews" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="ViewPageHomeMiliastra" xml:space="preserve">
+    <value>Miliastra Wonderland</value>
+  </data>
+  <data name="ViewPageHomeNewsUnavailable" xml:space="preserve">
+    <value>Belum ada pengumuman yang tersedia.</value>
+  </data>
+  <data name="ViewPageHomeReload" xml:space="preserve">
+    <value>Coba lagi</value>
+  </data>
+  <data name="ViewCardSignInPreview" xml:space="preserve">
+    <value>Check-in harian · Pratinjau hadiah</value>
+  </data>
+  <data name="ViewCardSignInGuest" xml:space="preserve">
+    <value>Masuk dan pilih karakter untuk melihat progresmu.</value>
+  </data>
+  <data name="ViewCardSignInUnavailable" xml:space="preserve">
+    <value>Status check-in tidak tersedia.</value>
+  </data>
+  <data name="ViewWikiRecommendations" xml:space="preserve">
+    <value>Rekomendasi BWIKI</value>
+  </data>
+  <data name="ViewWikiCompatible" xml:space="preserve">
+    <value>Cocok berdasarkan jenis senjata</value>
+  </data>
+  <data name="ViewPageSettingHomeAnnouncementRegionDescription" xml:space="preserve">
+    <value>Pilih server untuk pengumuman dan pratinjau hadiah saat belum masuk.</value>
+  </data>
+  <data name="ViewStatsTitle" xml:space="preserve">
+    <value>Statistik publik</value>
+  </data>
+  <data name="ViewStatsCurrent" xml:space="preserve">
+    <value>Saat ini</value>
+  </data>
+  <data name="ViewStatsPrevious" xml:space="preserve">
+    <value>Sebelumnya</value>
+  </data>
+  <data name="ViewStatsRefresh" xml:space="preserve">
+    <value>Perbarui</value>
+  </data>
+  <data name="ViewStatsCached" xml:space="preserve">
+    <value>Tembolok</value>
+  </data>
+  <data name="ViewStatsSmall" xml:space="preserve">
+    <value>Sampel kecil</value>
+  </data>
+  <data name="ViewStatsEmpty" xml:space="preserve">
+    <value>Belum ada sampel publik untuk periode ini</value>
+  </data>
+  <data name="ViewStatsUnavailable" xml:space="preserve">
+    <value>Data tidak tersedia. Coba lagi nanti.</value>
+  </data>
+  <data name="ViewStatsPartial" xml:space="preserve">
+    <value>Sebagian detail belum tersedia</value>
+  </data>
+  <data name="ViewStatsSamples" xml:space="preserve">
+    <value>Jumlah sampel {0}</value>
+  </data>
+  <data name="ViewStatsFloors" xml:space="preserve">
+    <value>Lantai tercatat {0}</value>
+  </data>
+  <data name="ViewStatsPulls" xml:space="preserve">
+    <value>{0} permohonan dihitung</value>
+  </data>
+  <data name="ViewStatsLocal" xml:space="preserve">
+    <value>Catatan lokal · Jumlah penampilan karakter</value>
+  </data>
+  <data name="ViewStatsServiceGuide" xml:space="preserve">
+    <value>Sumber data dan status layanan</value>
+  </data>
+  <data name="ViewStatsServiceDescription" xml:space="preserve">
+    <value>Lihat sumber publik, pembaruan, dan ketersediaan layanan lama.</value>
+  </data>
+  <data name="ViewStatsLegacyTitle" xml:space="preserve">
+    <value>Hutao Cloud lama tidak tersedia</value>
+  </data>
+  <data name="ViewStatsLegacyBody" xml:space="preserve">
+    <value>Paspor, cadangan permohonan di cloud, dan unggahan pertempuran tidak tersedia. MiYouShe dan HoYoLAB tetap berfungsi. Ekspor riwayat permohonan sebagai berkas UIGF untuk membuat cadangan.</value>
+  </data>
+  <data name="ViewStatsCommunity" xml:space="preserve">
+    <value>YShelper</value>
+  </data>
+  <data name="ViewStatsByFloor" xml:space="preserve">
+    <value>Per lantai</value>
+  </data>
+  <data name="ViewStatsCharacters" xml:space="preserve">
+    <value>Karakter</value>
+  </data>
+  <data name="ViewStatsUsage" xml:space="preserve">
+    <value>Pemakaian</value>
+  </data>
+  <data name="ViewStatsAppearance" xml:space="preserve">
+    <value>Penampilan</value>
+  </data>
+  <data name="ViewStatsOwnership" xml:space="preserve">
+    <value>Kepemilikan</value>
+  </data>
+  <data name="ViewStatsCommunityHint" xml:space="preserve">
+    <value>Pilih persentase untuk mengurutkan. Konstelasi hanya mencakup karakter yang dipakai. Arahkan kursor untuk melihat C0–C6. Lihat Per lantai untuk data tiap lantai.</value>
+  </data>
+  <data name="ViewStatsKirara" xml:space="preserve">
+    <value>Kirara Cloud</value>
+  </data>
+  <data name="ViewStatsOwnershipRecords" xml:space="preserve">
+    <value>Kepemilikan dari {0} catatan. Sampel per lantai bisa lebih kecil.</value>
+  </data>
+  <data name="ViewStatsTallyPool" xml:space="preserve">
+    <value>Banner</value>
+  </data>
+  <data name="ViewStatsTallyUsers" xml:space="preserve">
+    <value>Pengguna</value>
+  </data>
+  <data name="ViewStatsTallyPulls" xml:space="preserve">
+    <value>Permohonan</value>
+  </data>
+  <data name="ViewStatsTallyLegendary" xml:space="preserve">
+    <value>Item 5★</value>
+  </data>
+  <data name="ViewStatsTallyAverage" xml:space="preserve">
+    <value>Rerata ke 5★</value>
+  </data>
+  <data name="ViewStatsTallyMedian" xml:space="preserve">
+    <value>Median ke 5★</value>
+  </data>
+  <data name="ViewStatsTallyUpdated" xml:space="preserve">
+    <value>Diperbarui</value>
+  </data>
+  <data name="ViewStatsTallyHint" xml:space="preserve">
+    <value>Paimon.moe menggabungkan kedua banner karakter. Tanggal banner memakai UTC+8 dan waktu pembaruan memakai waktu setempat. Rincian item memakai sampel terpisah.</value>
+  </data>
+  <data name="EditionBanner" xml:space="preserve"><value>Snap.Hutao.Remastered-Archive   ·   Catatan rilis dan panduan penyiapan</value></data>
 </root>

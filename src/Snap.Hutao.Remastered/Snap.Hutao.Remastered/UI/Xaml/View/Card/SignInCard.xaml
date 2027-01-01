@@ -47,7 +47,7 @@
         -->
         <DataTemplate x:Key="AwardTemplate" x:DataType="shvs:AwardView">
             <Grid>
-                <shuxcc:VerticalCard>
+                <shuxcc:VerticalCard AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}">
                     <shuxcc:VerticalCard.Top>
                         <Grid Margin="4">
                             <shuxci:CachedImage
@@ -94,7 +94,8 @@
             <Grid
                 Padding="12"
                 CornerRadius="8"
-                RowSpacing="6">
+                RowSpacing="6"
+                Visibility="{x:Bind DataContext.HasRewards, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto"/>
                     <RowDefinition/>
@@ -125,6 +126,7 @@
                         <TextBlock
                             Grid.Column="1"
                             VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="HomeSignInSummary"
                             Text="{x:Bind DataContext.TotalSignInDaysHint, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="NoWrap"/>
@@ -160,13 +162,23 @@
                     </ItemsControl>
                 </ScrollViewer>
 
+                <TextBlock
+                    Grid.Row="2"
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="HomeSignInGuest"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{shuxm:ResourceString Name=ViewCardSignInGuest}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind DataContext.HasPersonalRewards, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}"/>
                 <Grid
                     Grid.Row="2"
                     Margin="-12"
                     Padding="12"
                     Canvas.ZIndex="1"
                     ColumnSpacing="6"
-                    Style="{ThemeResource HomeCardOverlayGridStyle}">
+                    Style="{ThemeResource HomeCardOverlayGridStyle}"
+                    Visibility="{x:Bind DataContext.HasPersonalRewards, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
                         <ColumnDefinition/>
@@ -203,6 +215,7 @@
                     <wl:LiquidGlassButton
                         Grid.Column="0"
                         shuxcth:ControlMaterialState.IsManaged="True"
+                        AutomationProperties.AutomationId="HomeSignInClaim"
                         Command="{x:Bind DataContext.ClaimSignInRewardCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewCardSignInClaimSignInAction}"
                         IsEnabled="{x:Bind DataContext.IsTodaySigned, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}"
@@ -210,11 +223,37 @@
                     <wl:LiquidGlassButton
                         Grid.Column="1"
                         shuxcth:ControlMaterialState.IsManaged="True"
+                        AutomationProperties.AutomationId="HomeSignInResign"
+                        IsEnabled="{x:Bind DataContext.CanResign, Mode=OneWay}"
                         Command="{x:Bind DataContext.ClaimResignInRewardCommand, Mode=OneWay}"
                         Content="{shuxm:ResourceString Name=ViewCardSignInClaimReSignInAction}"
                         Style="{ThemeResource SettingButtonStyle}"/>
                 </Grid>
             </Grid>
+            <StackPanel
+                Margin="12"
+                VerticalAlignment="Center"
+                Spacing="6"
+                Visibility="{x:Bind DataContext.HasRewards, Converter={StaticResource BoolToVisibilityRevertConverter}, Mode=OneWay}">
+                <Image Height="48" Source="ms-appx:///Resource/Navigation/CheckIn.png"/>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource BaseTextBlockStyle}"
+                    Text="{shuxm:ResourceString Name=ViewPageSettingHomeCardItemSignInHeader}"/>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="HomeSignInStatus"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind DataContext.StatusHint, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"/>
+                <Button
+                    HorizontalAlignment="Center"
+                    AutomationProperties.AutomationId="HomeSignInRetry"
+                    Command="{x:Bind DataContext.LoadCommand, Mode=OneWay}"
+                    Content="{shuxm:ResourceString Name=ViewPageHomeReload}"
+                    Visibility="{x:Bind DataContext.RetryVisible, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"/>
+            </StackPanel>
         </Grid>
 
         <shuxc:Loading IsLoading="{x:Bind DataContext.IsInitialized, Converter={StaticResource BoolNegationConverter}, Mode=OneWay}" Style="{ThemeResource DefaultLoadingCardStyle}"/>

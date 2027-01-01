@@ -196,7 +196,8 @@ public sealed partial class BackgroundImageService : IBackgroundImageService
                 {
                     try
                     {
-                        ValueFile file = await scope.ServiceProvider.GetRequiredService<IImageCache>().GetFileFromCacheAsync(url).ConfigureAwait(false);
+                        IImageCache cache = scope.ServiceProvider.GetRequiredService<IImageCache>();
+                        ValueFile file = await GetWallpaperFileAsync(cache, url).ConfigureAwait(false);
                         availableBackgroundPathSet = [file];
                     }
                     catch (InternalImageCacheException ex)
@@ -210,6 +211,30 @@ public sealed partial class BackgroundImageService : IBackgroundImageService
                 backgroundImageOptions.Wallpaper = wallpaper;
             }
         }
+    }
+
+    private static async ValueTask<ValueFile> GetWallpaperFileAsync(IImageCache cache, Uri url)
+    {
+        // Windows editions without the optional WebP codec can still use the launcher's own JPEG rendition.
+        // The two files have separate cache keys. Leave signed links and every other source unchanged.
+        if (url.IsAbsoluteUri && url.Scheme == Uri.UriSchemeHttps && url.IsDefaultPort &&
+            url.IdnHost == "launcher-webstatic.mihoyo.com" && url.UserInfo.Length == 0 &&
+            url.AbsolutePath.StartsWith("/launcher-public/", StringComparison.Ordinal) &&
+            url.AbsolutePath.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) &&
+            url.Query.Length == 0 && url.Fragment.Length == 0)
+        {
+            Uri jpeg = new(url, "?x-oss-process=image/format,jpg");
+            try
+            {
+                return await cache.GetFileFromCacheAsync(jpeg).ConfigureAwait(false);
+            }
+            catch (InternalImageCacheException)
+            {
+                // If the CDN stops providing renditions, retain cached and native WebP support.
+            }
+        }
+
+        return await cache.GetFileFromCacheAsync(url).ConfigureAwait(false);
     }
 
     // 0x88982F8B WINCODEC_ERR_COMPONENTINITIALIZEFAILURE and 0x88982F50 WINCODEC_ERR_COMPONENTNOTFOUND both

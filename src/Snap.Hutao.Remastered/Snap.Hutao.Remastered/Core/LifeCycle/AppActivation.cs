@@ -3,7 +3,6 @@
 
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppNotifications;
-using Snap.Hutao.Remastered.Core.Caching;
 using Snap.Hutao.Remastered.Core.ExceptionService;
 using Snap.Hutao.Remastered.Core.LifeCycle.InterProcess;
 using Snap.Hutao.Remastered.Core.Logging;
@@ -261,16 +260,11 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // channel used by Bootstrap, and it must exist as soon as the instance does.
         serviceProvider.GetRequiredService<PrivateNamedPipeServer>().Start();
 
-        // Sentry IpAddress Traits, should always be configured
-        using (IServiceScope scope = serviceProvider.CreateScope())
+        // In guide
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
         {
-            // Transient, we need the scope to manage its lifetime
-            await scope.ServiceProvider.GetRequiredService<SentryIpAddressEnricher>().ConfigureAsync().ConfigureAwait(false);
+            return;
         }
-
-        // Skip the first-run guide wizard and mark bundled static images as fulfilled.
-        // Resource status and on-demand downloads are managed directly in Settings.
-        EnsureGuideCompleted();
 
         // Notify icon
         App app = serviceProvider.GetRequiredService<App>();
@@ -428,9 +422,20 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         // Increase launch times
         LocalSetting.Update(SettingKeys.LaunchTimes, 0, static x => unchecked(x + 1));
 
-        // Skip the first-run guide wizard and pre-launch static resource download gate.
-        // Bundled resource status and optional downloads live directly in Settings.
-        EnsureGuideCompleted();
+        // If the guide is completed, we check if there's any unfulfilled resource category present.
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) >= GuideState.StaticResourceBegin)
+        {
+            if (serviceProvider.GetRequiredService<StaticResourceOptions>().PreloadResources && StaticResource.IsAnyUnfulfilledCategoryPresent())
+            {
+                UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.StaticResourceBegin);
+            }
+        }
+
+        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
+        {
+            await WaitWindowAsync<GuideWindow>().ConfigureAwait(false);
+            return;
+        }
 
         if (Version.Parse(LocalSetting.Update(SettingKeys.LastVersion, "0.0.0.0", $"{HutaoRuntime.Version}")) < HutaoRuntime.Version)
         {
@@ -439,20 +444,6 @@ public sealed partial class AppActivation : IAppActivation, IAppActivationAction
         }
 
         await WaitWindowAsync<MainWindow>().ConfigureAwait(false);
-    }
-
-    private void EnsureGuideCompleted()
-    {
-        if (UnsafeLocalSetting.Get(SettingKeys.GuideState, GuideState.Language) < GuideState.Completed)
-        {
-            UnsafeLocalSetting.Set(SettingKeys.GuideState, GuideState.Completed);
-        }
-
-        BundledImageResources bundledImages = serviceProvider.GetRequiredService<BundledImageResources>();
-        if (bundledImages.IsAvailable)
-        {
-            StaticResource.FulfillBundled(bundledImages.Bundle.ResourcePaths);
-        }
     }
 
     private async ValueTask HandleAppNotificationActivationAsync(IReadOnlyDictionary<string, string> arguments, bool isRedirectTo)

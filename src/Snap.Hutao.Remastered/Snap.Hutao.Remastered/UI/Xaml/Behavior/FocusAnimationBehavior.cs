@@ -1,6 +1,7 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -9,7 +10,7 @@ using WinRT;
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
 [DependencyProperty<object>("Watch", PropertyChangedCallbackName = nameof(OnWatchChanged))]
-public sealed partial class FocusAnimationBehavior : global::Microsoft.Xaml.Interactivity.Behavior<Border>
+public sealed partial class FocusAnimationBehavior : BehaviorBase<Border>
 {
     private static void OnWatchChanged(DependencyObject sender, DependencyPropertyChangedEventArgs _)
     {

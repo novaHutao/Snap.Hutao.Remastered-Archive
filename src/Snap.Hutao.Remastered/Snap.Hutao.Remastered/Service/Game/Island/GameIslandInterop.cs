@@ -9,14 +9,17 @@ using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Factory.Process;
 using Snap.Hutao.Remastered.Service.Game.FileSystem;
 using Snap.Hutao.Remastered.Service.Game.Configuration;
-using Snap.Hutao.Remastered.Service.Game.ContentDelivery;
-using Snap.Hutao.Remastered.Service.Game.Launching;
 using Snap.Hutao.Remastered.Service.Game.Launching.Context;
+using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.Service.Plugin;
-using System.Collections.Immutable;
+using System.Net.Http;
+using Snap.Hutao.Remastered.Web.Hutao;
+using Snap.Hutao.Remastered.Web.Hutao.Response;
+using Snap.Hutao.Remastered.Web.Response;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using Windows.Devices.Input;
+using Win32PInvoke = global::Windows.Win32.PInvoke;
 
 namespace Snap.Hutao.Remastered.Service.Game.Island;
 
@@ -29,6 +32,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
     private string? islandPath;
     private PluginGameLibrary[] gameLibraries = [];
     private int accumulatedBadStateCount;
+    private uint previousUid;
 
     public GameIslandInterop(bool resume)
     {
@@ -42,61 +46,22 @@ public sealed class GameIslandInterop : IGameIslandInterop
             return;
         }
 
-        string enabledFeatures = string.Join("、", context.LaunchOptions.EnabledLegacyIslandFeatures);
         GameInstallationInfo installation = GameInstallationReader.Read(context.FileSystem.GameFilePath, context.FileSystem.GameConfigurationFilePath, context.FileSystem.ScriptVersionFilePath, context.FileSystem.IsExecutableOversea);
         if (installation.HasVersionConflict)
         {
-            throw new LaunchGuidanceException(
-                "旧版注入无法识别游戏版本",
-                "检测到游戏目录中 config.ini 与 ScriptVersion 记录的版本号不一致，无法匹配对应的旧版注入 DLL。\n\n"
-                + "解决方式：\n"
-                + "1. 请确认游戏已完整更新，或先通过官方启动器修复游戏文件。\n"
-                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
+            throw HutaoException.NotSupported(SH.ServiceGameIslandVersionConflict);
         }
         if (installation.InstalledVersion is not { } gameVersion)
         {
-            throw new LaunchGuidanceException(
-                "旧版注入无法读取游戏版本",
-                "未能从游戏目录读取到当前游戏版本号，无法匹配对应的旧版注入 DLL。\n\n"
-                + "解决方式：\n"
-                + "1. 请检查「启动游戏」中的游戏路径是否指向正确的游戏主程序目录。\n"
-                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
+            throw HutaoException.NotSupported(SH.ServiceGameIslandFileSystemGetGameVersionFailed);
         }
         string repoPath = Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), "Snap.ContentDelivery");
-        string islandName = OfflineContentDelivery.IslandFileName(gameVersion);
-        if (OfflineContentDelivery.IsEnabled)
-        {
-            try
-            {
-                islandPath = OfflineContentDelivery.RequireFile(islandName);
-            }
-            catch (FileNotFoundException ex)
-            {
-                throw CreateMissingIslandGuidance(gameVersion, islandName, enabledFeatures, OfflineContentDelivery.DirectoryPath, ex);
-            }
-            catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException)
-            {
-                throw new LaunchGuidanceException(
-                    "离线注入快照校验失败",
-                    $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
-                    + $"但 App\\OfflineContentDelivery 校验未通过：{ex.Message}\n\n"
-                    + "解决方式：\n"
-                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock）。\n"
-                    + "2. 如需继续使用旧版注入，请删除损坏的 App\\OfflineContentDelivery 目录后重试自动检测，或使用根目录 Prepare-OfflineContentDelivery.py 重新生成快照。",
-                    ex);
-            }
-        }
-        else
-        {
-            islandPath = Path.Combine(repoPath, islandName);
-        }
-
+        islandPath = Path.Combine(repoPath, $"Snap.Hutao.Remastered.UnlockerIsland_{gameVersion}.dll");
         // All BeforeAsync handlers run before CreateProcess. Leave the later check
         // as well, in case the module is removed after this preflight.
         if (!File.Exists(islandPath))
         {
-            string scanDir = OfflineContentDelivery.IsEnabled ? OfflineContentDelivery.DirectoryPath : repoPath;
-            throw CreateMissingIslandGuidance(gameVersion, islandName, enabledFeatures, scanDir, innerException: null);
+            throw HutaoException.InvalidOperation(SH.ServiceGameIslandTargetVersionFileNotExists);
         }
         // Snapshot only approved active packages, before creating the game process.
         await context.TaskContext.SwitchToMainThreadAsync();
@@ -148,11 +113,6 @@ public sealed class GameIslandInterop : IGameIslandInterop
                         throw HutaoException.InvalidOperation(SH.ServiceGameIslandTargetVersionFileNotExists);
                     }
 
-                    if (OfflineContentDelivery.IsEnabled)
-                    {
-                        // Recheck the package after preflight, before using its existing module.
-                        islandPath = OfflineContentDelivery.RequireFile(Path.GetFileName(islandPath));
-                    }
                     fullTrustProcess.LoadLibrary(FullTrustLoadLibraryRequest.Create("Island", islandPath));
                     // Preserve the existing v1 game-library extension point. The approved
                     // package determines the payload; no arbitrary PID/path ABI is exposed.
@@ -189,7 +149,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
         UpdateIslandEnvironment(handle, options);
     }
 
-    private static unsafe IslandEnvironmentView UpdateIslandEnvironment(nint handle, LaunchOptions options)
+    private static unsafe IslandEnvironmentView UpdateIslandEnvironment(nint handle, LaunchOptions options, int gameProcessId = 0)
     {
         IslandEnvironment* pIslandEnvironment = (IslandEnvironment*)handle;
         pIslandEnvironment->ProvideOffsets = Win32.Foundation.BOOL.FALSE;
@@ -199,10 +159,26 @@ public sealed class GameIslandInterop : IGameIslandInterop
         pIslandEnvironment->DisablePlayerPerspective = options.DisablePlayerPerspective.Value;
         pIslandEnvironment->DisablePlayerDiveMosaic = options.DisablePlayerDiveMosaic.Value;
         pIslandEnvironment->DisableFog = options.DisableFog.Value;
-        // Frame-rate unlocking is handled exclusively by the standalone genshin-fps-unlock helper
-        // to avoid conflicts and minimize injection risk when only FPS unlock is needed.
-        pIslandEnvironment->EnableSetTargetFrameRate = false;
-        pIslandEnvironment->TargetFrameRate = 60;
+        bool frameRateEnabled = options.IsSetTargetFrameRateEnabled.Value;
+        bool backgroundFrameRateEnabled = options.IsBackgroundFrameRateEnabled.Value;
+        uint foregroundProcessId = 0;
+        if (frameRateEnabled && backgroundFrameRateEnabled && gameProcessId > 0)
+        {
+            global::Windows.Win32.Foundation.HWND foregroundWindow = Win32PInvoke.GetForegroundWindow();
+            if (!foregroundWindow.IsNull && Win32PInvoke.GetWindowThreadProcessId(foregroundWindow, &foregroundProcessId) == 0)
+            {
+                foregroundProcessId = 0;
+            }
+        }
+
+        pIslandEnvironment->EnableSetTargetFrameRate = frameRateEnabled;
+        pIslandEnvironment->TargetFrameRate = IslandFrameRate.SelectTarget(
+            frameRateEnabled,
+            options.TargetFps.Value,
+            backgroundFrameRateEnabled,
+            options.BackgroundTargetFps.Value,
+            gameProcessId,
+            foregroundProcessId);
         pIslandEnvironment->RemoveOpenTeamProgress = options.RemoveOpenTeamProgress.Value;
         pIslandEnvironment->HideQuestBanner = options.HideQuestBanner.Value;
         pIslandEnvironment->DisableEventCameraMove = options.DisableEventCameraMove.Value;
@@ -246,8 +222,44 @@ public sealed class GameIslandInterop : IGameIslandInterop
         return false;
     }
 
+    private static async ValueTask HandleUidChangedAsync(LaunchExecutionContext context, uint uid, CancellationToken token)
+    {
+        using (IServiceScope scope = context.ServiceProvider.CreateScope())
+        {
+            HutaoResponse response;
+            try
+            {
+                response = await scope.ServiceProvider
+                    .GetRequiredService<HutaoInfrastructureClient>()
+                    .AmIBannedAsync($"{uid}", token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException || ex is OperationCanceledException && !token.IsCancellationRequested)
+            {
+                // A reset or timeout says nothing about the account's eligibility.
+                SentrySdk.CaptureException(ex);
+                context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
+                return;
+            }
+
+            if (response.ReturnCode == Response.publicFailure)
+            {
+                // DefaultIfNull creates this sentinel when no usable response was received.
+                SentrySdk.CaptureMessage($"Island verification unavailable: {response.Message}", SentryLevel.Warning);
+                context.Messenger.Send(InfoBarMessage.Warning(SH.ServiceGameIslandVerificationUnavailable));
+                return;
+            }
+
+            if (!ResponseValidator.TryValidate(response, context.ServiceProvider))
+            {
+                context.Process.Kill();
+            }
+        }
+    }
+
     private async ValueTask PeriodicUpdateIslandEnvironmentAsync(LaunchExecutionContext context, nint handle, CancellationToken token)
     {
+        int gameProcessId = context.Process.Id;
         using (PeriodicTimer timer = new(TimeSpan.FromMilliseconds(500)))
         {
             while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
@@ -257,7 +269,11 @@ public sealed class GameIslandInterop : IGameIslandInterop
                     break;
                 }
 
-                IslandEnvironmentView view = UpdateIslandEnvironment(handle, context.LaunchOptions);
+                IslandEnvironmentView view = UpdateIslandEnvironment(handle, context.LaunchOptions, gameProcessId);
+                if (Interlocked.Exchange(ref previousUid, view.Uid) != view.Uid)
+                {
+                    await HandleUidChangedAsync(context, view.Uid, token).ConfigureAwait(false);
+                }
 
                 if (view.State is IslandState.None or IslandState.Stopped)
                 {
@@ -281,26 +297,5 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 }
             }
         }
-    }
-
-    private static LaunchGuidanceException CreateMissingIslandGuidance(
-        Version gameVersion,
-        string islandName,
-        string enabledFeatures,
-        string scanDirectory,
-        Exception? innerException)
-    {
-        ImmutableArray<string> availableVersions = OfflineContentDelivery.ListAvailableIslandVersions(scanDirectory);
-        string availableText = availableVersions.Length > 0 ? string.Join("、", availableVersions) : "无";
-
-        return new LaunchGuidanceException(
-            $"旧版注入不支持当前游戏版本（v{gameVersion}）",
-            $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
-            + $"当前游戏版本需要组件 {islandName}，但本地未找到匹配版本（当前目录已检测到版本：{availableText}）。\n"
-            + "注意：原上游已停止公开更新，7.4 及以上版本已无对应旧版 Island DLL；仅「帧率限制解除」会随 genshin-fps-unlock 接力更新。\n\n"
-            + "解决方式：\n"
-            + "1. 【推荐】请在「启动游戏」注入面板中关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」），即可立即使用内置 genshin-fps-unlock 启动。\n"
-            + $"2. 若确需在旧版本使用上述功能，请将与游戏版本匹配的 {islandName} 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery 后重试。",
-            innerException);
     }
 }

@@ -114,12 +114,12 @@ public sealed partial class LaunchGameInstallGameDialog : ContentDialog
 
     private static object CreateDefaultKnownSchemesValue()
     {
-        return KnownLaunchSchemes.SelectableValues;
+        return KnownLaunchSchemes.Values;
     }
 
     private static object CreateDefaultSelectedSchemeValue()
     {
-        return KnownLaunchSchemes.SelectableValues[0];
+        return KnownLaunchSchemes.Values.First(s => s.IsNotCompatOnly);
     }
 
     private static void OnGameDirectoryChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -137,8 +137,8 @@ public sealed partial class LaunchGameInstallGameDialog : ContentDialog
     private static void OnIsBetaGameInstallChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         LaunchGameInstallGameDialog dialog = sender.As<LaunchGameInstallGameDialog>();
-        dialog.KnownSchemes = (Unsafe.Unbox<bool>(args.NewValue) ? KnownLaunchSchemes.BetaValues : KnownLaunchSchemes.SelectableValues).ToList();
-        dialog.SelectedScheme = dialog.KnownSchemes[0];
+        dialog.KnownSchemes = (Unsafe.Unbox<bool>(args.NewValue) ? KnownLaunchSchemes.BetaValues : KnownLaunchSchemes.Values).ToList();
+        dialog.SelectedScheme = dialog.KnownSchemes.First(s => s.IsNotCompatOnly);
     }
 
     [Command("PickGameDirectoryCommand")]

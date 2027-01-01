@@ -10,7 +10,7 @@ using Snap.Hutao.Remastered.Model.Entity.Primitive;
 using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Model.Metadata.Item;
-using Snap.Hutao.Remastered.Model.Primitive;
+using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Cultivation;
 using Snap.Hutao.Remastered.Service.Cultivation.Consumption;
 using Snap.Hutao.Remastered.Service.Cultivation.Offline;
@@ -21,7 +21,6 @@ using Snap.Hutao.Remastered.Service.Notification;
 using Snap.Hutao.Remastered.UI.Xaml.Control.AutoSuggestBox;
 using Snap.Hutao.Remastered.UI.Xaml.Data;
 using Snap.Hutao.Remastered.UI.Xaml.View.Dialog;
-using Snap.Hutao.Remastered.ViewModel.Complex;
 using System.Collections.Immutable;
 using CalculateBatchConsumption = Snap.Hutao.Remastered.Web.Hoyolab.Takumi.Event.Calculate.BatchConsumption;
 
@@ -31,7 +30,7 @@ namespace Snap.Hutao.Remastered.ViewModel.Wiki;
 [Service(ServiceLifetime.Scoped)]
 public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
 {
-    private readonly IHutaoSpiralAbyssStatisticsCache hutaoCache;
+    private readonly CultureOptions cultureOptions;
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly IServiceScopeFactory serviceScopeFactory;
     private readonly ICultivationService cultivationService;
@@ -40,11 +39,14 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
     private readonly IMessenger messenger;
 
     private WikiAvatarMetadataContext? metadataContext;
+    private HutaoSpiralAbyssStatisticsMetadataContext? equipmentContext;
 
     [GeneratedConstructor]
     public partial WikiAvatarViewModel(IServiceProvider serviceProvider);
 
     public partial WikiAvatarStrategyComponent StrategyComponent { get; }
+
+    public WikiEquipmentGuide EquipmentGuide { get; } = new();
 
     public IAdvancedCollectionView<Avatar>? Avatars
     {
@@ -66,9 +68,6 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
     [ObservableProperty]
     public partial LinkMetadataContext? LinkContext { get; set; }
 
-    [ObservableProperty]
-    public partial bool IsCollocationLoading { get; set; }
-
     protected override async ValueTask<bool> LoadOverrideAsync(CancellationToken token)
     {
         if (!await metadataService.InitializeAsync().ConfigureAwait(false))
@@ -79,7 +78,8 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
         metadataContext = await metadataService.GetContextAsync<WikiAvatarMetadataContext>(token).ConfigureAwait(false);
         ImmutableArray<Avatar> avatars = [.. metadataContext.Avatars.OrderByDescending(avatar => avatar.BeginTime).ThenByDescending(avatar => avatar.Sort)];
         SearchData searchData = SearchData.CreateForWikiAvatar(avatars);
-        CombineComplexData(avatars, metadataContext);
+        equipmentContext = await metadataService.GetContextAsync<HutaoSpiralAbyssStatisticsMetadataContext>(token).ConfigureAwait(false);
+        InitializeLocalData(avatars, metadataContext);
 
         using (await EnterCriticalSectionAsync().ConfigureAwait(false))
         {
@@ -93,53 +93,31 @@ public sealed partial class WikiAvatarViewModel : Abstraction.ViewModel
             Avatars.MoveCurrentToFirst();
         }
 
-        IsCollocationLoading = true;
-        LoadCollocationsAsync(avatars, token).SafeForget();
-
         return true;
     }
 
     private void OnCurrentAvatarChanged(object? sender, object? e)
     {
         UpdateBaseValueInfo(Avatars?.CurrentItem);
+        EquipmentGuide.Show(equipmentContext, Avatars?.CurrentItem, null,
+            cultureOptions.LanguageCode == "zh-cn", taskContext, CancellationToken);
         UpdateLinkContext(Avatars?.CurrentItem);
         Avatars?.CurrentItem?.CostumesView?.MoveCurrentToFirst();
     }
 
-    private static void CombineComplexData(ImmutableArray<Avatar> avatars, WikiAvatarMetadataContext context)
+    protected override void UninitializeOverride()
+    {
+        EquipmentGuide.Cancel();
+        base.UninitializeOverride();
+    }
+
+    private static void InitializeLocalData(ImmutableArray<Avatar> avatars, WikiAvatarMetadataContext context)
     {
         foreach (Avatar avatar in avatars)
         {
             avatar.CookBonusView ??= CookBonusView.Create(avatar.FetterInfo.CookBonus, context.IdMaterialMap);
             avatar.CultivationItemsView ??= [.. avatar.CultivationItems.Select(i => context.IdMaterialMap.GetValueOrDefault(i, Material.Default))];
             avatar.CostumesView ??= avatar.Costumes.OrderByDescending(c => c.IsDefault).AsAdvancedCollectionView();
-        }
-    }
-
-    private async Task LoadCollocationsAsync(ImmutableArray<Avatar> avatars, CancellationToken token)
-    {
-        try
-        {
-            HutaoSpiralAbyssStatisticsMetadataContext statisticsContext = await metadataService
-                .GetContextAsync<HutaoSpiralAbyssStatisticsMetadataContext>(token)
-                .ConfigureAwait(false);
-            await hutaoCache.InitializeForWikiAvatarViewAsync(statisticsContext).ConfigureAwait(false);
-            ImmutableDictionary<AvatarId, AvatarCollocationView> collocations = hutaoCache.AvatarCollocations ?? ImmutableDictionary<AvatarId, AvatarCollocationView>.Empty;
-
-            await taskContext.SwitchToMainThreadAsync();
-            token.ThrowIfCancellationRequested();
-            foreach (Avatar avatar in avatars)
-            {
-                avatar.CollocationView = collocations.GetValueOrDefault(avatar.Id);
-            }
-        }
-        finally
-        {
-            if (!token.IsCancellationRequested)
-            {
-                await taskContext.SwitchToMainThreadAsync();
-                IsCollocationLoading = false;
-            }
         }
     }
 

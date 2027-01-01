@@ -6,7 +6,6 @@ using Snap.Hutao.Remastered.Model.Entity;
 using Snap.Hutao.Remastered.Model.Metadata.Avatar;
 using Snap.Hutao.Remastered.Service;
 using Snap.Hutao.Remastered.Service.Hutao;
-using Snap.Hutao.Remastered.Service.Notification;
 using Windows.System;
 
 namespace Snap.Hutao.Remastered.ViewModel.Wiki;
@@ -14,9 +13,8 @@ namespace Snap.Hutao.Remastered.ViewModel.Wiki;
 [Service(ServiceLifetime.Scoped)]
 public sealed partial class WikiAvatarStrategyComponent
 {
-    private readonly IAvatarStrategyService avatarStrategyService;
+    private readonly IAvatarStrategyService strategies;
     private readonly CultureOptions cultureOptions;
-    private readonly IMessenger messenger;
 
     [GeneratedConstructor]
     public partial WikiAvatarStrategyComponent(IServiceProvider serviceProvider);
@@ -33,7 +31,7 @@ public sealed partial class WikiAvatarStrategyComponent
             return;
         }
 
-        Uri targetUri = $"https://wiki.biligame.com/ys/{avatar.Name}/攻略".ToUri();
+        Uri targetUri = $"https://wiki.biligame.com/ys/{Uri.EscapeDataString(avatar.Name)}/攻略".ToUri();
         await Launcher.LaunchUriAsync(targetUri);
     }
 
@@ -47,21 +45,10 @@ public sealed partial class WikiAvatarStrategyComponent
             return;
         }
 
-        AvatarStrategy? strategy = await avatarStrategyService.GetStrategyByAvatarId(avatar.Id).ConfigureAwait(false);
-
-        if (strategy is null)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
-            return;
-        }
-
-        Uri targetUri = strategy.ChineseStrategyUrl;
-        if (string.IsNullOrEmpty(targetUri.OriginalString))
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
-            return;
-        }
-
+        AvatarStrategy? strategy = await strategies.GetStrategyByAvatarId(avatar.Id);
+        Uri targetUri = strategy is { ChineseStrategyId: > 0 }
+            ? strategy.ChineseStrategyUrl
+            : new Uri($"https://www.miyoushe.com/ys/search?keyword={Uri.EscapeDataString(avatar.Name)}");
         await Launcher.LaunchUriAsync(targetUri);
     }
 
@@ -75,21 +62,10 @@ public sealed partial class WikiAvatarStrategyComponent
             return;
         }
 
-        AvatarStrategy? strategy = await avatarStrategyService.GetStrategyByAvatarId(avatar.Id).ConfigureAwait(false);
-
-        if (strategy is null)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
-            return;
-        }
-
-        Uri targetUri = strategy.OverseaStrategyUrl;
-        if (string.IsNullOrEmpty(targetUri.OriginalString))
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelWikiAvatarStrategyNotFound));
-            return;
-        }
-
+        AvatarStrategy? strategy = await strategies.GetStrategyByAvatarId(avatar.Id);
+        Uri targetUri = strategy is { OverseaStrategyId: > 0 }
+            ? strategy.OverseaStrategyUrl
+            : new Uri($"https://www.hoyolab.com/search?keyword={Uri.EscapeDataString(avatar.Name)}");
         await Launcher.LaunchUriAsync(targetUri);
     }
 }

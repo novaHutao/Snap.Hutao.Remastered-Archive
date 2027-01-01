@@ -1,12 +1,13 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
+using CommunityToolkit.WinUI.Behaviors;
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Service.Navigation.Message;
 using Snap.Hutao.Remastered.UI.Content;
 
 namespace Snap.Hutao.Remastered.UI.Xaml.Behavior;
 
-public sealed class ServiceRecipientTitleBarBehavior : global::Microsoft.Xaml.Interactivity.LoadedDependentBehavior<TitleBar>
+public sealed class ServiceRecipientTitleBarBehavior : BehaviorBase<TitleBar>
 {
     protected override void OnAssociatedObjectLoaded()
     {
@@ -14,11 +15,11 @@ public sealed class ServiceRecipientTitleBarBehavior : global::Microsoft.Xaml.In
         AssociatedObject.PaneToggleRequested += OnPaneToggleRequested;
     }
 
-    protected override void OnAssociatedObjectUnloaded()
+    protected override bool Uninitialize()
     {
         AssociatedObject.BackRequested -= OnBackRequested;
         AssociatedObject.PaneToggleRequested -= OnPaneToggleRequested;
-        base.OnAssociatedObjectUnloaded();
+        return base.Uninitialize();
     }
 
     private static void OnBackRequested(TitleBar sender, object args)

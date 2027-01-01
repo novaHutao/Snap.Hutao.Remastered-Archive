@@ -1,7 +1,6 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.DependencyInjection.Annotation.HttpClient;
 using Snap.Hutao.Remastered.Core.Diagnostics;
 using Snap.Hutao.Remastered.Service.BackgroundActivity;
@@ -65,13 +64,7 @@ public sealed partial class HttpMetadataBundleSource : IMetadataBundleSource
 
         string bundlePath = bundleOptions.BundlePath;
         RemoveExpiredCache(bundlePath);
-        return File.Exists(bundlePath) ? bundlePath : GetBundledBundlePath();
-    }
-
-    private string? GetBundledBundlePath()
-    {
-        string path = Path.Combine(InstalledLocation.GetAbsolutePath("BundledMetadata"), cultureOptions.LocaleName, MetadataBundleConstants.BundleFileName);
-        return File.Exists(path) ? path : null;
+        return File.Exists(bundlePath) ? bundlePath : null;
     }
 
     public async ValueTask<MetadataBundleSyncResult> SynchronizeAsync(bool reportActivity, CancellationToken token = default)
@@ -113,7 +106,7 @@ public sealed partial class HttpMetadataBundleSource : IMetadataBundleSource
 
             span.SetData("metadata.bundle.downloaded", false);
             RemoveExpiredCache(bundlePath);
-            return IsCacheFresh(bundlePath) ? new(bundlePath, false) : (GetBundledBundlePath() is { } bundledPath ? new(bundledPath, false) : default);
+            return IsCacheFresh(bundlePath) ? new(bundlePath, false) : default;
         }
     }
 

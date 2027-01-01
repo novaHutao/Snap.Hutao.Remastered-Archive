@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
 using Snap.Hutao.Remastered.Core;
 using Snap.Hutao.Remastered.Core.Diagnostics;
+using Snap.Hutao.Remastered.Core.LifeCycle.Startup;
 using Snap.Hutao.Remastered.Core.Logging;
 using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Core.Shell;
@@ -123,7 +124,7 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
 
     public bool AutoRestartAsAdminEnabled
     {
-        get => AppOptions?.AutoRestartAsAdmin?.Value ?? false;
+        get => AppOptions?.AutoRestartAsAdmin?.Value ?? AdministratorRestart.IsEnabled;
         set
         {
             if (AppOptions is null)
@@ -241,7 +242,6 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
 
         Storage.CacheFolderView = new(taskContext, HutaoRuntime.LocalCacheDirectory);
         Storage.DataFolderView = new(taskContext, HutaoRuntime.DataDirectory);
-        Storage.RefreshStaticResourceStatus();
 
         UpdateInfo = updateService.UpdateInfo;
 
@@ -274,7 +274,8 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
             messenger.Send(InfoBarMessage.Error(SH.ViewModelSettingStartupRegistrationFailed, ex));
         }
 
-        if (AutoRestartAsAdminEnabled && !IsStartupAsAdminEnabled)
+        // Loading the manual launch preference must not modify an existing Windows startup task.
+        if (!IsStartupEnabled && AutoRestartAsAdminEnabled && !IsStartupAsAdminEnabled)
         {
             IsStartupAsAdminEnabled = true;
         }
@@ -294,6 +295,18 @@ public sealed partial class SettingViewModel : Abstraction.ViewModel, INavigatio
         using SentrySpanScope span = SentrySpanScope.StartCommand(nameof(SettingViewModel));
 
         await taskContext.SwitchToBackgroundAsync();
+
+        if (RuntimeEnvironment.IsUnpackaged)
+        {
+            Version? latest = await Service.Calendar.PublicFeedClient.Shared
+                .GetPortableVersionAsync(CancellationToken).ConfigureAwait(false);
+            await taskContext.InvokeOnMainThreadAsync(() => UpdateInfo = latest is null
+                ? SH.ViewModelSettingCheckUpdateFailed
+                : latest > HutaoRuntime.Version
+                    ? $"{SH.FormatViewModelSettingUpdateAvailable(latest.ToString())} · Update-Portable.cmd"
+                    : SH.ViewModelSettingAlreadyUpdated).ConfigureAwait(false);
+            return;
+        }
 
         CheckUpdateResult result = await updateService.CheckUpdateAsync().ConfigureAwait(false);
         await taskContext.InvokeOnMainThreadAsync(() => UpdateInfo = result.Kind switch

@@ -3,7 +3,6 @@
 
 using Snap.Hutao.Remastered.Model.Metadata;
 using Snap.Hutao.Remastered.Model.Metadata.Abstraction;
-using Snap.Hutao.Remastered.Service.Metadata.ContextAbstraction;
 using Snap.Hutao.Remastered.ViewModel.GachaLog;
 using Snap.Hutao.Remastered.Web.Hoyolab.Hk4e.Event.GachaInfo;
 
@@ -29,16 +28,18 @@ public sealed class HistoryWishBuilder
         switch (ConfigType)
         {
             case GachaType.ActivityAvatar or GachaType.SpecialActivityAvatar:
-                orangeUpCounter = CreateUpCounter(gachaEvent.UpOrangeList, id => context.GetAvatar(id));
-                purpleUpCounter = CreateUpCounter(gachaEvent.UpPurpleList, id => context.GetAvatar(id));
+                orangeUpCounter = gachaEvent.UpOrangeList.Select(id => context.IdAvatarMap[id]).ToDictionary(IStatisticsItemConvertible (a) => a, _ => 0);
+                purpleUpCounter = gachaEvent.UpPurpleList.Select(id => context.IdAvatarMap[id]).ToDictionary(IStatisticsItemConvertible (a) => a, _ => 0);
                 break;
             case GachaType.ActivityWeapon:
-                orangeUpCounter = CreateUpCounter(gachaEvent.UpOrangeList, id => context.GetWeapon(id));
-                purpleUpCounter = CreateUpCounter(gachaEvent.UpPurpleList, id => context.GetWeapon(id));
+                orangeUpCounter = gachaEvent.UpOrangeList.Select(id => context.IdWeaponMap[id]).ToDictionary(IStatisticsItemConvertible (w) => w, _ => 0);
+                purpleUpCounter = gachaEvent.UpPurpleList.Select(id => context.IdWeaponMap[id]).ToDictionary(IStatisticsItemConvertible (w) => w, _ => 0);
                 break;
             case GachaType.ActivityCity:
-                orangeUpCounter = CreateUpCounter(gachaEvent.UpOrangeList, id => id.StringLength is 8U ? (IStatisticsItemConvertible)context.GetAvatar(id) : context.GetWeapon(id));
-                purpleUpCounter = CreateUpCounter(gachaEvent.UpPurpleList, id => id.StringLength is 8U ? (IStatisticsItemConvertible)context.GetAvatar(id) : context.GetWeapon(id));
+
+                // Avatars are less than weapons, so we try to get the value from avatar map first
+                orangeUpCounter = gachaEvent.UpOrangeList.Select(id => (IStatisticsItemConvertible?)context.IdAvatarMap.GetValueOrDefault(id) ?? context.IdWeaponMap[id]).ToDictionary(c => c, _ => 0);
+                purpleUpCounter = gachaEvent.UpPurpleList.Select(id => (IStatisticsItemConvertible?)context.IdAvatarMap.GetValueOrDefault(id) ?? context.IdWeaponMap[id]).ToDictionary(c => c, _ => 0);
                 break;
         }
     }
@@ -98,16 +99,5 @@ public sealed class HistoryWishBuilder
         };
 
         return historyWish;
-    }
-
-    private static Dictionary<IStatisticsItemConvertible, int> CreateUpCounter(HashSet<uint> ids, Func<uint, IStatisticsItemConvertible> resolve)
-    {
-        Dictionary<IStatisticsItemConvertible, int> counter = [];
-        foreach (uint id in ids)
-        {
-            counter.TryAdd(resolve(id), 0);
-        }
-
-        return counter;
     }
 }
