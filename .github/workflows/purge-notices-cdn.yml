@@ -1,0 +1,36 @@
+name: Purge Notices CDN Cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'res/notices.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-purge:
+    if: github.repository == 'novaHutao/Snap.Hutao.Remastered-Archive'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Validate res/notices.json syntax
+        run: |
+          python3 -c '
+          import json
+          with open("res/notices.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          assert isinstance(data, dict), "res/notices.json root must be a JSON object"
+          assert any(k in data for k in ("primary", "md3", "all")), "Expected at least one notice channel (primary/md3/all)"
+          print("Validated res/notices.json channels:", list(data.keys()))
+          '
+
+      - name: Purge jsDelivr CDN cache for res/notices.json
+        run: |
+          curl --fail --silent --show-error \
+            "https://purge.jsdelivr.net/gh/novaHutao/Snap.Hutao.Remastered-Archive@main/res/notices.json"
+          echo ""
