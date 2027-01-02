@@ -24,6 +24,25 @@ public sealed class FpsUnlockerRoutingTest
 
         string stopState = FpsUnlockerStateFormatter.FormatState(enabled: false, targetFps: 60, bgEnabled: false, bgFps: 60, stop: true);
         Assert.AreEqual("enabled=0\ntargetFps=60\nbgEnabled=0\nbgFps=60\nstop=1\n", stopState);
+
+        string withPriority = FpsUnlockerStateFormatter.FormatState(enabled: true, targetFps: 120, bgEnabled: false, bgFps: 10, stop: false, priority: FpsUnlockerStateFormatter.PriorityAboveNormal);
+        Assert.AreEqual("enabled=1\ntargetFps=120\nbgEnabled=0\nbgFps=10\nstop=0\npriority=aboveNormal\n", withPriority);
+
+        string clampedHigh = FpsUnlockerStateFormatter.FormatState(enabled: true, targetFps: 120, bgEnabled: false, bgFps: 10, stop: false, priority: -10);
+        Assert.AreEqual("enabled=1\ntargetFps=120\nbgEnabled=0\nbgFps=10\nstop=0\npriority=high\n", clampedHigh);
+
+        string clampedIdle = FpsUnlockerStateFormatter.FormatState(enabled: true, targetFps: 120, bgEnabled: false, bgFps: 10, stop: false, priority: 99);
+        Assert.AreEqual("enabled=1\ntargetFps=120\nbgEnabled=0\nbgFps=10\nstop=0\npriority=idle\n", clampedIdle);
+    }
+
+    [TestMethod]
+    public void PriorityHelpersClampAndParseSafely()
+    {
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityNormal, FpsUnlockerStateFormatter.ReadPriority(null));
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityNormal, FpsUnlockerStateFormatter.ReadPriority("bad"));
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityHigh, FpsUnlockerStateFormatter.ReadPriority("-2"));
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityIdle, FpsUnlockerStateFormatter.ReadPriority("9"));
+        Assert.AreEqual("normal", FpsUnlockerStateFormatter.GetPriorityToken(FpsUnlockerStateFormatter.PriorityNormal));
     }
 
     [TestMethod]

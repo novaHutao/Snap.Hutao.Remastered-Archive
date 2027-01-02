@@ -27,4 +27,10 @@ public sealed partial class LaunchGamePresetSettings
         get;
         set => field = FpsUnlockerStateFormatter.ClampFps(value);
     } = FpsUnlockerStateFormatter.MinFps;
+
+    public int FpsUnlockerPriority
+    {
+        get;
+        set => field = FpsUnlockerStateFormatter.ClampPriority(value);
+    } = FpsUnlockerStateFormatter.DefaultPriority;
 }

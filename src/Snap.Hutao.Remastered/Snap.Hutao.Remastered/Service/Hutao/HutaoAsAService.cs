@@ -8,7 +8,9 @@ using Snap.Hutao.Remastered.Core.Setting;
 using Snap.Hutao.Remastered.Web.Hutao.PublicData;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using Windows.Storage;
 using HutaoAnnouncement = Snap.Hutao.Remastered.Web.Hutao.HutaoAsAService.Announcement;
 
@@ -18,7 +20,9 @@ namespace Snap.Hutao.Remastered.Service.Hutao;
 public sealed partial class HutaoAsAService : IHutaoAsAService
 {
     private const int AnnouncementDuration = 30;
+    private const string CacheFileName = "notices-cache.json";
     private const string DefaultNoticeLink = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases";
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromHours(2);
     private static readonly string[] RemoteNoticeUrls =
     [
         "https://raw.githubusercontent.com/novaHutao/Snap.Hutao.Remastered-Archive/main/res/notices.json",
@@ -37,6 +41,7 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
     private readonly IServiceScopeFactory serviceScopeFactory;
 
     private ObservableCollection<HutaoAnnouncement>? announcements;
+    private DateTimeOffset lastFetchUtc;
     private ICommand? dismissCommand;
 
     [GeneratedConstructor]
@@ -44,15 +49,23 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
 
     public async ValueTask<ObservableCollection<HutaoAnnouncement>?> GetHutaoAnnouncementCollectionAsync(CancellationToken token = default)
     {
-        if (announcements is null)
+        DateTimeOffset nowUtc = DateTimeOffset.UtcNow;
+        if (announcements is null || (nowUtc - lastFetchUtc) >= RefreshInterval)
         {
             // Strong reference
-            dismissCommand = new RelayCommand<HutaoAnnouncement>(DismissAnnouncement);
+            dismissCommand ??= new RelayCommand<HutaoAnnouncement>(DismissAnnouncement);
 
-            bool isMonochromTrack = HutaoRuntime.Version.Major >= 1;
+            Version currentVersion = HutaoRuntime.Version;
+            bool isMonochromTrack = currentVersion.Major >= 1;
             string channel = isMonochromTrack ? "md3" : "primary";
 
-            IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> notices = await TryFetchRemoteNoticesAsync(channel, HutaoRuntime.Version, token).ConfigureAwait(false)
+            IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice>? resolved = await TryFetchRemoteNoticesAsync(channel, currentVersion, nowUtc, token).ConfigureAwait(false);
+            if (resolved is null)
+            {
+                resolved = TryLoadCachedNotices(channel, currentVersion, nowUtc);
+            }
+
+            IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> notices = resolved
                 ?? [isMonochromTrack
                     ? new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, MonochromFallbackTitle, MonochromFallbackContent, DefaultNoticeLink)
                     : new PublicDataParsers.ParsedDownstreamNotice(FallbackNoticeId, FallbackNoticeUnixTime, PrimaryFallbackTitle, PrimaryFallbackContent, DefaultNoticeLink)];
@@ -61,10 +74,13 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             ObservableCollection<HutaoAnnouncement> collection = [];
             foreach (PublicDataParsers.ParsedDownstreamNotice notice in notices)
             {
+                InfoBarSeverity severity = MapSeverity(notice.Severity);
+                bool canDismiss = severity <= InfoBarSeverity.Success;
                 string noticeKey = notice.Id.ToString(CultureInfo.InvariantCulture);
-                bool isDismissed = excludedIds.TryGetValue(noticeKey, out object? expireValue)
+                bool isDismissed = canDismiss
+                    && excludedIds.TryGetValue(noticeKey, out object? expireValue)
                     && expireValue is DateTimeOffset expireAt
-                    && expireAt > DateTimeOffset.UtcNow;
+                    && expireAt > nowUtc;
 
                 if (!isDismissed)
                 {
@@ -75,7 +91,7 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
                         LastUpdateTime = notice.UnixTime > 0 ? notice.UnixTime : FallbackNoticeUnixTime,
                         Title = notice.Title,
                         Content = notice.Content,
-                        Severity = MapSeverity(notice.Severity),
+                        Severity = severity,
                         Link = string.IsNullOrWhiteSpace(notice.Link) ? DefaultNoticeLink : notice.Link,
                         DismissCommand = dismissCommand,
                     });
@@ -83,6 +99,7 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
             }
 
             announcements = collection;
+            lastFetchUtc = nowUtc;
         }
 
         return announcements;
@@ -99,17 +116,18 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
         };
     }
 
-    private static async ValueTask<IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice>?> TryFetchRemoteNoticesAsync(string channel, Version currentVersion, CancellationToken token)
+    private static async ValueTask<IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice>?> TryFetchRemoteNoticesAsync(string channel, Version currentVersion, DateTimeOffset nowUtc, CancellationToken token)
     {
-        using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(3) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"Snap.Hutao.Remastered-Archive/{HutaoRuntime.Version}");
+        using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(4) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"Snap.Hutao.Remastered-Archive/{currentVersion}");
+        client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue { NoCache = true };
 
         foreach (string url in RemoteNoticeUrls)
         {
             try
             {
                 using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(token);
-                cts.CancelAfter(TimeSpan.FromSeconds(3));
+                cts.CancelAfter(TimeSpan.FromSeconds(4));
                 using HttpResponseMessage response = await client.GetAsync(url, cts.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -117,8 +135,9 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
                 }
 
                 string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
-                if (PublicDataParsers.TryParseDownstreamNotices(json, channel, currentVersion, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> parsed))
+                if (PublicDataParsers.TryParseDownstreamNotices(json, channel, currentVersion, nowUtc, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> parsed))
                 {
+                    SaveCachedNotices(json);
                     return parsed;
                 }
             }
@@ -130,9 +149,52 @@ public sealed partial class HutaoAsAService : IHutaoAsAService
         return null;
     }
 
+    private static IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice>? TryLoadCachedNotices(string channel, Version currentVersion, DateTimeOffset nowUtc)
+    {
+        try
+        {
+            string cachePath = GetCacheFilePath();
+            if (!File.Exists(cachePath))
+            {
+                return null;
+            }
+
+            string json = File.ReadAllText(cachePath);
+            if (PublicDataParsers.TryParseDownstreamNotices(json, channel, currentVersion, nowUtc, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> parsed))
+            {
+                return parsed;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private static void SaveCachedNotices(string json)
+    {
+        try
+        {
+            string cachePath = GetCacheFilePath();
+            string? dir = Path.GetDirectoryName(cachePath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            File.WriteAllText(cachePath, json);
+        }
+        catch
+        {
+        }
+    }
+
+    private static string GetCacheFilePath() => Path.Combine(HutaoRuntime.LocalCacheDirectory, CacheFileName);
+
     private void DismissAnnouncement(HutaoAnnouncement? announcement)
     {
-        if (announcement is not null && announcements is not null)
+        if (announcement is not null && announcement.CanDismiss && announcements is not null)
         {
             ApplicationDataCompositeValue excludedIds = LocalSetting.Get<ApplicationDataCompositeValue>(SettingKeys.ExcludedAnnouncementIds, []);
             DateTimeOffset minTime = DateTimeOffset.UtcNow - TimeSpan.FromDays(AnnouncementDuration);

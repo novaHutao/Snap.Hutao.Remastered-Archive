@@ -92,7 +92,8 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                 enabled: initialEnabled,
                 targetFps: context.LaunchOptions.TargetFps.Value,
                 bgEnabled: initialEnabled && context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
-                bgFps: context.LaunchOptions.BackgroundTargetFps.Value);
+                bgFps: context.LaunchOptions.BackgroundTargetFps.Value,
+                priority: context.LaunchOptions.FpsUnlockerPriority.Value);
             WriteStateAtomic(statePath, lastState);
 
             int gamePid = context.Process.Id;
@@ -138,7 +139,8 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
                     enabled: nextEnabled,
                     targetFps: context.LaunchOptions.TargetFps.Value,
                     bgEnabled: nextEnabled && context.LaunchOptions.IsBackgroundFrameRateEnabled.Value,
-                    bgFps: context.LaunchOptions.BackgroundTargetFps.Value);
+                    bgFps: context.LaunchOptions.BackgroundTargetFps.Value,
+                    priority: context.LaunchOptions.FpsUnlockerPriority.Value);
                 if (!string.Equals(nextState, lastState, StringComparison.Ordinal))
                 {
                     WriteStateAtomic(statePath, nextState);

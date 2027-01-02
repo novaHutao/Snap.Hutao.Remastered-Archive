@@ -3,10 +3,10 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>Snap.Hutao.IslandLauncher</AssemblyName>
-    <Version>1.0.3</Version>
-    <AssemblyVersion>1.0.3.103</AssemblyVersion>
-    <FileVersion>1.0.3.103</FileVersion>
-    <InformationalVersion>1.0.3.103</InformationalVersion>
+    <Version>1.0.4</Version>
+    <AssemblyVersion>1.0.4.102</AssemblyVersion>
+    <FileVersion>1.0.4.102</FileVersion>
+    <InformationalVersion>1.0.4.102</InformationalVersion>
     <Product>Snap.Hutao.Remastered-Archive</Product>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

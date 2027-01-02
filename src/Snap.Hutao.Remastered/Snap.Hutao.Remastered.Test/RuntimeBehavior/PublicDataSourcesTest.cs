@@ -492,4 +492,33 @@ public sealed class PublicDataSourcesTest
         CollectionAssert.AreEqual(new[] { 900010302L, 900010304L, 900010999L }, v102List.Select(static n => n.Id).ToArray());
         Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Success, v102List[1].Severity);
     }
+
+    [TestMethod]
+    public void TryParseDownstreamNotices_SupportsFlatNoticesV2ScheduleScopeAndDisabled()
+    {
+        DateTimeOffset now = new(2027, 1, 2, 12, 0, 0, TimeSpan.Zero);
+        const string json = """
+        {
+          "schemaVersion": 2,
+          "notices": [
+            { "id": 101, "enabled": true, "scope": "all", "severity": "warning", "unixTime": 1798700000, "title": "Global Warn", "content": "Maintenance", "link": "https://example.com" },
+            { "id": 102, "enabled": true, "scope": "primary", "severity": "info", "unixTime": 1798700001, "title": "Primary Only", "content": "Hello", "link": "" },
+            { "id": 103, "enabled": true, "scope": "md3", "severity": "success", "unixTime": 1798700002, "title": "MD3 Only", "content": "Hello MD3", "link": "" },
+            { "id": 104, "enabled": false, "scope": "all", "severity": "error", "unixTime": 1798700003, "title": "Disabled", "content": "Hidden", "link": "" },
+            { "id": 105, "enabled": true, "scope": "all", "severity": "error", "unixTime": 1798700004, "title": "Expired", "content": "Old", "endTime": "2027-01-01T00:00:00Z" },
+            { "id": 106, "enabled": true, "scope": "all", "severity": "info", "unixTime": 1798700005, "title": "Future", "content": "Soon", "startTime": "2027-01-03T00:00:00Z" },
+            { "id": 107, "enabled": true, "scope": "all", "severity": "error", "unixTime": 1798700006, "title": "Old Only", "content": "Upgrade", "maxVersion": "1.0.3.103" },
+            { "id": 108, "enabled": true, "scope": "all", "severity": "info", "unixTime": 1798700007, "title": "New Only", "content": "New", "minVersion": "1.0.4.102" }
+          ]
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "md3", new Version(1, 0, 4, 102), now, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> md3List));
+        CollectionAssert.AreEqual(new[] { 101L, 103L, 108L }, md3List.Select(static n => n.Id).ToArray());
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Warning, md3List[0].Severity);
+        Assert.AreEqual(PublicDataParsers.DownstreamNoticeSeverity.Success, md3List[1].Severity);
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "primary", new Version(0, 1, 3, 1231), now, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> oldPrimary));
+        CollectionAssert.AreEqual(new[] { 101L, 102L, 107L }, oldPrimary.Select(static n => n.Id).ToArray());
+    }
 }

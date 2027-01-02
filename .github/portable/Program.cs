@@ -165,9 +165,7 @@ internal static class Program
                 return false;
             }
 
-            Version? remoteVersion = currentVersion.Major >= 1
-                ? ResolveTrackLatestVersion(currentVersion.Major)
-                : ResolvePrimaryLatestVersion();
+            Version? remoteVersion = ResolveTrackLatestVersion(currentVersion.Major);
 
             if (remoteVersion is null || remoteVersion.Major != currentVersion.Major || remoteVersion <= currentVersion)
             {

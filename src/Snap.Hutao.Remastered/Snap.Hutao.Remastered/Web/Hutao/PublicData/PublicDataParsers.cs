@@ -1459,6 +1459,16 @@ public static partial class PublicDataParsers
         Version? currentVersion,
         out IReadOnlyList<ParsedDownstreamNotice> notices)
     {
+        return TryParseDownstreamNotices(json, channel, currentVersion, DateTimeOffset.UtcNow, out notices);
+    }
+
+    public static bool TryParseDownstreamNotices(
+        string json,
+        string channel,
+        Version? currentVersion,
+        DateTimeOffset nowUtc,
+        out IReadOnlyList<ParsedDownstreamNotice> notices)
+    {
         notices = [];
         if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(channel))
         {
@@ -1471,6 +1481,57 @@ public static partial class PublicDataParsers
             if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return false;
+            }
+
+            // Support schemaVersion 2 flat "notices": [...] array (enabled/scope/severity/minVersion/maxVersion/startTime/endTime/expiresAt)
+            if (doc.RootElement.TryGetProperty("notices", out JsonElement flatArray) && flatArray.ValueKind == JsonValueKind.Array)
+            {
+                List<ParsedDownstreamNotice> v2Collected = [];
+                HashSet<long> v2Seen = [];
+                foreach (JsonElement item in flatArray.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object)
+                    {
+                        continue;
+                    }
+
+                    if (item.TryGetProperty("enabled", out JsonElement enabledEl) && enabledEl.ValueKind == JsonValueKind.False)
+                    {
+                        continue;
+                    }
+
+                    string scope = GetString(item, "scope");
+                    if (!string.IsNullOrWhiteSpace(scope)
+                        && !string.Equals(scope, "all", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(scope, "global", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(scope, "*", StringComparison.Ordinal)
+                        && !string.Equals(scope, channel, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (TryGetNoticeTimestamp(item, "startTime", out DateTimeOffset startTime) && nowUtc < startTime)
+                    {
+                        continue;
+                    }
+
+                    if ((TryGetNoticeTimestamp(item, "endTime", out DateTimeOffset endTime)
+                            || TryGetNoticeTimestamp(item, "expiresAt", out endTime))
+                        && nowUtc > endTime)
+                    {
+                        continue;
+                    }
+
+                    if (TryParseSingleNoticeObject(item, out ParsedDownstreamNotice parsed)
+                        && MatchesNoticeVersionRange(currentVersion, parsed.MinVersion, parsed.MaxVersion)
+                        && v2Seen.Add(parsed.Id))
+                    {
+                        v2Collected.Add(parsed);
+                    }
+                }
+
+                notices = v2Collected;
+                return true;
             }
 
             List<ParsedDownstreamNotice> collected = [];
@@ -1643,6 +1704,49 @@ public static partial class PublicDataParsers
         }
 
         return DownstreamNoticeSeverity.Informational;
+    }
+
+    private static bool TryGetNoticeTimestamp(JsonElement obj, string name, out DateTimeOffset timestamp)
+    {
+        timestamp = default;
+        if (!obj.TryGetProperty(name, out JsonElement prop) || prop.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+        {
+            return false;
+        }
+
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt64(out long unixNum))
+        {
+            if (unixNum > 0)
+            {
+                timestamp = DateTimeOffset.FromUnixTimeSeconds(unixNum);
+                return true;
+            }
+
+            return false;
+        }
+
+        if (prop.ValueKind == JsonValueKind.String)
+        {
+            string? raw = prop.GetString()?.Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return false;
+            }
+
+            if (long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out long unixStr) && unixStr > 0)
+            {
+                timestamp = DateTimeOffset.FromUnixTimeSeconds(unixStr);
+                return true;
+            }
+
+            if (DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset dto))
+            {
+                timestamp = dto.ToUniversalTime();
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string? GetOptionalTrimmedString(JsonElement obj, string name)

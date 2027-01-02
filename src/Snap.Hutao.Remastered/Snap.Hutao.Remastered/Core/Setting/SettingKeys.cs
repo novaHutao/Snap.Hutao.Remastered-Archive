@@ -149,6 +149,7 @@ public static class SettingKeys
     public const string LaunchTargetFps                                  = "Snap::Hutao::Game::Island::FrameRate";
     public const string LaunchBackgroundFrameRateEnabled                 = "Snap::Hutao::Game::Island::FrameRate::Background::Enabled";
     public const string LaunchBackgroundTargetFps                        = "Snap::Hutao::Game::Island::FrameRate::Background::Target";
+    public const string LaunchFpsUnlockerPriority                        = "Snap::Hutao::Game::FpsUnlocker::Priority";
     public const string LaunchUsingTouchScreen                           = "Snap::Hutao::Game::Island::InputDevice::TouchScreen";
     public const string LaunchGamepadHotSwitchEnabled                    = "Snap::Hutao::Game::Island::InputDevice::GamepadHotSwitchEnabled";
     public const string LaunchForceUsingTouchScreen                      = "Snap::Hutao::Game::Island::InputDevice::TouchScreen::ForceWhenIntegratedTouchPresent";
