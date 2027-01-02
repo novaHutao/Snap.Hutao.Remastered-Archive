@@ -75,7 +75,6 @@ public sealed class LaunchExecutionFpsUnlockerHandler : AbstractLaunchExecutionH
 
     private async ValueTask ExecuteCoreAsync(LaunchExecutionContext context)
     {
-+
         string dataDir = HutaoRuntime.DataDirectory;
         string statePath = Path.Combine(dataDir, StateFileName);
         string statusPath = Path.Combine(dataDir, StatusFileName);
