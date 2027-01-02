@@ -320,9 +320,7 @@ function Get-TrackLatestReleaseInfo {
 function Get-LatestReleaseInfo {
     param([int]$ExpectedMajor = 0)
 
-    if ($ExpectedMajor -ge 1) {
-        return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
-    }
+    return Get-TrackLatestReleaseInfo -ExpectedMajor $ExpectedMajor
 
     # Primary: GitHub REST API (owner/repo, then permanent repository ID fallback)
     $apiHeaders = @{

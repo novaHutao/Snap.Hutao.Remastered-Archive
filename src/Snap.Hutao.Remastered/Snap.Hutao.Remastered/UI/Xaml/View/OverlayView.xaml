@@ -196,19 +196,17 @@
                 </Grid>
             </cwc:Case>
             <cwc:Case Value="Island">
-                <ContentControl
+                <StackPanel
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    VerticalContentAlignment="Stretch"
-                    IsEnabled="{x:Bind DataContext.LaunchOptions.IsIslandEnabled.Value, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ToggleSplitButton
-                            Padding="4,2"
-                            VerticalAlignment="Stretch"
-                            BorderThickness="0"
-                            IsChecked="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
-                            ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}">
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <ToggleSplitButton
+                        Padding="4,2"
+                        VerticalAlignment="Stretch"
+                        BorderThickness="0"
+                        IsChecked="{x:Bind DataContext.LaunchOptions.IsSetTargetFrameRateEnabled.Value, Mode=TwoWay}"
+                        ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFpsHeader}">
                             <ToggleSplitButton.Flyout>
                                 <Flyout
                                     essential:FlyoutHelper.AcrylicWorkaround="True"
@@ -257,12 +255,19 @@
                             </StackPanel>
                         </ToggleSplitButton>
 
-                        <ToggleSplitButton
-                            Padding="4,2"
-                            VerticalAlignment="Stretch"
-                            BorderThickness="0"
-                            IsChecked="{x:Bind DataContext.LaunchOptions.IsSetFieldOfViewEnabled.Value, Mode=TwoWay}"
-                            ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFovHeader}">
+                    <ContentControl
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
+                        IsEnabled="{x:Bind DataContext.LaunchOptions.IsIslandEnabled.Value, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ToggleSplitButton
+                                Padding="4,2"
+                                VerticalAlignment="Stretch"
+                                BorderThickness="0"
+                                IsChecked="{x:Bind DataContext.LaunchOptions.IsSetFieldOfViewEnabled.Value, Mode=TwoWay}"
+                                ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageLaunchGameTargetFovHeader}">
                             <ToggleSplitButton.Flyout>
                                 <Flyout
                                     essential:FlyoutHelper.AcrylicWorkaround="True"
@@ -408,8 +413,9 @@
                                 <FontIcon FontSize="26" Glyph="&#xE894;"/>
                             </Grid>
                         </wl:LiquidGlassToggleButton>
-                    </StackPanel>
-                </ContentControl>
+                        </StackPanel>
+                    </ContentControl>
+                </StackPanel>
             </cwc:Case>
         </cwc:SwitchPresenter>
     </Grid>

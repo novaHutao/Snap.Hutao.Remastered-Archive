@@ -15,9 +15,10 @@ public sealed class FrameRateSettingsTest
         LaunchGamePresetSettings preset = JsonSerializer.Deserialize<LaunchGamePresetSettings>("{}")!;
         Assert.AreEqual(120, FpsUnlockerStateFormatter.ReadFps(null, FpsUnlockerStateFormatter.DefaultFps));
         Assert.AreEqual(120, preset.TargetFps);
-        Assert.IsTrue(preset.IsSetTargetFrameRateEnabled);
+        Assert.IsFalse(preset.IsSetTargetFrameRateEnabled);
         Assert.AreEqual(10, preset.BackgroundTargetFps);
         Assert.IsFalse(preset.IsBackgroundFrameRateEnabled);
+        Assert.AreEqual(FpsUnlockerStateFormatter.DefaultPriority, preset.FpsUnlockerPriority);
         Assert.IsFalse(preset.IsSetFieldOfViewEnabled);
         Assert.IsFalse(preset.DisablePlayerPerspective);
     }
@@ -25,12 +26,13 @@ public sealed class FrameRateSettingsTest
     [TestMethod]
     public void ExistingPresetKeepsValidChoices()
     {
-        const string json = """{"TargetFps":144,"BackgroundTargetFps":30,"IsSetTargetFrameRateEnabled":false,"IsBackgroundFrameRateEnabled":true,"IsSetFieldOfViewEnabled":true,"DisablePlayerPerspective":true}""";
+        const string json = """{"TargetFps":144,"BackgroundTargetFps":30,"IsSetTargetFrameRateEnabled":false,"IsBackgroundFrameRateEnabled":true,"FpsUnlockerPriority":0,"IsSetFieldOfViewEnabled":true,"DisablePlayerPerspective":true}""";
         LaunchGamePresetSettings preset = JsonSerializer.Deserialize<LaunchGamePresetSettings>(json)!;
         Assert.AreEqual(144, preset.TargetFps);
         Assert.AreEqual(30, preset.BackgroundTargetFps);
         Assert.IsFalse(preset.IsSetTargetFrameRateEnabled);
         Assert.IsTrue(preset.IsBackgroundFrameRateEnabled);
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityHigh, preset.FpsUnlockerPriority);
         Assert.IsTrue(preset.IsSetFieldOfViewEnabled);
         Assert.IsTrue(preset.DisablePlayerPerspective);
     }
@@ -39,14 +41,17 @@ public sealed class FrameRateSettingsTest
     public void LegacyPresetIsBoundedBeforeApplicationAndResave()
     {
         LaunchGamePresetSettings preset = JsonSerializer.Deserialize<LaunchGamePresetSettings>(
-            """{"TargetFps":2000,"BackgroundTargetFps":3}""")!;
+            """{"TargetFps":2000,"BackgroundTargetFps":3,"FpsUnlockerPriority":99}""")!;
         Assert.AreEqual(240, preset.TargetFps);
         Assert.AreEqual(10, preset.BackgroundTargetFps);
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityIdle, preset.FpsUnlockerPriority);
         preset.TargetFps = int.MinValue;
         preset.BackgroundTargetFps = int.MaxValue;
+        preset.FpsUnlockerPriority = -5;
         using JsonDocument saved = JsonDocument.Parse(JsonSerializer.Serialize(preset));
         Assert.AreEqual(10, saved.RootElement.GetProperty("TargetFps").GetInt32());
         Assert.AreEqual(240, saved.RootElement.GetProperty("BackgroundTargetFps").GetInt32());
+        Assert.AreEqual(FpsUnlockerStateFormatter.PriorityHigh, saved.RootElement.GetProperty("FpsUnlockerPriority").GetInt32());
     }
 
     [TestMethod]

@@ -113,7 +113,7 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     public IObservableProperty<bool> DisableFog { get => field ??= CreateProperty(SettingKeys.LaunchDisableFogRendering, false); }
 
     [field: MaybeNull]
-    public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, true); }
+    public IObservableProperty<bool> IsSetTargetFrameRateEnabled { get => field ??= CreateProperty(SettingKeys.LaunchIsSetTargetFrameRateEnabled, false); }
 
     [field: MaybeNull]
     public IObservableProperty<int> TargetFps { get => field ??= CreateFpsProperty(SettingKeys.LaunchTargetFps, FpsUnlockerStateFormatter.DefaultFps); }
@@ -123,6 +123,25 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
 
     [field: MaybeNull]
     public IObservableProperty<int> BackgroundTargetFps { get => field ??= CreateFpsProperty(SettingKeys.LaunchBackgroundTargetFps, FpsUnlockerStateFormatter.MinFps); }
+
+    public ImmutableArray<NameValue<int>> FpsUnlockerPriorities { get; } =
+    [
+        new(SH.ViewPageLaunchGameFpsPriorityHigh, FpsUnlockerStateFormatter.PriorityHigh),
+        new(SH.ViewPageLaunchGameFpsPriorityAboveNormal, FpsUnlockerStateFormatter.PriorityAboveNormal),
+        new(SH.ViewPageLaunchGameFpsPriorityNormal, FpsUnlockerStateFormatter.PriorityNormal),
+        new(SH.ViewPageLaunchGameFpsPriorityBelowNormal, FpsUnlockerStateFormatter.PriorityBelowNormal),
+        new(SH.ViewPageLaunchGameFpsPriorityIdle, FpsUnlockerStateFormatter.PriorityIdle),
+    ];
+
+    [field: MaybeNull]
+    public IObservableProperty<int> FpsUnlockerPriority
+    {
+        get => field ??= CreatePropertyForStructUsingCustom<int>(
+            SettingKeys.LaunchFpsUnlockerPriority,
+            FpsUnlockerStateFormatter.DefaultPriority,
+            static saved => FpsUnlockerStateFormatter.ReadPriority(saved),
+            static priority => FpsUnlockerStateFormatter.ClampPriority(priority).ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     [field: MaybeNull]
     public IObservableProperty<bool> RemoveOpenTeamProgress { get => field ??= CreateProperty(SettingKeys.LaunchRemoveOpenTeamProgress, false); }
@@ -217,7 +236,7 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
 
     public bool UsesExternalFpsUnlocker
     {
-        get => IsIslandEnabled.Value && IsSetTargetFrameRateEnabled.Value;
+        get => IsSetTargetFrameRateEnabled.Value;
     }
 
     public ImmutableArray<string> EnabledLegacyIslandFeatures

@@ -3595,6 +3595,42 @@
   <data name="ViewPageLaunchGameTargetFpsHeader" xml:space="preserve">
     <value>目标帧率</value>
   </data>
+  <data name="ViewPageLaunchGameFpsUnlockerOptionsHeader" xml:space="preserve">
+    <value>帧率解锁</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerHeader" xml:space="preserve">
+    <value>帧率解锁（genshin-fps-unlock）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerDescription" xml:space="preserve">
+    <value>独立于注入总开关运行，仅通过开源 34736384/genshin-fps-unlock (v3.6.1, MIT) 解除帧率上限，不加载旧版注入模块</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerInfoHint" xml:space="preserve">
+    <value>本页面遵循 GFU 规范独立控制帧率解锁与系统级进程调度，无需开启「注入选项」总开关，亦不启用任何代码钩子（如移动 UI Hook）。如帧率未突破 60 或显示器刷新率，请排查游戏内垂直同步、显卡驱动限帧及远程桌面软件。</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerConnected" xml:space="preserve">
+    <value>已连接到游戏（genshin-fps-unlock），修改目标帧率、后台限帧或进程优先级将实时生效</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHeader" xml:space="preserve">
+    <value>游戏进程优先级</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityDescription" xml:space="preserve">
+    <value>按 GFU 规范调整游戏进程的 Windows 调度优先级（默认正常，仅调用系统进程 API，不修改游戏内存）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityAboveNormal" xml:space="preserve">
+    <value>高于正常</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityNormal" xml:space="preserve">
+    <value>正常（默认）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityBelowNormal" xml:space="preserve">
+    <value>低于正常</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityIdle" xml:space="preserve">
+    <value>低</value>
+  </data>
   <data name="ViewPageLaunchGameBackgroundFpsToggleHeader" xml:space="preserve">
     <value>后台限帧</value>
   </data>
@@ -3602,7 +3638,7 @@
     <value>后台目标帧率</value>
   </data>
   <data name="ViewPageLaunchGameBackgroundFpsDescription" xml:space="preserve">
-    <value>启用帧率热开关后，切到其他应用时使用后台目标帧率，切回游戏时恢复目标帧率。</value>
+    <value>启用帧率解锁后，游戏切至后台时自动降至后台目标帧率（默认 10 FPS，对应 GFU 省电模式），切回游戏后立即恢复目标帧率。</value>
   </data>
   <data name="ViewPageLaunchGameTargetFpsHotSwitchHeader" xml:space="preserve">
     <value>帧率热开关</value>

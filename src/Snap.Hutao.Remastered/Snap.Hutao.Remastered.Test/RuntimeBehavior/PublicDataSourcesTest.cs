@@ -416,4 +416,66 @@ public sealed class PublicDataSourcesTest
 
         Assert.IsFalse(PublicDataParsers.TryParseDownstreamNotice(noticeJson, "unknown", out _));
     }
+
+    [TestMethod]
+    public void TryParseDownstreamNotices_SupportsMultiNoticeBroadcastSeverityAndFiltering()
+    {
+        DateTimeOffset now = new(2027, 1, 2, 12, 0, 0, TimeSpan.Zero);
+        const string json = """
+        {
+          "schemaVersion": 2,
+          "notices": [
+            { "id": 101, "enabled": true, "scope": "all", "severity": "warning", "unixTime": 1798700000, "title": "Global Warn", "content": "Maintenance", "link": "https://example.com" },
+            { "id": 102, "enabled": true, "scope": "primary", "severity": "info", "unixTime": 1798700001, "title": "Primary Only", "content": "Hello", "link": "" },
+            { "id": 103, "enabled": true, "scope": "md3", "severity": "success", "unixTime": 1798700002, "title": "MD3 Only", "content": "Hello MD3", "link": "" },
+            { "id": 104, "enabled": false, "scope": "all", "severity": "error", "unixTime": 1798700003, "title": "Disabled", "content": "Hidden", "link": "" },
+            { "id": 105, "enabled": true, "scope": "all", "severity": "error", "unixTime": 1798700004, "title": "Expired", "content": "Old", "endTime": "2027-01-01T00:00:00Z" },
+            { "id": 106, "enabled": true, "scope": "all", "severity": "info", "unixTime": 1798700005, "title": "Future", "content": "Soon", "startTime": "2027-01-03T00:00:00Z" },
+            { "id": 107, "enabled": true, "scope": "all", "severity": "error", "unixTime": 1798700006, "title": "Old Only", "content": "Upgrade", "maxVersion": "0.1.3.1231" },
+            { "id": 108, "enabled": true, "scope": "all", "severity": "info", "unixTime": 1798700007, "title": "New Only", "content": "New", "minVersion": "0.1.4.102" }
+          ]
+        }
+        """;
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "primary", new Version(0, 1, 4, 102), now, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> primaryList));
+        Assert.AreEqual(3, primaryList.Count);
+        Assert.AreEqual(101L, primaryList[0].Id);
+        Assert.AreEqual(2, primaryList[0].Severity);
+        Assert.AreEqual(102L, primaryList[1].Id);
+        Assert.AreEqual(0, primaryList[1].Severity);
+        Assert.AreEqual(108L, primaryList[2].Id);
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "primary", new Version(0, 1, 3, 1231), now, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> oldList));
+        Assert.IsTrue(oldList.Any(n => n.Id == 107L));
+        Assert.IsFalse(oldList.Any(n => n.Id == 108L));
+
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "md3", new Version(1, 0, 4, 102), now, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> md3List));
+        Assert.AreEqual(3, md3List.Count);
+        Assert.AreEqual(101L, md3List[0].Id);
+        Assert.AreEqual(103L, md3List[1].Id);
+        Assert.AreEqual(1, md3List[1].Severity);
+        Assert.AreEqual(108L, md3List[2].Id);
+    }
+
+    [TestMethod]
+    public void TryParseDownstreamNotices_EmptyOrAllDisabledArrayReturnsEmptyList()
+    {
+        const string json = """{ "schemaVersion": 2, "notices": [{ "id": 1, "enabled": false, "title": "Off", "content": "Off" }] }""";
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(json, "primary", new Version(0, 1, 4, 102), DateTimeOffset.UtcNow, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> list));
+        Assert.AreEqual(0, list.Count);
+    }
+
+    [TestMethod]
+    public void TryParseDownstreamNotices_FallsBackToLegacySingleChannelSchema()
+    {
+        const string v1Json = """
+        {
+          "primary": { "id": 2026123102, "unixTime": 1798691400, "title": "Legacy", "content": "Body", "link": "https://example.com" }
+        }
+        """;
+        Assert.IsTrue(PublicDataParsers.TryParseDownstreamNotices(v1Json, "primary", new Version(0, 1, 4, 102), DateTimeOffset.UtcNow, out IReadOnlyList<PublicDataParsers.ParsedDownstreamNotice> list));
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(2026123102L, list[0].Id);
+        Assert.AreEqual("Legacy", list[0].Title);
+    }
 }

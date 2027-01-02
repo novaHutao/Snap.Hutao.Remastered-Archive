@@ -12,7 +12,7 @@ namespace Snap.Hutao.Remastered.UI.Xaml.View.Window.WebView2;
 
 public sealed class UpdateLogContentProvider : IWebView2ContentProvider
 {
-    private const string UpdateLogUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases";
+    private const string UpdateLogUrl = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.4";
     private const string UpdateLogFilter = "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases*";
     private string? languageCode;
 

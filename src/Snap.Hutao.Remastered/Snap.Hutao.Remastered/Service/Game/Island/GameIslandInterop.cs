@@ -51,7 +51,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 "检测到游戏目录中 config.ini 与 ScriptVersion 记录的版本号不一致，无法匹配对应的旧版注入 DLL。\n\n"
                 + "解决方式：\n"
                 + "1. 请确认游戏已完整更新，或先通过官方启动器修复游戏文件。\n"
-                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
+                + $"2. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。");
         }
         if (installation.InstalledVersion is not { } gameVersion)
         {
@@ -60,7 +60,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
                 "未能从游戏目录读取到当前游戏版本号，无法匹配对应的旧版注入 DLL。\n\n"
                 + "解决方式：\n"
                 + "1. 请检查「启动游戏」中的游戏路径是否指向正确的游戏主程序目录。\n"
-                + $"2. 若仅需启动游戏或解锁帧率，请关闭除「帧率限制解除」外的旧版注入开关（{enabledFeatures}）。");
+                + $"2. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。");
         }
         string repoPath = Path.Combine(HutaoRuntime.GetDataRepositoryDirectory(), "Snap.ContentDelivery");
         string islandName = OfflineContentDelivery.IslandFileName(gameVersion);
@@ -81,7 +81,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
                     $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
                     + $"但 App\\OfflineContentDelivery 校验未通过：{ex.Message}\n\n"
                     + "解决方式：\n"
-                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock）。\n"
+                    + "1. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。\n"
                     + "2. 如需继续使用旧版注入，请删除损坏的 App\\OfflineContentDelivery 目录后重试自动检测，或使用根目录 Prepare-OfflineContentDelivery.py 重新生成快照。",
                     ex);
             }
@@ -299,7 +299,7 @@ public sealed class GameIslandInterop : IGameIslandInterop
             + $"当前游戏版本需要组件 {islandName}，但本地未找到匹配版本（当前目录已检测到版本：{availableText}）。\n"
             + "注意：原上游已停止公开更新，7.4 及以上版本已无对应旧版 Island DLL；仅「帧率限制解除」会随 genshin-fps-unlock 接力更新。\n\n"
             + "解决方式：\n"
-            + "1. 【推荐】请在「启动游戏」注入面板中关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」），即可立即使用内置 genshin-fps-unlock 启动。\n"
+            + "1. 【推荐】请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。\n"
             + $"2. 若确需在旧版本使用上述功能，请将与游戏版本匹配的 {islandName} 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery 后重试。",
             innerException);
     }

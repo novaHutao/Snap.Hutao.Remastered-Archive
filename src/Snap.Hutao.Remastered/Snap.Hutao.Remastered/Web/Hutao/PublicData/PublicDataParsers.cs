@@ -1320,7 +1320,7 @@ public static partial class PublicDataParsers
         return 0;
     }
 
-    public readonly record struct ParsedDownstreamNotice(long Id, long UnixTime, string Title, string Content, string Link);
+    public readonly record struct ParsedDownstreamNotice(long Id, long UnixTime, string Title, string Content, string Link, int Severity = 0);
 
     public static bool TryParseGitHubReleaseVersion(string json, out Version? version, out string? htmlUrl)
     {
@@ -1442,24 +1442,206 @@ public static partial class PublicDataParsers
                 return false;
             }
 
-            long id = GetInt64(entry, "id");
-            long unixTime = GetInt64(entry, "unixTime");
-            string title = GetString(entry, "title");
-            string content = GetString(entry, "content");
-            string link = GetString(entry, "link");
+            return TryParseNoticeElement(entry, out notice);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 
-            if (id <= 0 || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+    public static bool TryParseDownstreamNotices(string json, string channel, Version? currentVersion, DateTimeOffset nowUtc, out IReadOnlyList<ParsedDownstreamNotice> notices)
+    {
+        notices = [];
+        if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(channel))
+        {
+            return false;
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return false;
             }
 
-            notice = new ParsedDownstreamNotice(id, unixTime, title, content, link);
+            if (!doc.RootElement.TryGetProperty("notices", out JsonElement arrayEl))
+            {
+                if (doc.RootElement.TryGetProperty(channel, out JsonElement singleEl)
+                    && TryParseNoticeElement(singleEl, out ParsedDownstreamNotice single))
+                {
+                    notices = [single];
+                    return true;
+                }
+
+                return false;
+            }
+
+            if (arrayEl.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            List<ParsedDownstreamNotice> result = [];
+            HashSet<long> seenIds = [];
+
+            foreach (JsonElement item in arrayEl.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                if (item.TryGetProperty("enabled", out JsonElement enabledEl) && enabledEl.ValueKind == JsonValueKind.False)
+                {
+                    continue;
+                }
+
+                string scope = GetString(item, "scope");
+                if (!string.IsNullOrWhiteSpace(scope)
+                    && !string.Equals(scope, "all", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(scope, "global", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(scope, "*", StringComparison.Ordinal)
+                    && !string.Equals(scope, channel, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (currentVersion is not null)
+                {
+                    string minVerRaw = GetString(item, "minVersion");
+                    if (!string.IsNullOrWhiteSpace(minVerRaw)
+                        && TryParseVersionFromTag(minVerRaw, out Version? minVer)
+                        && minVer is not null
+                        && currentVersion < minVer)
+                    {
+                        continue;
+                    }
+
+                    string maxVerRaw = GetString(item, "maxVersion");
+                    if (!string.IsNullOrWhiteSpace(maxVerRaw)
+                        && TryParseVersionFromTag(maxVerRaw, out Version? maxVer)
+                        && maxVer is not null
+                        && currentVersion > maxVer)
+                    {
+                        continue;
+                    }
+                }
+
+                if (TryGetNoticeTimestamp(item, "startTime", out DateTimeOffset startTime) && nowUtc < startTime)
+                {
+                    continue;
+                }
+
+                if ((TryGetNoticeTimestamp(item, "endTime", out DateTimeOffset endTime)
+                        || TryGetNoticeTimestamp(item, "expiresAt", out endTime))
+                    && nowUtc > endTime)
+                {
+                    continue;
+                }
+
+                if (!TryParseNoticeElement(item, out ParsedDownstreamNotice parsed))
+                {
+                    continue;
+                }
+
+                if (seenIds.Add(parsed.Id))
+                {
+                    result.Add(parsed);
+                }
+            }
+
+            notices = result;
             return true;
         }
         catch (JsonException)
         {
             return false;
         }
+    }
+
+    private static bool TryParseNoticeElement(JsonElement entry, out ParsedDownstreamNotice notice)
+    {
+        notice = default;
+        if (entry.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        long id = GetInt64(entry, "id");
+        long unixTime = GetInt64(entry, "unixTime");
+        string title = GetString(entry, "title");
+        string content = GetString(entry, "content");
+        string link = GetString(entry, "link");
+        int severity = ParseNoticeSeverity(GetString(entry, "severity"));
+
+        if (id <= 0 || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
+        {
+            return false;
+        }
+
+        notice = new ParsedDownstreamNotice(id, unixTime, title, content, link, severity);
+        return true;
+    }
+
+    private static int ParseNoticeSeverity(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return 0;
+        }
+
+        return raw.Trim().ToLowerInvariant() switch
+        {
+            "success" => 1,
+            "warning" or "warn" => 2,
+            "error" or "critical" => 3,
+            _ => 0,
+        };
+    }
+
+    private static bool TryGetNoticeTimestamp(JsonElement obj, string name, out DateTimeOffset timestamp)
+    {
+        timestamp = default;
+        if (!obj.TryGetProperty(name, out JsonElement prop) || prop.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+        {
+            return false;
+        }
+
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt64(out long unixNum))
+        {
+            if (unixNum > 0)
+            {
+                timestamp = DateTimeOffset.FromUnixTimeSeconds(unixNum);
+                return true;
+            }
+
+            return false;
+        }
+
+        if (prop.ValueKind == JsonValueKind.String)
+        {
+            string? raw = prop.GetString()?.Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return false;
+            }
+
+            if (long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out long unixStr) && unixStr > 0)
+            {
+                timestamp = DateTimeOffset.FromUnixTimeSeconds(unixStr);
+                return true;
+            }
+
+            if (DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset dto))
+            {
+                timestamp = dto.ToUniversalTime();
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool TryParseVersionFromTag(string? tag, out Version? version)

@@ -3310,6 +3310,51 @@ Space Available: {2}</value>
   <data name="ViewPageLaunchGameTargetFpsHeader" xml:space="preserve">
     <value>Target Frame Rate</value>
   </data>
+  <data name="ViewPageLaunchGameFpsUnlockerOptionsHeader" xml:space="preserve">
+    <value>FPS Unlocker</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerHeader" xml:space="preserve">
+    <value>FPS Unlocker (genshin-fps-unlock)</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerDescription" xml:space="preserve">
+    <value>Runs independently from Injection using open-source 34736384/genshin-fps-unlock (v3.6.1, MIT) without loading legacy Island modules</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerInfoHint" xml:space="preserve">
+    <value>Controls FPS unlocking and OS process priority independently following GFU conventions without enabling Injection or code hooks. If FPS stays capped at 60 or display refresh rate, check in-game VSync, GPU driver caps, and remote desktop software.</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerConnected" xml:space="preserve">
+    <value>Connected to game (genshin-fps-unlock); target FPS, background FPS, and priority changes apply live</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHeader" xml:space="preserve">
+    <value>Game Process Priority</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityDescription" xml:space="preserve">
+    <value>Adjusts the Windows scheduling priority of the game process per GFU conventions (default Normal; OS scheduling API only)</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityAboveNormal" xml:space="preserve">
+    <value>Above Normal</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityNormal" xml:space="preserve">
+    <value>Normal (Default)</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityBelowNormal" xml:space="preserve">
+    <value>Below Normal</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityIdle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsToggleHeader" xml:space="preserve">
+    <value>Background Frame Limit</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsHeader" xml:space="preserve">
+    <value>Background Target FPS</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsDescription" xml:space="preserve">
+    <value>When FPS Unlocker is enabled, automatically drops to the background target FPS (default 10 FPS, matching GFU Power Save) when the game loses focus and restores Target FPS when focused.</value>
+  </data>
   <data name="ViewPageLaunchGameTargetFpsHotSwitchHeader" xml:space="preserve">
     <value>Frame Rate Hot Switch</value>
   </data>

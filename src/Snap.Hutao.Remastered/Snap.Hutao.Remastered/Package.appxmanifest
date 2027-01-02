@@ -14,7 +14,7 @@
   <Identity
     Name="E8B6E2B3-D2A0-4435-A81D-2A16AAF405C8"
     Publisher="CN=SnapHutaoRemasteringProject"
-    Version="0.1.3.1231" />
+    Version="0.1.4.102" />
 
   <Properties>
     <DisplayName>Snap.Hutao.Remastered-Archive</DisplayName>

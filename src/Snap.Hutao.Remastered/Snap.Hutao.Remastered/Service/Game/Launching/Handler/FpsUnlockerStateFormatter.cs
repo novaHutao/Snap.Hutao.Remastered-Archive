@@ -11,6 +11,38 @@ public static class FpsUnlockerStateFormatter
     public const int DefaultFps = 120;
     public const int MaxFps = 240;
 
+    public const int PriorityHigh = 0;
+    public const int PriorityAboveNormal = 1;
+    public const int PriorityNormal = 2;
+    public const int PriorityBelowNormal = 3;
+    public const int PriorityIdle = 4;
+    public const int DefaultPriority = PriorityNormal;
+
+    public static int ClampPriority(int priority)
+    {
+        return Math.Clamp(priority, PriorityHigh, PriorityIdle);
+    }
+
+    public static int ReadPriority(string? saved, int fallback = DefaultPriority)
+    {
+        return int.TryParse(saved, NumberStyles.Integer, CultureInfo.InvariantCulture, out int priority)
+            ? ClampPriority(priority)
+            : ClampPriority(fallback);
+    }
+
+    public static string GetPriorityToken(int priority)
+    {
+        return ClampPriority(priority) switch
+        {
+            PriorityHigh => "high",
+            PriorityAboveNormal => "aboveNormal",
+            PriorityNormal => "normal",
+            PriorityBelowNormal => "belowNormal",
+            PriorityIdle => "idle",
+            _ => "normal",
+        };
+    }
+
     public static int ClampFps(int fps)
     {
         return Math.Clamp(fps, MinFps, MaxFps);
@@ -23,10 +55,18 @@ public static class FpsUnlockerStateFormatter
             : ClampFps(fallback);
     }
 
-    public static string FormatState(bool enabled, int targetFps, bool bgEnabled, int bgFps, bool stop = false)
+    public static string FormatState(bool enabled, int targetFps, bool bgEnabled, int bgFps, bool stop = false, int? priority = null)
     {
         int clampedTarget = ClampFps(targetFps);
         int clampedBg = ClampFps(bgFps);
+        if (priority is { } value)
+        {
+            string priorityToken = GetPriorityToken(value);
+            return string.Create(
+                CultureInfo.InvariantCulture,
+                $"enabled={(enabled ? 1 : 0)}\ntargetFps={clampedTarget}\nbgEnabled={(bgEnabled ? 1 : 0)}\nbgFps={clampedBg}\nstop={(stop ? 1 : 0)}\npriority={priorityToken}\n");
+        }
+
         return string.Create(
             CultureInfo.InvariantCulture,
             $"enabled={(enabled ? 1 : 0)}\ntargetFps={clampedTarget}\nbgEnabled={(bgEnabled ? 1 : 0)}\nbgFps={clampedBg}\nstop={(stop ? 1 : 0)}\n");

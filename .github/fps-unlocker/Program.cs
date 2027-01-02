@@ -72,9 +72,9 @@ internal static class Program
     [DllImport("kernel32.dll", CharSet = CharSet.Ansi, SetLastError = true)]
     private static extern nint GetProcAddress(nint hModule, string procName);
 
-    private readonly record struct UnlockerState(bool Enabled, int TargetFps, bool BgEnabled, int BgFps, bool Stop)
+    private readonly record struct UnlockerState(bool Enabled, int TargetFps, bool BgEnabled, int BgFps, bool Stop, string Priority)
     {
-        public static UnlockerState Default { get; } = new(true, 120, false, 10, false);
+        public static UnlockerState Default { get; } = new(true, 120, false, 10, false, "normal");
     }
 
     private static int Main(string[] args)
@@ -140,6 +140,9 @@ internal static class Program
 
             mmf = MemoryMappedFile.CreateOrOpen(SharedMemoryName, SharedMemorySize, MemoryMappedFileAccess.ReadWrite);
             accessor = mmf.CreateViewAccessor();
+
+            string? appliedPriority = null;
+            ApplyProcessPriority(gameProcess, state.Priority, ref appliedPriority);
 
             int initialFps = ComputeEffectiveFps(ReadState(statePath, state), gameProcess.Id);
             accessor.Write(FramerateOffset, initialFps);
@@ -228,6 +231,7 @@ internal static class Program
                 accessor.Write(FramerateOffset, effectiveFps);
                 accessor.Write(PowerSaveOffset, false);
                 accessor.Write(UseMobileUIOffset, false);
+                ApplyProcessPriority(gameProcess, state.Priority, ref appliedPriority);
 
                 Thread.Sleep(62);
             }
@@ -249,6 +253,39 @@ internal static class Program
             {
                 _ = FreeLibrary(hStub);
             }
+        }
+    }
+
+    private static void ApplyProcessPriority(Process gameProcess, string priority, ref string? appliedPriority)
+    {
+        string normalized = string.IsNullOrWhiteSpace(priority) ? "normal" : priority.Trim();
+        if (string.Equals(appliedPriority, normalized, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        ProcessPriorityClass target = normalized.ToLowerInvariant() switch
+        {
+            "high" => ProcessPriorityClass.High,
+            "abovenormal" => ProcessPriorityClass.AboveNormal,
+            "normal" => ProcessPriorityClass.Normal,
+            "belownormal" => ProcessPriorityClass.BelowNormal,
+            "idle" => ProcessPriorityClass.Idle,
+            _ => ProcessPriorityClass.Normal,
+        };
+
+        try
+        {
+            if (!gameProcess.HasExited)
+            {
+                gameProcess.PriorityClass = target;
+                appliedPriority = normalized;
+            }
+        }
+        catch
+        {
+            // Non-fatal: keep FPS unlocking running even if OS priority change is rejected.
+            appliedPriority = normalized;
         }
     }
 
@@ -417,6 +454,7 @@ internal static class Program
             bool bgEnabled = fallback.BgEnabled;
             int bgFps = fallback.BgFps;
             bool stop = false;
+            string priority = fallback.Priority;
 
             using FileStream fs = new(statePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using StreamReader sr = new(fs, Encoding.UTF8);
@@ -447,10 +485,13 @@ internal static class Program
                     case "stop":
                         stop = value == "1";
                         break;
+                    case "priority":
+                        priority = value;
+                        break;
                 }
             }
 
-            return new(enabled, targetFps, bgEnabled, bgFps, stop);
+            return new(enabled, targetFps, bgEnabled, bgFps, stop, priority);
         }
         catch (IOException)
         {

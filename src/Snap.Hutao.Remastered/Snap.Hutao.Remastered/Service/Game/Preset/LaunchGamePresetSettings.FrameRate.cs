@@ -12,7 +12,7 @@ public sealed partial class LaunchGamePresetSettings
 
     public bool DisablePlayerPerspective { get; set; }
 
-    public bool IsSetTargetFrameRateEnabled { get; set; } = true;
+    public bool IsSetTargetFrameRateEnabled { get; set; }
 
     public int TargetFps
     {
@@ -27,4 +27,10 @@ public sealed partial class LaunchGamePresetSettings
         get;
         set => field = FpsUnlockerStateFormatter.ClampFps(value);
     } = FpsUnlockerStateFormatter.MinFps;
+
+    public int FpsUnlockerPriority
+    {
+        get;
+        set => field = FpsUnlockerStateFormatter.ClampPriority(value);
+    } = FpsUnlockerStateFormatter.DefaultPriority;
 }

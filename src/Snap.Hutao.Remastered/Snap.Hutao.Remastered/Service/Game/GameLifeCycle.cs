@@ -20,6 +20,8 @@ public static class GameLifeCycle
 
     public static IObservableProperty<bool> IsIslandConnected { get; } = Property.CreateObservable(false);
 
+    public static IObservableProperty<bool> IsFpsUnlockerConnected { get; } = Property.CreateObservable(false);
+
     public static async ValueTask SpinWaitGameExitAsync(ITaskContext taskContext)
     {
         while (true)
@@ -239,6 +241,7 @@ public static class GameLifeCycle
         {
             // The Island monitor can still be awaiting a network response after the process exits.
             IsIslandConnected.Value = false;
+            IsFpsUnlockerConnected.Value = false;
         }
 
         IsGameRunningProperty.Value = isRunning;

@@ -69,7 +69,7 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
                     $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
                     + $"但 App\\OfflineContentDelivery 校验未通过：{ex.Message}\n\n"
                     + "解决方式：\n"
-                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock）。\n"
+                    + "1. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。\n"
                     + "2. 如需继续使用旧版注入，请删除损坏的 App\\OfflineContentDelivery 目录后重试自动检测，或使用根目录 Prepare-OfflineContentDelivery.py 重新生成快照。",
                     ex);
             }
@@ -80,7 +80,7 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
                     $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
                     + $"当前 App\\OfflineContentDelivery 中缺少必需文件：{OfflineContentDelivery.FullTrustFileName}（且自动扫描本机目录未找到可用副本）。\n\n"
                     + "解决方式：\n"
-                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock，无需该组件）。\n"
+                    + "1. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。\n"
                     + "2. 若需在 7.3 版本继续使用上述功能，请将本机旧版 Snap.Hutao.Remastered.FullTrust.exe 与对应版本 UnlockerIsland_*.dll 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery 后重试。",
                     ex);
             }
@@ -110,7 +110,7 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
                     $"检测到已启用旧版注入功能：{enabledFeatures}\n\n"
                     + "已尝试同步 Snap.ContentDelivery 仓库，但远端不可访问或需要鉴权，且本机未检测到可用离线组件。\n\n"
                     + "解决方式：\n"
-                    + "1. 若仅需启动游戏或解锁帧率，请关闭以上旧版注入开关（仅保留总开关与「帧率限制解除」即可使用内置 genshin-fps-unlock）。\n"
+                    + "1. 若仅需启动游戏或解锁帧率，请关闭「注入选项」总开关，并在独立的「帧率解锁」页面开启帧率解锁（内置 genshin-fps-unlock，无需开启注入总开关）。\n"
                     + "2. 若需在 7.3 版本继续使用上述功能，请将 Snap.Hutao.Remastered.FullTrust.exe 与对应版本 UnlockerIsland_*.dll 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery，启动时将自动检测并合入。",
                     ex);
             }
@@ -121,7 +121,7 @@ public sealed class LaunchExecutionGameProcessStartHandler : AbstractLaunchExecu
             $"检测到您开启了以下依赖旧版注入组件的功能：{enabledFeatures}\n\n"
             + "程序已自动扫描本机常见胡桃目录，但未找到可用的 Snap.Hutao.Remastered.FullTrust.exe。由于原上游 Snap.ContentDelivery 仓库已转私有/不可公开访问，本便携版无法再联网下载旧版注入组件。\n\n"
             + "解决方式：\n"
-            + "1. 【推荐】若仅需启动游戏或解锁帧率：请在「启动游戏」注入面板中关闭以上开关（若使用启动预设请一并检查），仅保留总开关与「帧率限制解除」，即可直接使用随包内置的 genshin-fps-unlock 启动。\n"
+            + "1. 【推荐】若仅需启动游戏或解锁帧率：请关闭「注入选项」总开关（若使用启动预设请一并检查），并在独立的「帧率解锁」页面开启帧率解锁，即可直接使用随包内置的 genshin-fps-unlock 启动。\n"
             + "2. 若需在 7.3 版本继续使用上述旧版功能：请将旧版安装目录中的 Snap.Hutao.Remastered.FullTrust.exe 与对应游戏版本的 UnlockerIsland_*.dll 放入 Snap.Hutao.Data\\Repository\\Snap.ContentDelivery，或使用根目录 Prepare-OfflineContentDelivery.py 导入后重试（7.4 起仅帧率解除会随 genshin-fps-unlock 接力更新）。");
     }
 

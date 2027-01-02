@@ -3250,6 +3250,51 @@
   <data name="ViewPageLaunchGameTargetFpsHeader" xml:space="preserve">
     <value>ターゲットFPS</value>
   </data>
+  <data name="ViewPageLaunchGameFpsUnlockerOptionsHeader" xml:space="preserve">
+    <value>フレームレート解除</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerHeader" xml:space="preserve">
+    <value>フレームレート解除（genshin-fps-unlock）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerDescription" xml:space="preserve">
+    <value>インジェクション総スイッチから独立し、オープンソースの 34736384/genshin-fps-unlock (v3.6.1, MIT) のみでフレームレート上限を解除します</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerInfoHint" xml:space="preserve">
+    <value>インジェクションやコードフックを有効化せず、GFU 規約に従ってフレームレート解除と OS 側のプロセス優先度を独立制御します。60 FPS やリフレッシュレートを超えない場合は、ゲーム内垂直同期・GPU ドライバ制限・リモートデスクトップ等をご確認ください。</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsUnlockerConnected" xml:space="preserve">
+    <value>ゲームに接続済み（genshin-fps-unlock）：目標 FPS・バックグラウンド FPS・優先度の変更は即時反映されます</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHeader" xml:space="preserve">
+    <value>ゲームプロセス優先度</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityDescription" xml:space="preserve">
+    <value>GFU 規約に従ってゲームプロセスの Windows スケジュール優先度を調整します（既定：通常、OS スケジューリング API のみ使用）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityAboveNormal" xml:space="preserve">
+    <value>通常以上</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityNormal" xml:space="preserve">
+    <value>通常（既定）</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityBelowNormal" xml:space="preserve">
+    <value>通常以下</value>
+  </data>
+  <data name="ViewPageLaunchGameFpsPriorityIdle" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsToggleHeader" xml:space="preserve">
+    <value>バックグラウンド FPS 制限</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsHeader" xml:space="preserve">
+    <value>バックグラウンド目標 FPS</value>
+  </data>
+  <data name="ViewPageLaunchGameBackgroundFpsDescription" xml:space="preserve">
+    <value>フレームレート解除が有効な間、ゲームが非アクティブ時に自動でバックグラウンド目標 FPS（既定 10 FPS）へ低下させ、復帰時に元の目標 FPS へ戻します。</value>
+  </data>
   <data name="ViewPageLaunchGameTargetFpsHotSwitchHeader" xml:space="preserve">
     <value>FPS ホットスイッチ</value>
   </data>

@@ -624,7 +624,7 @@ public sealed partial class UpdateService : IUpdateService
         int expectedMajor = HutaoRuntime.Version.Major;
         string userAgent = $"Snap.Hutao.Remastered-Archive/{HutaoRuntime.Version}";
 
-        if (expectedMajor >= 1)
+        if (expectedMajor >= 0)
         {
             using HttpClientHandler trackHandler = new() { AllowAutoRedirect = true };
             using HttpClient trackClient = new(trackHandler) { Timeout = TimeSpan.FromSeconds(10) };
@@ -650,7 +650,7 @@ public sealed partial class UpdateService : IUpdateService
                 }
             }
 
-            // Atom feed fallback for MD3 track (never fall back to /releases/latest which is 0.1.x).
+            // Atom feed fallback strictly filtered by expectedMajor (immune to which track is marked Latest).
             try
             {
                 using HttpRequestMessage request = new(HttpMethod.Get, GitHubReleasesAtomUrl);

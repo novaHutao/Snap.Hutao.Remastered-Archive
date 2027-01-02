@@ -119,6 +119,7 @@ public sealed partial class LaunchGamePresetSettings
             TargetFps = options.TargetFps.Value,
             IsBackgroundFrameRateEnabled = options.IsBackgroundFrameRateEnabled.Value,
             BackgroundTargetFps = options.BackgroundTargetFps.Value,
+            FpsUnlockerPriority = options.FpsUnlockerPriority.Value,
             RemoveOpenTeamProgress = options.RemoveOpenTeamProgress.Value,
             EnableInLevelClockPageSpeedUp = options.EnableInLevelClockPageSpeedUp.Value,
             HideQuestBanner = options.HideQuestBanner.Value,
@@ -174,6 +175,7 @@ public sealed partial class LaunchGamePresetSettings
             options.TargetFps,
             options.IsBackgroundFrameRateEnabled,
             options.BackgroundTargetFps,
+            options.FpsUnlockerPriority,
             options.RemoveOpenTeamProgress,
             options.EnableInLevelClockPageSpeedUp,
             options.HideQuestBanner,
@@ -231,6 +233,7 @@ public sealed partial class LaunchGamePresetSettings
         options.TargetFps.Value = TargetFps;
         options.IsBackgroundFrameRateEnabled.Value = IsBackgroundFrameRateEnabled;
         options.BackgroundTargetFps.Value = BackgroundTargetFps;
+        options.FpsUnlockerPriority.Value = FpsUnlockerPriority;
         options.RemoveOpenTeamProgress.Value = RemoveOpenTeamProgress;
         options.EnableInLevelClockPageSpeedUp.Value = EnableInLevelClockPageSpeedUp;
         options.HideQuestBanner.Value = HideQuestBanner;
