@@ -1,16 +1,39 @@
 {
-  "primary": {
-    "id": 900020001,
-    "unixTime": 1798779600,
-    "title": "Snap.Hutao.Remastered-Archive お知らせ",
-    "content": "本バージョンは Snap.Hutao.Remastered-Archive の独立メンテナンス版です。最新の Material Design 3 ポータブル版（2.0.0 / Latest）は GitHub Releases ページからダウンロードできます。",
-    "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
-  },
-  "md3": {
-    "id": 900020002,
-    "unixTime": 1798779600,
-    "title": "Snap.Hutao.Remastered-Archive MD3 お知らせ",
-    "content": "本バージョンは Material Design 3 並行版です。最新の 2.0.0 MD3（Latest）や他系統リリースは GitHub Releases ページからご確認いただけます。",
-    "link": "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases"
-  }
+    "schemaVersion":  2,
+    "primary":  {
+                    "id":  900020201,
+                    "unixTime":  1798872643,
+                    "title":  "Snap.Hutao.Remastered-Archive クラシック系統 (0.1.4) お知らせ",
+                    "content":  "最新の WinUI 3 クラシック系統リリース（0.1.4）を公開しました。独立フレームレート解除タブ・プロセス優先度設定・複数お知らせ v2 キャッシュ・0.1.x 系統分離更新に対応しています。",
+                    "link":  "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.4"
+                },
+    "md3":  {
+                "id":  900020202,
+                "unixTime":  1798872643,
+                "title":  "Snap.Hutao.Remastered-Archive Monochrom 系統 (1.0.4) お知らせ",
+                "content":  "最新の Monochrom 精密単色版（1.0.4）を公開しました。ゲームプロセス優先度設定・連動 FPS スライダー・複数お知らせ v2 キャッシュ・1.0.x 系統分離更新に対応しています。",
+                "link":  "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.4"
+            },
+    "notices":  [
+                    {
+                        "id":  900020201,
+                        "enabled":  true,
+                        "scope":  "primary",
+                        "severity":  "info",
+                        "unixTime":  1798872643,
+                        "title":  "Snap.Hutao.Remastered-Archive クラシック系統 (0.1.4)",
+                        "content":  "独立フレームレート解除タブ・プロセス優先度設定・複数お知らせ v2 キャッシュに対応した 0.1.4 を公開しました。更新は 0.1.x 系統内で自動追従します。",
+                        "link":  "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/0.1.4"
+                    },
+                    {
+                        "id":  900020202,
+                        "enabled":  true,
+                        "scope":  "md3",
+                        "severity":  "info",
+                        "unixTime":  1798872643,
+                        "title":  "Snap.Hutao.Remastered-Archive Monochrom 系統 (1.0.4)",
+                        "content":  "ゲームプロセス優先度設定・連動 FPS スライダー・複数お知らせ v2 キャッシュに対応した 1.0.4 を公開しました。更新は 1.0.x 系統内で自動追従します。",
+                        "link":  "https://github.com/novaHutao/Snap.Hutao.Remastered-Archive/releases/tag/1.0.4"
+                    }
+                ]
 }
